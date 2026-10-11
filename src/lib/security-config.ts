@@ -5,14 +5,16 @@ export const SECURITY = {
   /** Connexion : échecs autorisés par e-mail avant verrouillage. */
   LOGIN_MAX_FAILURES_PER_EMAIL: 5,
   /** Connexion : échecs autorisés par adresse IP avant verrouillage. */
-  LOGIN_MAX_FAILURES_PER_IP: 5,
+  LOGIN_MAX_FAILURES_PER_IP: 30,
   /** Fenêtre de comptage des échecs. */
   LOGIN_FAILURE_WINDOW_MS: 30 * MIN,
   /** Durée du verrouillage. */
   LOGIN_LOCK_MS: 30 * MIN,
 
-  /** Code de vérification : essais faux avant verrouillage (par compte et par IP). */
+  /** Code de vérification : essais faux avant verrouillage, par compte… */
   OTP_MAX_FAILURES: 5,
+  /** …et par adresse IP (plus large : IP partagées des opérateurs mobiles). */
+  OTP_MAX_FAILURES_PER_IP: 30,
   OTP_FAILURE_WINDOW_MS: 30 * MIN,
   OTP_LOCK_MS: 30 * MIN,
   /** Durée de validité d'un code. */

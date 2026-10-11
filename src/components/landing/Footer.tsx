@@ -30,10 +30,8 @@ export function Footer() {
             </div>
           ))}
         </div>
-        <p aria-hidden className="mt-20 select-none font-serif text-[18vw] italic leading-none text-white/[0.06] md:text-[180px]">ta candidature.</p>
-        <div className="mt-6 flex flex-col justify-between gap-4 border-t border-white/10 pt-6 text-xs text-white/50 sm:flex-row">
-          <p>© {new Date().getFullYear()} CVafri · Fait avec soin entre Ouagadougou, Abidjan et Dakar.</p>
-          <p className="font-mono">Afrique francophone · FR</p>
+        <div className="mt-16 border-t border-white/10 pt-6 text-xs text-white/50">
+          <p data-testid="footer-copyright">© 2026 CVafri. Tous droits réservés.</p>
         </div>
       </div>
     </footer>

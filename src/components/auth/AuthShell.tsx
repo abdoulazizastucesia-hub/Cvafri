@@ -15,7 +15,7 @@ export function AuthShell({ title, accent, intro, children }: { title: string; a
           <p className="mt-2 text-[15px] text-ink-body/80">{intro}</p>
           <div className="mt-7">{children}</div>
         </div>
-        <p className="text-center text-xs text-ink-secondary lg:text-left">© 2026 CVafri · Afrique francophone</p>
+        <p className="text-center text-xs text-ink-secondary lg:text-left">© 2026 CVafri. Tous droits réservés.</p>
       </main>
       <aside className="relative hidden overflow-hidden lg:block">
         <HeroArt />

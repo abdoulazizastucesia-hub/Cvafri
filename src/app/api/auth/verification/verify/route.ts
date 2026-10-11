@@ -34,9 +34,9 @@ export const POST = verificationRoute(async (user, req, ip) => {
 
   const [u, i] = await Promise.all([
     recordFailure(kUser, S.OTP_MAX_FAILURES, S.OTP_FAILURE_WINDOW_MS, S.OTP_LOCK_MS),
-    recordFailure(kIp, S.OTP_MAX_FAILURES, S.OTP_FAILURE_WINDOW_MS, S.OTP_LOCK_MS),
+    recordFailure(kIp, S.OTP_MAX_FAILURES_PER_IP, S.OTP_FAILURE_WINDOW_MS, S.OTP_LOCK_MS),
   ]);
   if (u.lock.locked || i.lock.locked) return lockedResponse(Math.max(u.lock.retryAfterSec, i.lock.retryAfterSec), "la saisie du code est bloquée");
-  const left = S.OTP_MAX_FAILURES - Math.max(u.count, i.count);
+  const left = Math.min(S.OTP_MAX_FAILURES - u.count, S.OTP_MAX_FAILURES_PER_IP - i.count);
   return NextResponse.json({ error: `Code incorrect. Encore ${left} essai${left > 1 ? "s" : ""}.`, attemptsLeft: left }, { status: 400 });
 });
