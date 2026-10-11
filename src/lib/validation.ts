@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { CECR, NIVEAUX_FORMATION, NIVEAUX_LANGUE, normalizeCvData } from "@/components/cv/types";
+import { CECR, NIVEAUX_FORMATION, NIVEAUX_LANGUE, normalizeCvData, type CvData } from "@/components/cv/types";
+import { STEP_NAMES, validateCv } from "@/components/cv/validate";
 
 export const loginSchema = z.object({
   email: z.string().trim().toLowerCase().email("Adresse e-mail invalide."),
@@ -85,6 +86,7 @@ export const cvDataSchema = z.preprocess(
     posteVise: short(),
     nationalite: short(80),
     ville: short(),
+    sansExperience: z.boolean().default(false),
   })
 );
 
@@ -97,6 +99,36 @@ export const cvSaveSchema = z.object({
 });
 
 export type CvInput = z.infer<typeof cvSaveSchema>;
+
+/**
+ * Enregistrement final (« Terminé ») : mêmes règles d'obligation que l'assistant.
+ * Les sauvegardes automatiques restent permissives pour qu'un CV incomplet puisse être repris plus tard.
+ */
+export const cvFinalSchema = cvSaveSchema.superRefine((v, ctx) => {
+  for (const err of validateCv(v.data as CvData)) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["data", err.field], message: `${STEP_NAMES[err.step]} : ${err.message}`, params: { step: err.step, field: err.field } });
+  }
+});
+
+/** Choisit le schéma selon le drapeau `final` et formate les champs manquants (HTTP 422). */
+export function parseCvSave(raw: unknown):
+  | { ok: true; data: CvInput }
+  | { ok: false; status: number; body: { error: string; fields?: { field: string; step: number; message: string }[] } } {
+  const final = !!raw && typeof raw === "object" && (raw as { final?: unknown }).final === true;
+  const parsed = (final ? cvFinalSchema : cvSaveSchema).safeParse(raw);
+  if (parsed.success) return { ok: true, data: parsed.data };
+  const custom = parsed.error.issues.flatMap((i) => (i.code === "custom" && i.params?.field ? [i] : []));
+  if (final && custom.length && custom.length === parsed.error.issues.length) {
+    return {
+      ok: false, status: 422,
+      body: {
+        error: `CV incomplet : ${custom.length} champ${custom.length > 1 ? "s" : ""} obligatoire${custom.length > 1 ? "s" : ""} à compléter (${custom[0].message}).`,
+        fields: custom.map((i) => ({ field: String(i.params!.field), step: Number(i.params!.step), message: i.message })),
+      },
+    };
+  }
+  return { ok: false, status: 400, body: { error: firstError(parsed.error) } };
+}
 
 export function firstError(err: z.ZodError) {
   return err.issues[0]?.message ?? "Données invalides.";

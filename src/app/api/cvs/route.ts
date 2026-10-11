@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
-import { cvSaveSchema, firstError } from "@/lib/validation";
+import { parseCvSave } from "@/lib/validation";
 import { listCvs, toDbFields } from "@/lib/cvs";
 import { jsonError, readJson, safe } from "@/lib/api";
 
@@ -17,8 +17,8 @@ export async function POST(req: Request) {
   return safe(async () => {
     const user = await getCurrentUser();
     if (!user) return jsonError("Non authentifié.", 401);
-    const parsed = cvSaveSchema.safeParse(await readJson(req));
-    if (!parsed.success) return jsonError(firstError(parsed.error));
+    const parsed = parseCvSave(await readJson(req));
+    if (!parsed.ok) return NextResponse.json(parsed.body, { status: parsed.status });
     const count = await prisma.cv.count({ where: { userId: user.id } });
     if (count >= 50) return jsonError("Limite de 50 CV atteinte.", 403);
     const cv = await prisma.cv.create({

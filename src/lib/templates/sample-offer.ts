@@ -1,3 +1,6 @@
+/** Clé sessionStorage pour transmettre une offre / un CV vers la page Scores. */
+export const OFFER_KEY = "cvafri-offer";
+
 /** Offre d'exemple pour découvrir l'analyse (bouton « Coller un exemple »). */
 export const SAMPLE_OFFER_TITLE = "Comptable confirmé(e) — Ouagadougou";
 export const SAMPLE_OFFER = `Le Groupe SOFITEX recrute un(e) Comptable confirmé(e) pour sa direction financière à Ouagadougou.

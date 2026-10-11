@@ -27,6 +27,8 @@ model User {
   passwordHash String
   role         Role          @default(USER)
   createdAt    DateTime      @default(now())
+  /// Clés des notifications déjà lues (cloche du header).
+  notifRead    Json          @default("[]")
   cvs          Cv[]
   letters      Letter[]
   emails       EmailDraft[]

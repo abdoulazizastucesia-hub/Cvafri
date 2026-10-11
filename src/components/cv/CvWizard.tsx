@@ -1,22 +1,24 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Briefcase, Check, ChevronLeft, ChevronRight, Crown, Download, Eye, Globe, GraduationCap, Languages,
-  Camera, CheckCircle2, FileText, Loader2, Mail, MapPin, Phone, RefreshCw, Save, Star, Target, Trash2, UserRound, AlertCircle, type LucideIcon,
+  Camera, CheckCircle2, FileText, Gauge, LayoutDashboard, Loader2, Pencil, PartyPopper, Mail, MapPin, Phone, RefreshCw, Save, Star, Target, Trash2, UserRound, AlertCircle, type LucideIcon,
 } from "lucide-react";
 import { downloadFile } from "@/components/modules/ui";
 import { LogoMark } from "@/components/ui/Logo";
 import { cn } from "@/lib/cn";
 import { CvPreview } from "./CvPreview";
-import { ExperiencesEditor, FormationsEditor, LanguesEditor } from "./CvEntryEditors";
+import { ExperiencesEditor, FieldError, FormationsEditor, LanguesEditor, ReqMark } from "./CvEntryEditors";
+import { firstInvalidStep, validateStep, type CvErrors } from "./validate";
+import { OFFER_KEY } from "@/lib/templates/sample-offer";
 import { emptyCv, normalizeCvData, type CvData, type CvMode } from "./types";
 
 type ScalarKey = "nom" | "prenom" | "email" | "telephone" | "competences" | "posteVise" | "ville" | "nationalite";
-type Field = { key: ScalarKey; label: string; placeholder: string; icon: LucideIcon; type?: string; textarea?: boolean; localOnly?: boolean };
+type Field = { key: ScalarKey; label: string; placeholder: string; icon: LucideIcon; type?: string; textarea?: boolean; localOnly?: boolean; required?: boolean };
 type StepKind = "fields" | "experiences" | "formations" | "langues";
 
 const steps: { title: string; sub: string; icon: LucideIcon; heading: string; intro: string; section: string; kind: StepKind; fields: Field[] }[] = [
@@ -24,10 +26,10 @@ const steps: { title: string; sub: string; icon: LucideIcon; heading: string; in
     title: "Identité", sub: "Informations personnelles", icon: UserRound, kind: "fields",
     heading: "Identité", intro: "Commençons par vos informations personnelles", section: "Informations personnelles",
     fields: [
-      { key: "nom", label: "Nom", placeholder: "Entrez votre nom", icon: UserRound },
-      { key: "prenom", label: "Prénom", placeholder: "Entrez votre prénom", icon: UserRound },
-      { key: "email", label: "Email", placeholder: "Entrez votre email professionnel", icon: Mail, type: "email" },
-      { key: "telephone", label: "Téléphone", placeholder: "Entrez votre numéro de téléphone", icon: Phone, type: "tel" },
+      { key: "nom", label: "Nom", placeholder: "Entrez votre nom", icon: UserRound, required: true },
+      { key: "prenom", label: "Prénom", placeholder: "Entrez votre prénom", icon: UserRound, required: true },
+      { key: "email", label: "Email", placeholder: "Entrez votre email professionnel", icon: Mail, type: "email", required: true },
+      { key: "telephone", label: "Téléphone", placeholder: "Ex. : +226 70 12 34 56", icon: Phone, type: "tel", required: true },
     ],
   },
   {
@@ -43,7 +45,7 @@ const steps: { title: string; sub: string; icon: LucideIcon; heading: string; in
   {
     title: "Compétences", sub: "Vos compétences clés", icon: Star, kind: "fields",
     heading: "Compétences", intro: "Les mots-clés que les recruteurs (et les ATS) recherchent", section: "Compétences clés",
-    fields: [{ key: "competences", label: "Compétences (séparées par des virgules)", placeholder: "Ex. : Excel, Sage, Fiscalité, Gestion de projet", icon: Star, textarea: true }],
+    fields: [{ key: "competences", label: "Compétences (séparées par des virgules)", placeholder: "Ex. : Excel, Sage, Fiscalité, Gestion de projet", icon: Star, textarea: true, required: true }],
   },
   {
     title: "Langues", sub: "Langues parlées et écrites", icon: Languages, kind: "langues",
@@ -54,7 +56,7 @@ const steps: { title: string; sub: string; icon: LucideIcon; heading: string; in
     title: "Poste visé", sub: "Le poste que vous visez", icon: Target, kind: "fields",
     heading: "Poste visé", intro: "Pour orienter votre CV vers la bonne offre", section: "Objectif et informations",
     fields: [
-      { key: "posteVise", label: "Poste visé", placeholder: "Ex. : Analyste financier", icon: Target },
+      { key: "posteVise", label: "Intitulé du poste visé", placeholder: "Ex. : Analyste financier", icon: Target, required: true },
       { key: "ville", label: "Ville, Pays", placeholder: "Ex. : Abidjan, Côte d'Ivoire", icon: MapPin },
       { key: "nationalite", label: "Nationalité", placeholder: "Ex. : Ivoirienne", icon: Globe, localOnly: true },
     ],
@@ -70,7 +72,13 @@ export function CvWizard({ initial = null }: { initial?: WizardInitial }) {
   const [step, setStep] = useState(0);
   const [mode, setMode] = useState<CvMode>(initial?.mode ?? "local");
   const [data, setData] = useState<CvData>(() => ({ ...emptyCv, ...normalizeCvData(initial?.data ?? {}), photo: initial?.data?.photo ?? "" }));
-  const [errors, setErrors] = useState<Partial<Record<keyof CvData, string>>>({});
+  const [errors, setErrors] = useState<CvErrors>({});
+  /** Étapes dont les erreurs sont affichées (après un « Continuer » refusé) : revalidées en direct. */
+  const [shown, setShown] = useState<Set<number>>(new Set());
+  const [blockMsg, setBlockMsg] = useState("");
+  const [focusTick, setFocusTick] = useState(0);
+  const [finishing, setFinishing] = useState(false);
+  const [done, setDone] = useState(false);
   const [saving, setSaving] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [toast, setToast] = useState<{ kind: "ok" | "err"; msg: string } | null>(null);
@@ -88,8 +96,8 @@ export function CvWizard({ initial = null }: { initial?: WizardInitial }) {
   const queueRef = useRef<Promise<unknown>>(Promise.resolve());
 
   /** Enregistre (création ou mise à jour) — renvoie l'id ou null. */
-  const save = (quiet = false): Promise<string | null> => {
-    const payload = JSON.stringify({ mode, data });
+  const save = (quiet = false, final = false): Promise<string | null> => {
+    const payload = JSON.stringify(final ? { mode, data, final: true } : { mode, data });
     const run = queueRef.current.then(() => doSave(payload, quiet));
     queueRef.current = run.catch(() => undefined);
     return run;
@@ -107,6 +115,14 @@ export function CvWizard({ initial = null }: { initial?: WizardInitial }) {
       const json = await res.json().catch(() => ({}));
       if (res.status === 401) {
         router.push("/connexion");
+        return null;
+      }
+      if (res.status === 422 && Array.isArray(json.fields) && json.fields.length) {
+        // Validation serveur (Zod) : on affiche les champs manquants de la première étape concernée.
+        const s = Math.min(...json.fields.map((f: { step: number }) => f.step));
+        const errs: CvErrors = {};
+        for (const f of json.fields as { step: number; field: string; message: string }[]) if (f.step === s) errs[f.field] = f.message.replace(/^[^:]+ : /, "");
+        showErrors(s, errs);
         return null;
       }
       if (!res.ok) {
@@ -178,20 +194,93 @@ export function CvWizard({ initial = null }: { initial?: WizardInitial }) {
   };
 
   const update = <K extends keyof CvData>(k: K, v: CvData[K]) => {
-    setData((d) => ({ ...d, [k]: v }));
-    if (errors[k]) setErrors((e) => ({ ...e, [k]: undefined }));
+    setData((d) => {
+      const n = { ...d, [k]: v };
+      // Ajouter une expérience annule « Pas encore d'expérience ».
+      if (k === "experiences" && (v as CvData["experiences"]).length) n.sansExperience = false;
+      return n;
+    });
+    if (k === "photo" && errors.photo) setErrors((e) => ({ ...e, photo: "" }));
   };
 
+  // Revalidation en direct de l'étape affichée dès que ses erreurs ont été montrées une fois.
+  useEffect(() => {
+    if (!shown.has(step)) return;
+    const errs = validateStep(step, data);
+    setErrors((prev) => ({ ...errs, ...(prev.photo ? { photo: prev.photo } : {}) }));
+    if (!Object.keys(errs).length) setBlockMsg("");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data, step, shown]);
+
+  // Après un blocage : défilement + focus sur la première erreur.
+  useEffect(() => {
+    if (!focusTick) return;
+    const t = window.setTimeout(() => {
+      const el = document.querySelector<HTMLElement>("#wizard-form [aria-invalid='true'], #wizard-form [data-list-error]");
+      if (!el) return;
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+      el.focus({ preventScroll: true });
+    }, 280);
+    return () => window.clearTimeout(t);
+  }, [focusTick]);
+
+  function showErrors(s: number, errs: CvErrors) {
+    setStep(s);
+    setDone(false);
+    setShown((prev) => new Set(prev).add(s));
+    setErrors(errs);
+    setBlockMsg("Complète les champs obligatoires pour continuer.");
+    setFocusTick((n) => n + 1);
+  }
+
   const next = () => {
-    // Validation inline minimale (étape Identité)
-    if (step === 0) {
-      const e: typeof errors = {};
-      if (data.email && !/^\S+@\S+\.\S+$/.test(data.email)) e.email = "Adresse e-mail invalide.";
-      if (Object.keys(e).length) return setErrors(e);
-    }
+    const errs = validateStep(step, data);
+    if (Object.keys(errs).length) return showErrors(step, errs);
+    setErrors({});
+    setBlockMsg("");
     setStep((s) => Math.min(steps.length - 1, s + 1));
     void save(true);
   };
+
+  /** Navigation par le stepper : retour libre, avance seulement si les étapes précédentes sont valides. */
+  const goTo = (i: number) => {
+    if (i <= step) {
+      setBlockMsg("");
+      setErrors({});
+      return setStep(i);
+    }
+    const bad = firstInvalidStep(data, i);
+    if (bad) return showErrors(bad.step, bad.errors);
+    setErrors({});
+    setBlockMsg("");
+    setStep(i);
+    void save(true);
+  };
+
+  /** « Terminé » : validation complète, enregistrement final validé côté serveur, écran de fin. */
+  const finish = async () => {
+    const bad = firstInvalidStep(data);
+    if (bad) return showErrors(bad.step, bad.errors);
+    setFinishing(true);
+    try {
+      const id = await save(true, true);
+      if (!id) return;
+      setBlockMsg("");
+      setDone(true);
+      notify("ok", "CV terminé et enregistré !");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } finally {
+      setFinishing(false);
+    }
+  };
+
+  const goScores = () => {
+    if (idRef.current) sessionStorage.setItem(OFFER_KEY, JSON.stringify({ cvId: idRef.current, title: "", text: "" }));
+    router.push("/dashboard/scores?nouvelle=1");
+  };
+
+  const firstBad = firstInvalidStep(data)?.step ?? steps.length;
+  const isLast = step === steps.length - 1;
 
   return (
     <div className="flex min-h-[100dvh] flex-col bg-white text-ink">
@@ -236,7 +325,7 @@ export function CvWizard({ initial = null }: { initial?: WizardInitial }) {
                   {i < steps.length - 1 && (
                     <span className={cn("absolute left-[22px] top-[44px] h-[calc(100%-44px)] w-[2px]", i < step ? "bg-primary" : "bg-[#E6E3EE]")} />
                   )}
-                  <button onClick={() => setStep(i)} className="focus-ring flex w-full items-center gap-2.5 rounded-xl text-left">
+                  <button onClick={() => goTo(i)} aria-disabled={i > step && i > firstBad ? true : undefined} title={i > step && i > firstBad ? "Complète d'abord les étapes précédentes" : undefined} data-testid={`stepper-${i}`} className={cn("focus-ring flex w-full items-center gap-2.5 rounded-xl text-left", i > step && i > firstBad && "cursor-not-allowed opacity-55")}>
                     <span className="relative">
                       <span
                         className={cn(
@@ -267,24 +356,41 @@ export function CvWizard({ initial = null }: { initial?: WizardInitial }) {
         </aside>
 
         {/* Formulaire */}
-        <main className="px-4 py-5 sm:px-6">
+        <main id="wizard-form" className="px-4 py-5 sm:px-6">
+          {done ? (
+            <CompletionPanel
+              name={[data.prenom, data.nom].filter(Boolean).join(" ")}
+              onPdf={exportPdf} onDocx={exportDocx} onScores={goScores} onEdit={() => setDone(false)}
+              exporting={exporting} exportingDocx={exportingDocx}
+            />
+          ) : (
+          <>
           <h1 className="text-[30px] font-bold tracking-[-0.02em]">{current.heading}</h1>
           <p className="mt-1 text-[14.5px] text-ink-body/80">{current.intro}</p>
           <div className="mt-4 rounded-xl border border-[#E8E5EF] bg-white p-5 shadow-[0_2px_10px_rgba(15,18,56,0.03)]">
             {/* Animation d'entrée uniquement : une sortie animée bloquait le changement d'étape avec les listes animées. */}
             <motion.div key={step} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.22 }}>
-                <p className="text-[13px] font-bold uppercase tracking-wide text-primary-deep">{current.section}</p>
+                <div className="flex items-baseline justify-between gap-3">
+                  <p className="text-[13px] font-bold uppercase tracking-wide text-primary-deep">{current.section}</p>
+                  <p className="shrink-0 text-[11.5px] text-ink-secondary" data-testid="required-legend"><span aria-hidden="true" className="font-bold text-danger">*</span> Champs obligatoires</p>
+                </div>
                 <div className="mt-3 space-y-3">
-                  {current.kind === "experiences" && <ExperiencesEditor value={data.experiences} onChange={(v) => update("experiences", v)} />}
-                  {current.kind === "formations" && <FormationsEditor value={data.formations} onChange={(v) => update("formations", v)} />}
-                  {current.kind === "langues" && <LanguesEditor value={data.langues} onChange={(v) => update("langues", v)} />}
+                  {current.kind === "experiences" && <ExperiencesEditor value={data.experiences} onChange={(v) => update("experiences", v)} errors={errors} sansExperience={data.sansExperience} onSansExperience={(v) => update("sansExperience", v)} />}
+                  {current.kind === "formations" && <FormationsEditor value={data.formations} onChange={(v) => update("formations", v)} errors={errors} />}
+                  {current.kind === "langues" && <LanguesEditor value={data.langues} onChange={(v) => update("langues", v)} errors={errors} />}
                   {current.fields.filter((f) => !(f.localOnly && mode === "intl")).map((f) => (
                     <div key={f.key} className="flex gap-4">
                       <f.icon size={24} strokeWidth={1.4} className="mt-[22px] shrink-0 text-primary-deep" />
                       <div className="flex-1">
-                        <label htmlFor={f.key} className="text-[13px] font-semibold">{f.label}</label>
+                        <label htmlFor={f.key} className="text-[13px] font-semibold">{f.label}{f.required && <ReqMark />}</label>
                         {f.textarea ? (
-                          <textarea id={f.key} rows={3} value={data[f.key]} onChange={(e) => update(f.key, e.target.value)} placeholder={f.placeholder} className="input mt-1 h-auto py-2.5" />
+                          <textarea
+                            id={f.key} rows={3} value={data[f.key]} onChange={(e) => update(f.key, e.target.value)} placeholder={f.placeholder}
+                            aria-required={f.required || undefined}
+                            aria-invalid={!!errors[f.key] || undefined}
+                            aria-describedby={errors[f.key] ? `${f.key}-err` : undefined}
+                            className={cn("input mt-1 h-auto py-2.5", errors[f.key] && "border-danger focus:border-danger focus:ring-danger/15")}
+                          />
                         ) : (
                           <input
                             id={f.key}
@@ -292,12 +398,14 @@ export function CvWizard({ initial = null }: { initial?: WizardInitial }) {
                             value={data[f.key]}
                             onChange={(e) => update(f.key, e.target.value)}
                             placeholder={f.placeholder}
-                            aria-invalid={!!errors[f.key]}
+                            aria-required={f.required || undefined}
+                            aria-invalid={!!errors[f.key] || undefined}
                             aria-describedby={errors[f.key] ? `${f.key}-err` : undefined}
                             className={cn("input mt-1 h-[38px]", errors[f.key] && "border-danger focus:border-danger focus:ring-danger/15")}
                           />
                         )}
-                        {errors[f.key] && <p id={`${f.key}-err`} className="mt-1 text-xs font-medium text-danger">{errors[f.key]}</p>}
+                        <FieldError id={f.key} msg={errors[f.key]} />
+                        {f.key === "competences" && !errors.competences && <p className="mt-1 text-[11.5px] text-ink-secondary">3 compétences minimum, séparées par des virgules.</p>}
                       </div>
                     </div>
                   ))}
@@ -356,16 +464,29 @@ export function CvWizard({ initial = null }: { initial?: WizardInitial }) {
             </div>
 
             {/* Navigation */}
+            {blockMsg && (
+              <p role="alert" data-testid="step-blocked" className="mt-5 flex items-center gap-2 rounded-lg border border-danger/30 bg-danger/5 px-3 py-2.5 text-[13px] font-semibold text-danger">
+                <AlertCircle size={17} className="shrink-0" /> {blockMsg}
+              </p>
+            )}
             <div className="mt-5 flex items-center justify-between">
-              <button onClick={() => setStep((s) => Math.max(0, s - 1))} disabled={step === 0} className="focus-ring inline-flex h-[40px] items-center gap-2 rounded-lg border border-[#DCD8E6] px-4 text-[15px] font-medium hover:bg-surface disabled:cursor-not-allowed disabled:opacity-50">
+              <button onClick={() => goTo(Math.max(0, step - 1))} disabled={step === 0} className="focus-ring inline-flex h-[40px] items-center gap-2 rounded-lg border border-[#DCD8E6] px-4 text-[15px] font-medium hover:bg-surface disabled:cursor-not-allowed disabled:opacity-50">
                 <ChevronLeft size={18} /> Précédent
               </button>
               <span className="text-[13px] text-ink-body/80">Étape {step + 1} sur {steps.length}</span>
-              <button onClick={next} disabled={step === steps.length - 1} className="focus-ring inline-flex h-[40px] items-center gap-2 rounded-lg bg-primary px-5 text-[15px] font-medium text-white hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50">
-                {step === steps.length - 1 ? "Terminé" : "Continuer"} <ChevronRight size={18} />
-              </button>
+              {isLast ? (
+                <button onClick={finish} disabled={finishing} data-testid="finish-cv" className="focus-ring inline-flex h-[40px] items-center gap-2 rounded-lg bg-primary px-5 text-[15px] font-medium text-white shadow-glow hover:bg-primary-hover disabled:cursor-wait disabled:opacity-70">
+                  {finishing ? <Loader2 size={18} className="animate-spin" /> : <Check size={18} />} Terminé
+                </button>
+              ) : (
+                <button onClick={next} data-testid="next-step" className="focus-ring inline-flex h-[40px] items-center gap-2 rounded-lg bg-primary px-5 text-[15px] font-medium text-white hover:bg-primary-hover">
+                  Continuer <ChevronRight size={18} />
+                </button>
+              )}
             </div>
           </div>
+          </>
+          )}
         </main>
 
         {/* Aperçu */}
@@ -394,5 +515,33 @@ export function CvWizard({ initial = null }: { initial?: WizardInitial }) {
         )}
       </AnimatePresence>
     </div>
+  );
+}
+
+function CompletionPanel({ name, onPdf, onDocx, onScores, onEdit, exporting, exportingDocx }: {
+  name: string; onPdf: () => void; onDocx: () => void; onScores: () => void; onEdit: () => void; exporting: boolean; exportingDocx: boolean;
+}) {
+  const btn = "focus-ring flex h-[52px] w-full items-center gap-3 rounded-xl border px-4 text-left text-[15px] font-semibold transition-colors disabled:opacity-60";
+  return (
+    <motion.section data-testid="cv-complete" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }} className="rounded-2xl border border-[#E8E5EF] bg-white p-6 shadow-[0_10px_40px_-18px_rgba(76,47,175,0.45)] sm:p-8">
+      <span className="grid h-16 w-16 place-items-center rounded-2xl bg-success-bg text-success-text"><PartyPopper size={32} strokeWidth={1.6} /></span>
+      <h1 className="mt-5 text-[28px] font-bold tracking-[-0.02em] text-ink">Ton CV est prêt{name ? `, ${name.split(" ")[0]}` : ""} !</h1>
+      <p className="mt-1.5 text-[14.5px] text-ink-body/80">Toutes les informations obligatoires sont complètes et ton CV est enregistré. Que veux-tu faire maintenant ?</p>
+      <div className="mt-6 grid gap-3">
+        <button onClick={onPdf} disabled={exporting} data-testid="done-pdf" className={cn(btn, "border-primary bg-primary text-white shadow-glow hover:bg-primary-hover")}>
+          {exporting ? <Loader2 size={20} className="animate-spin" /> : <Download size={20} />} Télécharger PDF
+        </button>
+        <button onClick={onDocx} disabled={exportingDocx} data-testid="done-docx" className={cn(btn, "border-primary/50 bg-white text-primary-deep hover:bg-primary-muted")}>
+          {exportingDocx ? <Loader2 size={20} className="animate-spin" /> : <FileText size={20} />} Télécharger Word
+        </button>
+        <button onClick={onScores} data-testid="done-scores" className={cn(btn, "border-primary/50 bg-white text-primary-deep hover:bg-primary-muted")}>
+          <Gauge size={20} /> Calculer mon score ATS
+        </button>
+        <Link href="/dashboard" data-testid="done-dashboard" className={cn(btn, "border-[#E2DEEA] bg-white text-ink hover:bg-surface")}>
+          <LayoutDashboard size={20} /> Retour au dashboard
+        </Link>
+      </div>
+      <button onClick={onEdit} className="focus-ring mt-4 inline-flex items-center gap-1.5 rounded text-[13px] font-medium text-primary hover:underline"><Pencil size={14} /> Continuer à modifier mon CV</button>
+    </motion.section>
   );
 }

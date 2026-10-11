@@ -10,21 +10,44 @@ import {
   formatPeriod, formationTitle, langueDots, newExperience, newFormation, newLangue,
   type Experience, type Formation, type Langue,
 } from "./types";
+import type { CvErrors } from "./validate";
 
 /* ---------- briques communes ---------- */
 
-function Label({ htmlFor, children }: { htmlFor: string; children: React.ReactNode }) {
-  return <label htmlFor={htmlFor} className="text-[13px] font-semibold">{children}</label>;
+/** Astérisque rouge des champs obligatoires (lu « obligatoire » par les lecteurs d'écran). */
+export function ReqMark() {
+  return <><span aria-hidden="true" className="ml-0.5 font-bold text-danger">*</span><span className="sr-only"> (obligatoire)</span></>;
 }
 
-function TextField({ id, label, value, onChange, placeholder, list }: { id: string; label: string; value: string; onChange: (v: string) => void; placeholder?: string; list?: string }) {
+/** Message d'erreur sous un champ. */
+export function FieldError({ id, msg }: { id: string; msg?: string }) {
+  if (!msg) return null;
+  return <p id={`${id}-err`} data-field-error={id} className="mt-1 text-xs font-medium text-danger">{msg}</p>;
+}
+
+/** Erreur au niveau d'une liste (ex. « Ajoute au moins une formation »). */
+export function ListError({ id, msg }: { id: string; msg?: string }) {
+  if (!msg) return null;
+  return <p id={`${id}-err`} role="alert" data-list-error={id} tabIndex={-1} className="flex items-center gap-2 rounded-lg border border-danger/30 bg-danger/5 px-3 py-2.5 text-[13px] font-medium text-danger outline-none">{msg}</p>;
+}
+
+function Label({ htmlFor, children, required }: { htmlFor: string; children: React.ReactNode; required?: boolean }) {
+  return <label htmlFor={htmlFor} className="text-[13px] font-semibold">{children}{required && <ReqMark />}</label>;
+}
+
+const errCls = "border-danger focus:border-danger focus:ring-danger/15";
+
+function TextField({ id, label, value, onChange, placeholder, list, required, error }: { id: string; label: string; value: string; onChange: (v: string) => void; placeholder?: string; list?: string; required?: boolean; error?: string }) {
   return (
     <div className="min-w-0">
-      <Label htmlFor={id}>{label}</Label>
-      <input id={id} list={list} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className="input mt-1 h-[38px]" />
+      <Label htmlFor={id} required={required}>{label}</Label>
+      <input id={id} list={list} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} aria-required={required || undefined} aria-invalid={!!error || undefined} aria-describedby={error ? `${id}-err` : undefined} className={cn("input mt-1 h-[38px]", error && errCls)} />
+      <FieldError id={id} msg={error} />
     </div>
   );
 }
+
+const hasErr = (errors: CvErrors | undefined, prefix: string) => !!errors && Object.keys(errors).some((k) => k.startsWith(prefix));
 
 function Toggle({ id, checked, onChange, label }: { id: string; checked: boolean; onChange: (v: boolean) => void; label: string }) {
   return (
@@ -39,22 +62,27 @@ function Toggle({ id, checked, onChange, label }: { id: string; checked: boolean
   );
 }
 
-function DateRange({ prefix, value, onChange, labels = ["Début", "Fin"] }: {
+function DateRange({ prefix, value, onChange, labels = ["Début", "Fin"], errors }: {
   prefix: string;
   value: { debut: string; fin: string; enCours: boolean };
   onChange: (patch: Partial<{ debut: string; fin: string; enCours: boolean }>) => void;
   labels?: [string, string];
+  errors?: CvErrors;
 }) {
+  const eD = errors?.[`${prefix}-debut`];
+  const eF = value.enCours ? undefined : errors?.[`${prefix}-fin`];
   return (
     <div>
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <Label htmlFor={`${prefix}-debut`}>{labels[0]}</Label>
-          <DatePicker id={`${prefix}-debut`} value={value.debut} onChange={(v) => onChange({ debut: v })} placeholder="Mois / année" />
+          <Label htmlFor={`${prefix}-debut`} required>{labels[0]}</Label>
+          <DatePicker id={`${prefix}-debut`} value={value.debut} onChange={(v) => onChange({ debut: v })} placeholder="Mois / année" invalid={!!eD} describedBy={eD ? `${prefix}-debut-err` : undefined} />
+          <FieldError id={`${prefix}-debut`} msg={eD} />
         </div>
         <div>
-          <Label htmlFor={`${prefix}-fin`}>{labels[1]}</Label>
-          <DatePicker id={`${prefix}-fin`} value={value.fin} onChange={(v) => onChange({ fin: v })} disabled={value.enCours} disabledLabel={A_CE_JOUR} placeholder="Mois / année" />
+          <Label htmlFor={`${prefix}-fin`} required={!value.enCours}>{labels[1]}</Label>
+          <DatePicker id={`${prefix}-fin`} value={value.fin} onChange={(v) => onChange({ fin: v })} disabled={value.enCours} disabledLabel={A_CE_JOUR} placeholder="Mois / année" invalid={!!eF} describedBy={eF ? `${prefix}-fin-err` : undefined} />
+          <FieldError id={`${prefix}-fin`} msg={eF} />
         </div>
       </div>
       <div className="mt-2.5">
@@ -64,18 +92,18 @@ function DateRange({ prefix, value, onChange, labels = ["Début", "Fin"] }: {
   );
 }
 
-function EntryCard({ index, total, open, title, subtitle, icon: Icon, onToggle, onUp, onDown, onDelete, children, kind }: {
-  index: number; total: number; open: boolean; title: string; subtitle: string; icon: typeof Briefcase; kind: string;
+function EntryCard({ index, total, open, title, subtitle, icon: Icon, onToggle, onUp, onDown, onDelete, children, kind, invalid }: {
+  index: number; total: number; open: boolean; title: string; subtitle: string; icon: typeof Briefcase; kind: string; invalid?: boolean;
   onToggle: () => void; onUp: () => void; onDown: () => void; onDelete: () => void; children: React.ReactNode;
 }) {
   const [confirm, setConfirm] = useState(false);
   return (
-    <motion.li layout transition={{ duration: 0.25 }} data-testid={`${kind}-card`} className={cn("rounded-xl border bg-white transition-shadow", open ? "border-primary/50 shadow-[0_6px_24px_-12px_rgba(98,54,232,0.45)]" : "border-[#E8E5EF]")}>
+    <motion.li layout transition={{ duration: 0.25 }} data-testid={`${kind}-card`} data-invalid={invalid || undefined} className={cn("rounded-xl border bg-white transition-shadow", invalid ? "border-danger/60" : open ? "border-primary/50 shadow-[0_6px_24px_-12px_rgba(98,54,232,0.45)]" : "border-[#E8E5EF]")}>
       <div className="flex items-center gap-3 p-3">
         <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-primary-tile text-primary-deep"><Icon size={19} strokeWidth={1.6} /></span>
         <button type="button" onClick={onToggle} className="focus-ring min-w-0 flex-1 rounded text-left" aria-expanded={open}>
           <span className="block truncate text-[14px] font-semibold text-ink">{title}</span>
-          <span className="block truncate text-[12px] text-ink-secondary">{subtitle}</span>
+          <span className={cn("block truncate text-[12px]", invalid ? "font-medium text-danger" : "text-ink-secondary")}>{invalid ? "Champs obligatoires à compléter" : subtitle}</span>
         </button>
         <div className="flex shrink-0 items-center gap-1">
           <IconBtn label="Monter" onClick={onUp} disabled={index === 0}><ArrowUp size={15} /></IconBtn>
@@ -129,28 +157,35 @@ function move<T>(list: T[], i: number, d: number): T[] {
 
 /* ---------- Expériences ---------- */
 
-export function ExperiencesEditor({ value, onChange }: { value: Experience[]; onChange: (v: Experience[]) => void }) {
+export function ExperiencesEditor({ value, onChange, errors, sansExperience = false, onSansExperience }: { value: Experience[]; onChange: (v: Experience[]) => void; errors?: CvErrors; sansExperience?: boolean; onSansExperience?: (v: boolean) => void }) {
   const [openId, setOpenId] = useState<string | null>(value.length === 1 ? value[0].id : null);
   const patch = (i: number, p: Partial<Experience>) => onChange(value.map((e, k) => (k === i ? { ...e, ...p } : e)));
   const add = () => { const e = newExperience(); onChange([...value, e]); setOpenId(e.id); };
   return (
     <div className="space-y-3">
-      {value.length === 0 && <p className="rounded-lg bg-surface-2 px-3 py-2.5 text-[13px] text-ink-body/80">Aucune expérience pour l&apos;instant. Ajoute tes emplois, stages, bénévolats… dans l&apos;ordre que tu veux afficher.</p>}
+      <ListError id="experiences" msg={errors?.experiences} />
+      {value.length === 0 && (
+        <div className="space-y-2.5 rounded-lg bg-surface-2 px-3 py-3">
+          <p className="text-[13px] text-ink-body/80">Aucune expérience pour l&apos;instant. Ajoute tes emplois, stages, bénévolats… dans l&apos;ordre que tu veux afficher.</p>
+          {onSansExperience && <Toggle id="sans-experience" checked={sansExperience} onChange={onSansExperience} label="Pas encore d'expérience (étudiant, premier emploi)" />}
+          {sansExperience && <p className="text-[12.5px] text-primary-deep">Parfait pour un premier CV : mets en avant ta formation, tes stages académiques, tes projets et tes compétences.</p>}
+        </div>
+      )}
       <ul className="space-y-2.5">
         {value.map((e, i) => (
           <EntryCard
-            key={e.id} kind="experience" index={i} total={value.length} open={openId === e.id} icon={Briefcase}
+            key={e.id} kind="experience" index={i} total={value.length} open={openId === e.id || hasErr(errors, `exp-${i}-`)} invalid={hasErr(errors, `exp-${i}-`)} icon={Briefcase}
             title={e.poste || "Nouvelle expérience"} subtitle={[e.entreprise, formatPeriod(e, true)].filter(Boolean).join(" · ") || "À compléter"}
             onToggle={() => setOpenId(openId === e.id ? null : e.id)}
             onUp={() => onChange(move(value, i, -1))} onDown={() => onChange(move(value, i, 1))}
             onDelete={() => onChange(value.filter((x) => x.id !== e.id))}
           >
             <div className="grid gap-3 sm:grid-cols-2">
-              <TextField id={`exp-${i}-poste`} label="Intitulé du poste" value={e.poste} onChange={(v) => patch(i, { poste: v })} placeholder="Ex. : Assistant comptable" />
-              <TextField id={`exp-${i}-entreprise`} label="Entreprise / organisation" value={e.entreprise} onChange={(v) => patch(i, { entreprise: v })} placeholder="Ex. : Coris Bank International" />
+              <TextField id={`exp-${i}-poste`} label="Intitulé du poste" required error={errors?.[`exp-${i}-poste`]} value={e.poste} onChange={(v) => patch(i, { poste: v })} placeholder="Ex. : Assistant comptable" />
+              <TextField id={`exp-${i}-entreprise`} label="Entreprise / organisation" required error={errors?.[`exp-${i}-entreprise`]} value={e.entreprise} onChange={(v) => patch(i, { entreprise: v })} placeholder="Ex. : Coris Bank International" />
             </div>
             <TextField id={`exp-${i}-lieu`} label="Ville, Pays" value={e.lieu} onChange={(v) => patch(i, { lieu: v })} placeholder="Ex. : Ouagadougou, Burkina Faso" />
-            <DateRange prefix={`exp-${i}`} value={e} onChange={(p) => patch(i, p)} />
+            <DateRange prefix={`exp-${i}`} value={e} onChange={(p) => patch(i, p)} errors={errors} />
             <div>
               <Label htmlFor={`exp-${i}-missions`}>Missions et réalisations <span className="font-normal text-ink-secondary">(une par ligne → puces)</span></Label>
               <textarea id={`exp-${i}-missions`} rows={4} value={e.missions} onChange={(ev) => patch(i, { missions: ev.target.value })} placeholder={"Ex. : Saisie de 300 écritures par mois\nRapprochements bancaires hebdomadaires"} className="input mt-1 h-auto py-2.5" />
@@ -167,19 +202,20 @@ export function ExperiencesEditor({ value, onChange }: { value: Experience[]; on
 
 const MENTIONS = ["Passable", "Assez bien", "Bien", "Très bien", "Excellent", "Félicitations du jury"];
 
-export function FormationsEditor({ value, onChange }: { value: Formation[]; onChange: (v: Formation[]) => void }) {
+export function FormationsEditor({ value, onChange, errors }: { value: Formation[]; onChange: (v: Formation[]) => void; errors?: CvErrors }) {
   const [openId, setOpenId] = useState<string | null>(value.length === 1 ? value[0].id : null);
   const patch = (i: number, p: Partial<Formation>) => onChange(value.map((f, k) => (k === i ? { ...f, ...p } : f)));
   const add = () => { const f = newFormation(); onChange([...value, f]); setOpenId(f.id); };
   return (
     <div className="space-y-3">
+      <ListError id="formations" msg={errors?.formations} />
       {value.length === 0 && <p className="rounded-lg bg-surface-2 px-3 py-2.5 text-[13px] text-ink-body/80">Ajoute tes diplômes et certifications. Ils seront affichés du plus récent au plus ancien.</p>}
       <datalist id="dl-series">{SERIES_BAC.map((s) => <option key={s} value={s} />)}</datalist>
       <datalist id="dl-mentions">{MENTIONS.map((s) => <option key={s} value={s} />)}</datalist>
       <ul className="space-y-2.5">
         {value.map((f, i) => (
           <EntryCard
-            key={f.id} kind="formation" index={i} total={value.length} open={openId === f.id} icon={GraduationCap}
+            key={f.id} kind="formation" index={i} total={value.length} open={openId === f.id || hasErr(errors, `form-${i}-`)} invalid={hasErr(errors, `form-${i}-`)} icon={GraduationCap}
             title={formationTitle(f) || "Nouvelle formation"} subtitle={[f.etablissement, formatPeriod(f, true)].filter(Boolean).join(" · ") || "À compléter"}
             onToggle={() => setOpenId(openId === f.id ? null : f.id)}
             onUp={() => onChange(move(value, i, -1))} onDown={() => onChange(move(value, i, 1))}
@@ -187,11 +223,12 @@ export function FormationsEditor({ value, onChange }: { value: Formation[]; onCh
           >
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <Label htmlFor={`form-${i}-niveau`}>Niveau</Label>
-                <select id={`form-${i}-niveau`} value={f.niveau} onChange={(e) => patch(i, { niveau: e.target.value as Formation["niveau"] })} className="input mt-1 h-[38px] py-0">
+                <Label htmlFor={`form-${i}-niveau`} required>Niveau</Label>
+                <select id={`form-${i}-niveau`} value={f.niveau} onChange={(e) => patch(i, { niveau: e.target.value as Formation["niveau"] })} aria-required="true" aria-invalid={!!errors?.[`form-${i}-niveau`] || undefined} aria-describedby={errors?.[`form-${i}-niveau`] ? `form-${i}-niveau-err` : undefined} className={cn("input mt-1 h-[38px] py-0", errors?.[`form-${i}-niveau`] && errCls)}>
                   <option value="">Choisir…</option>
                   {NIVEAUX_FORMATION.map((n) => <option key={n} value={n}>{n === "BAC" ? "BAC (série)" : n}</option>)}
                 </select>
+                <FieldError id={`form-${i}-niveau`} msg={errors?.[`form-${i}-niveau`]} />
               </div>
               {f.niveau === "BAC" ? (
                 <TextField id={`form-${i}-serie`} label="Série du BAC" value={f.serie} onChange={(v) => patch(i, { serie: v })} placeholder="Ex. : D, G2, A4" list="dl-series" />
@@ -201,14 +238,14 @@ export function FormationsEditor({ value, onChange }: { value: Formation[]; onCh
             </div>
             <TextField id={`form-${i}-diplome`} label="Intitulé du diplôme" value={f.diplome} onChange={(v) => patch(i, { diplome: v })} placeholder="Ex. : Licence en Gestion des entreprises" />
             <div className="grid gap-3 sm:grid-cols-2">
-              <TextField id={`form-${i}-etablissement`} label="Établissement" value={f.etablissement} onChange={(v) => patch(i, { etablissement: v })} placeholder="Ex. : Université Joseph Ki-Zerbo" />
+              <TextField id={`form-${i}-etablissement`} label="Établissement" required error={errors?.[`form-${i}-etablissement`]} value={f.etablissement} onChange={(v) => patch(i, { etablissement: v })} placeholder="Ex. : Université Joseph Ki-Zerbo" />
               <TextField id={`form-${i}-ville`} label="Ville" value={f.ville} onChange={(v) => patch(i, { ville: v })} placeholder="Ex. : Ouagadougou" />
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <TextField id={`form-${i}-specialite`} label="Spécialité" value={f.specialite} onChange={(v) => patch(i, { specialite: v })} placeholder="Ex. : Finance et comptabilité" />
               {f.niveau === "BAC" && <TextField id={`form-${i}-mention`} label="Mention" value={f.mention} onChange={(v) => patch(i, { mention: v })} placeholder="Ex. : Assez bien" list="dl-mentions" />}
             </div>
-            <DateRange prefix={`form-${i}`} value={f} onChange={(p) => patch(i, p)} labels={["Début", "Fin / obtention"]} />
+            <DateRange prefix={`form-${i}`} value={f} onChange={(p) => patch(i, p)} labels={["Début", "Fin / obtention"]} errors={errors} />
           </EntryCard>
         ))}
       </ul>
@@ -229,12 +266,13 @@ export function LevelDots({ n, className }: { n: number; className?: string }) {
   );
 }
 
-export function LanguesEditor({ value, onChange }: { value: Langue[]; onChange: (v: Langue[]) => void }) {
+export function LanguesEditor({ value, onChange, errors }: { value: Langue[]; onChange: (v: Langue[]) => void; errors?: CvErrors }) {
   const patch = (i: number, p: Partial<Langue>) => onChange(value.map((l, k) => (k === i ? { ...l, ...p } : l)));
   const names = new Set(value.map((l) => l.nom.trim().toLowerCase()));
   const quick = LANGUES_SUGGEREES.slice(0, 8).filter((n) => !names.has(n.toLowerCase()));
   return (
     <div className="space-y-3">
+      <ListError id="langues" msg={errors?.langues} />
       <datalist id="dl-langues">{LANGUES_SUGGEREES.map((s) => <option key={s} value={s} />)}</datalist>
       {quick.length > 0 && (
         <div>
@@ -254,15 +292,15 @@ export function LanguesEditor({ value, onChange }: { value: Langue[]; onChange: 
             <motion.li key={l.id} layout initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, height: 0 }} data-testid="langue-row" className="rounded-xl border border-[#E8E5EF] bg-white p-3">
               <div className="flex items-end gap-2">
                 <div className="min-w-0 flex-1">
-                  <TextField id={`lang-${i}-nom`} label="Langue" value={l.nom} onChange={(v) => patch(i, { nom: v })} placeholder="Ex. : Mooré" list="dl-langues" />
+                  <TextField id={`lang-${i}-nom`} label="Langue" required error={errors?.[`lang-${i}-nom`]} value={l.nom} onChange={(v) => patch(i, { nom: v })} placeholder="Ex. : Mooré" list="dl-langues" />
                 </div>
                 <IconBtn label="Monter" onClick={() => onChange(move(value, i, -1))} disabled={i === 0}><ArrowUp size={15} /></IconBtn>
                 <IconBtn label="Supprimer la langue" onClick={() => onChange(value.filter((x) => x.id !== l.id))} danger><Trash2 size={14} /></IconBtn>
               </div>
               <div className="mt-2.5 grid grid-cols-[1fr_110px] gap-2">
                 <div>
-                  <Label htmlFor={`lang-${i}-niveau`}>Niveau</Label>
-                  <select id={`lang-${i}-niveau`} value={l.niveau} onChange={(e) => patch(i, { niveau: e.target.value as Langue["niveau"] })} className="input mt-1 h-[38px] py-0">
+                  <Label htmlFor={`lang-${i}-niveau`} required>Niveau</Label>
+                  <select id={`lang-${i}-niveau`} aria-required="true" value={l.niveau} onChange={(e) => patch(i, { niveau: e.target.value as Langue["niveau"] })} className="input mt-1 h-[38px] py-0">
                     {NIVEAUX_LANGUE.map((n) => <option key={n} value={n}>{n}</option>)}
                   </select>
                 </div>

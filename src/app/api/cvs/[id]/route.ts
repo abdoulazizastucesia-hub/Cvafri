@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
-import { cvSaveSchema, firstError } from "@/lib/validation";
+import { parseCvSave } from "@/lib/validation";
 import { fromDbMode, getOwnedCv, toCvData, toDbFields } from "@/lib/cvs";
 import { jsonError, readJson, safe } from "@/lib/api";
 
@@ -21,8 +21,8 @@ export async function PUT(req: Request, { params }: Ctx) {
   return safe(async () => {
     const user = await getCurrentUser();
     if (!user) return jsonError("Non authentifié.", 401);
-    const parsed = cvSaveSchema.safeParse(await readJson(req));
-    if (!parsed.success) return jsonError(firstError(parsed.error));
+    const parsed = parseCvSave(await readJson(req));
+    if (!parsed.ok) return NextResponse.json(parsed.body, { status: parsed.status });
     const existing = await prisma.cv.findFirst({ where: { id: params.id, userId: user.id }, select: { titleLocked: true } });
     if (!existing) return jsonError("CV introuvable.", 404);
     const { title, ...rest } = toDbFields(parsed.data);

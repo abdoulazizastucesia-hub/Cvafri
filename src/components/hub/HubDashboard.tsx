@@ -7,6 +7,7 @@ import { modules } from "@/lib/hub-data";
 import type { HubStats } from "@/lib/applications";
 import { statusOf } from "@/lib/tracker";
 import { CvList, type CvSummary } from "./CvList";
+import { HeaderActions } from "./HeaderMenus";
 import { cn } from "@/lib/cn";
 
 const ease = [0.22, 1, 0.36, 1] as const;
@@ -37,15 +38,7 @@ export function HubTopBar({ title, subtitle }: { title: string; subtitle: string
         <h1 className="text-[30px] font-bold leading-tight tracking-[-0.02em] text-ink sm:text-[38px]">{title}</h1>
         <p className="mt-2 text-[15px] text-ink-body/80">{subtitle}</p>
       </div>
-      <div className="flex shrink-0 items-center gap-4 pt-1">
-        <button aria-label="Notifications" className="focus-ring relative grid h-11 w-11 place-items-center rounded-full text-ink hover:bg-surface">
-          <Bell size={26} strokeWidth={1.6} />
-          <span className="absolute right-2 top-1.5 h-2.5 w-2.5 rounded-full bg-[#7A51EF] ring-2 ring-white" />
-        </button>
-        <button aria-label="Suggestions" className="focus-ring hidden h-[50px] w-[50px] place-items-center rounded-full bg-[#F1EAFD] text-primary hover:bg-primary-muted sm:grid">
-          <Sparkles size={24} className="fill-primary" />
-        </button>
-      </div>
+      <HeaderActions />
     </motion.header>
   );
 }

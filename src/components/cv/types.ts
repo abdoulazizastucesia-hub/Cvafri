@@ -69,6 +69,8 @@ export type CvData = {
   posteVise: string;
   nationalite: string;
   ville: string;
+  /** Étudiant / premier emploi : l'étape Expériences peut rester vide. */
+  sansExperience: boolean;
 };
 
 export const emptyCv: CvData = {
@@ -84,6 +86,7 @@ export const emptyCv: CvData = {
   posteVise: "",
   nationalite: "",
   ville: "",
+  sansExperience: false,
 };
 
 export const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
@@ -259,5 +262,5 @@ export function normalizeCvData(input: unknown): Omit<CvData, "photo"> & { photo
       }))
     : [];
 
-  return { ...base, experiences, formations, langues };
+  return { ...base, experiences, formations, langues, sansExperience: r.sansExperience === true && experiences.length === 0 };
 }

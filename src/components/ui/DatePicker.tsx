@@ -23,6 +23,8 @@ export function DatePicker({
   disabledLabel,
   placeholder = "Choisir une date",
   ariaLabel,
+  invalid,
+  describedBy,
 }: {
   id?: string;
   value: string;
@@ -31,6 +33,8 @@ export function DatePicker({
   disabledLabel?: string;
   placeholder?: string;
   ariaLabel?: string;
+  invalid?: boolean;
+  describedBy?: string;
 }) {
   const now = new Date();
   const valid = isPartialDate(value);
@@ -83,6 +87,8 @@ export function DatePicker({
         type="button"
         disabled={disabled}
         aria-label={ariaLabel}
+        aria-invalid={invalid || undefined}
+        aria-describedby={describedBy}
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls={open ? popId : undefined}
@@ -90,6 +96,7 @@ export function DatePicker({
         className={cn(
           "input mt-1 flex h-[38px] items-center justify-between gap-2 text-left",
           disabled && "cursor-not-allowed bg-surface-2 text-ink-secondary",
+          invalid && !disabled && "border-danger ring-4 ring-danger/10",
           open && "border-primary ring-4 ring-primary/15"
         )}
       >

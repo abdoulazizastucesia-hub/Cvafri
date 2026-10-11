@@ -9,7 +9,7 @@ import { AlertTriangle, CheckCircle2, ChevronDown, ClipboardPaste, Download, Fil
 import type { Analysis, AtsCheck } from "@/lib/scoring";
 import type { ReportRow } from "@/lib/applications";
 import { SAMPLE_OFFER, SAMPLE_OFFER_TITLE } from "@/lib/templates/sample-offer";
-import { OFFER_KEY } from "@/components/modules/Adapter";
+import { OFFER_KEY } from "@/lib/templates/sample-offer";
 import { Btn, ConfirmDialog, Field, api, downloadPdf, useToast } from "@/components/modules/ui";
 import { cn } from "@/lib/cn";
 

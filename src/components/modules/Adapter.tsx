@@ -10,13 +10,13 @@ import { normalizeCvData, type CvData } from "@/components/cv/types";
 import { computeMatch, type MatchResult } from "@/lib/scoring/matching";
 import { highlightSegments } from "@/lib/scoring/highlight";
 import { stems } from "@/lib/scoring/text";
-import { SAMPLE_OFFER, SAMPLE_OFFER_TITLE } from "@/lib/templates/sample-offer";
+import { OFFER_KEY, SAMPLE_OFFER, SAMPLE_OFFER_TITLE } from "@/lib/templates/sample-offer";
 import { cn } from "@/lib/cn";
 import { Btn, Card, EmptyState, Field, api, useToast } from "./ui";
 
 type CvOpt = { id: string; title: string; mode: string };
 const cap = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s);
-export const OFFER_KEY = "cvafri-offer";
+export { OFFER_KEY };
 
 export function Adapter({ cvs, initialCv }: { cvs: CvOpt[]; initialCv: string | null }) {
   const toast = useToast();
