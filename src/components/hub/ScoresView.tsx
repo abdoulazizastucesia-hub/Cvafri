@@ -158,7 +158,7 @@ export function ScoresView({ cvs, reports, current, openForm }: { cvs: CvOpt[]; 
             </div>
             <div className="flex flex-wrap gap-3">
               {current.cvId && (
-                <Link href={`/hub/cv?id=${current.cvId}`} className="focus-ring inline-flex h-[40px] items-center gap-2 rounded-lg bg-primary px-5 text-[15px] font-medium text-white shadow-glow hover:bg-primary-hover">
+                <Link href={`/dashboard/cv?id=${current.cvId}`} className="focus-ring inline-flex h-[40px] items-center gap-2 rounded-lg bg-primary px-5 text-[15px] font-medium text-white shadow-glow hover:bg-primary-hover">
                   <Sparkles size={18} className="fill-white" /> Améliorer mon CV
                 </Link>
               )}
@@ -226,7 +226,7 @@ function AnalyseForm({ cvs, defaultCv, onClose }: { cvs: CvOpt[]; defaultCv: str
     setBusy(true);
     const r = await api<{ report: { id: string } }>("/api/scores", { method: "POST", body: { cvId, offerTitle: title, offerText: text } });
     if (!r.ok) { setBusy(false); return toast("err", r.error); }
-    router.push(`/hub/scores?id=${r.data.report.id}`);
+    router.push(`/dashboard/scores?id=${r.data.report.id}`);
     router.refresh();
   };
 
@@ -262,7 +262,7 @@ function AnalyseForm({ cvs, defaultCv, onClose }: { cvs: CvOpt[]; defaultCv: str
             <Btn type="submit" className="mt-3" loading={busy} data-testid="run-analysis"><ShieldCheck size={16} /> Lancer l&apos;analyse</Btn>
           </>
         ) : (
-          <p className="mt-3 text-[13.5px]">Tu n&apos;as pas encore de CV. <Link href="/hub/cv" className="font-semibold text-primary underline">Crée ton premier CV</Link> pour obtenir un score.</p>
+          <p className="mt-3 text-[13.5px]">Tu n&apos;as pas encore de CV. <Link href="/dashboard/cv" className="font-semibold text-primary underline">Crée ton premier CV</Link> pour obtenir un score.</p>
         )}
       </div>
     </motion.form>
@@ -281,7 +281,7 @@ function HistoryList({ reports, currentId }: { reports: ReportRow[]; currentId: 
       <ul className="mt-3 divide-y divide-line" data-testid="score-history">
         {reports.map((h) => (
           <li key={h.id} className={cn("flex flex-wrap items-center gap-3 py-2.5", h.id === currentId && "-mx-2 rounded-lg bg-primary-tile px-2")}>
-            <Link href={`/hub/scores?id=${h.id}`} className="focus-ring min-w-0 flex-1 rounded">
+            <Link href={`/dashboard/scores?id=${h.id}`} className="focus-ring min-w-0 flex-1 rounded">
               <p className="truncate text-[13.5px] font-semibold text-ink">{h.offerTitle || "Analyse technique"}</p>
               <p className="truncate text-[11.5px] text-ink-secondary">CV « {h.cvTitle} » · {new Date(h.createdAt).toLocaleString("fr-FR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}</p>
             </Link>
@@ -299,7 +299,7 @@ function HistoryList({ reports, currentId }: { reports: ReportRow[]; currentId: 
         toast("ok", "Analyse supprimée.");
         const wasCurrent = del === currentId;
         setDel(null);
-        if (wasCurrent) router.push("/hub/scores"); else router.refresh();
+        if (wasCurrent) router.push("/dashboard/scores"); else router.refresh();
       }} />
     </section>
   );

@@ -20,7 +20,7 @@ export default async function MesCvPage() {
       <section className="mt-7 rounded-[14px] border border-[#EEEBF3] bg-white p-5 shadow-[0_2px_10px_rgba(15,18,56,0.04)] sm:p-6">
         <div className="flex items-center justify-between">
           <h2 className="text-[17px] font-semibold text-ink">Tous mes CV</h2>
-          <Link href="/hub/cv" className="focus-ring inline-flex h-10 items-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-medium text-white hover:bg-primary-hover">
+          <Link href="/dashboard/cv" className="focus-ring inline-flex h-10 items-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-medium text-white hover:bg-primary-hover">
             <Plus size={16} /> Nouveau CV
           </Link>
         </div>

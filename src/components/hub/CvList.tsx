@@ -41,7 +41,7 @@ export function CvList({ cvs, limit }: { cvs: CvSummary[]; limit?: number }) {
         <span className="grid h-14 w-14 place-items-center rounded-xl bg-primary-tile text-primary-deep"><FilePlus2 size={26} strokeWidth={1.5} /></span>
         <p className="mt-4 text-[15px] font-semibold text-ink">Aucun CV pour le moment</p>
         <p className="mt-1 max-w-xs text-[13px] text-ink-body/80">Crée ton premier CV guidé en quelques minutes. Il sera enregistré ici.</p>
-        <Link href="/hub/cv" className="btn-primary mt-5 h-10 px-5">Créer mon premier CV</Link>
+        <Link href="/dashboard/cv" className="btn-primary mt-5 h-10 px-5">Créer mon premier CV</Link>
       </div>
     );
   }
@@ -54,7 +54,7 @@ export function CvList({ cvs, limit }: { cvs: CvSummary[]; limit?: number }) {
           <li key={cv.id} className="flex flex-wrap items-center gap-3 py-4 sm:flex-nowrap sm:gap-4">
             <span className="grid h-12 w-10 shrink-0 place-items-center rounded-lg bg-primary-tile text-primary"><FileText size={18} /></span>
             <div className="min-w-0 flex-1">
-              <Link href={`/hub/cv?id=${cv.id}`} className="focus-ring block truncate rounded text-sm font-semibold text-ink hover:text-primary">{cv.title}</Link>
+              <Link href={`/dashboard/cv?id=${cv.id}`} className="focus-ring block truncate rounded text-sm font-semibold text-ink hover:text-primary">{cv.title}</Link>
               <p className="mt-0.5 flex items-center gap-2 text-xs text-ink-secondary">
                 <span className="rounded-md bg-primary-muted px-1.5 py-0.5 text-primary">{cv.mode === "intl" ? "International ATS" : "Local Afrique"}</span>
                 <Clock size={11} /> {ago(cv.updatedAt)}
@@ -63,12 +63,13 @@ export function CvList({ cvs, limit }: { cvs: CvSummary[]; limit?: number }) {
               </p>
             </div>
             <div className="flex items-center gap-1.5">
-              <Link href={`/hub/cv?id=${cv.id}`} aria-label={`Modifier ${cv.title}`} className="focus-ring inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-semibold text-white hover:bg-primary-hover">
+              <Link href={`/dashboard/cv?id=${cv.id}`} aria-label={`Modifier ${cv.title}`} className="focus-ring inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-semibold text-white hover:bg-primary-hover">
                 <Pencil size={14} /> Ouvrir
               </Link>
               <a href={`/api/cvs/${cv.id}/pdf`} aria-label={`Télécharger ${cv.title} en PDF`} className="focus-ring grid h-9 w-9 place-items-center rounded-lg border border-line text-primary-deep hover:bg-primary-muted">
                 <Download size={15} />
               </a>
+              <a href={`/api/cvs/${cv.id}/docx`} aria-label={`Télécharger ${cv.title} en Word`} title="Télécharger en Word (.docx)" className="focus-ring inline-flex h-9 items-center gap-1 rounded-lg border border-line px-2.5 text-xs font-semibold text-primary-deep hover:bg-primary-muted"><FileText size={14} /> Word</a>
               <button onClick={() => setConfirmId(cv.id)} aria-label={`Supprimer ${cv.title}`} className="focus-ring grid h-9 w-9 place-items-center rounded-lg border border-line text-ink-secondary hover:border-danger/40 hover:bg-danger/5 hover:text-danger">
                 <Trash2 size={15} />
               </button>

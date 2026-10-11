@@ -12,7 +12,7 @@ import { cn } from "@/lib/cn";
 const ease = [0.22, 1, 0.36, 1] as const;
 const fade = (i: number) => ({ initial: { opacity: 0, y: 14 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.55, delay: 0.04 * i, ease } });
 
-const moduleHref = (slug: string) => `/hub/${slug}`;
+const moduleHref = (slug: string) => `/dashboard/${slug}`;
 
 const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : one}`;
 const dayFr = (d: string | null) => (d ? new Date(`${d}T12:00:00`).toLocaleDateString("fr-FR", { day: "2-digit", month: "short" }) : "");
@@ -53,7 +53,7 @@ export function HubTopBar({ title, subtitle }: { title: string; subtitle: string
 export function HubDashboard({ firstName, cvs, stats }: { firstName: string; cvs: CvSummary[]; stats: HubStats }) {
   return (
     <main className="px-4 pb-10 pt-6 sm:px-8 lg:pl-8 lg:pr-9 lg:pt-7">
-      <HubTopBar title="Hub — choisis ton outil" subtitle="Accède à tous tes outils CVafri en un seul endroit." />
+      <HubTopBar title="Dashboard — choisis ton outil" subtitle="Accède à tous tes outils CVafri en un seul endroit." />
 
       <section aria-label="Outils CVafri" className="mt-7 grid gap-[18px] sm:grid-cols-2 xl:grid-cols-4">
         {modules.map((m, i) => (
@@ -86,28 +86,28 @@ export function HubDashboard({ firstName, cvs, stats }: { firstName: string; cvs
           Bonjour {firstName}, <span className="font-serif text-[26px] font-normal italic text-primary">voici ton activité.</span>
         </h2>
         <div className="mt-5 grid grid-cols-2 gap-[18px] xl:grid-cols-4" data-testid="hub-stats">
-          <Stat icon={Briefcase} label="Candidatures" value={String(stats.applications)} href="/hub/suivi" testid="stat-applications" />
-          <Stat icon={CalendarClock} label="Relances à faire" value={String(stats.relances)} href="/hub/suivi" testid="stat-relances-hub" alert={stats.relances > 0} />
-          <Stat icon={Gauge} label="Dernier score ATS" value={stats.lastReport ? `${stats.lastReport.atsScore}/100` : "—"} href={stats.lastReport ? `/hub/scores?id=${stats.lastReport.id}` : "/hub/scores"} testid="stat-ats" />
-          <Stat icon={Target} label="Dernier matching" value={stats.lastReport?.matchScore != null ? `${stats.lastReport.matchScore}/100` : "—"} href={stats.lastReport ? `/hub/scores?id=${stats.lastReport.id}` : "/hub/adapter"} testid="stat-match" />
+          <Stat icon={Briefcase} label="Candidatures" value={String(stats.applications)} href="/dashboard/suivi" testid="stat-applications" />
+          <Stat icon={CalendarClock} label="Relances à faire" value={String(stats.relances)} href="/dashboard/suivi" testid="stat-relances-hub" alert={stats.relances > 0} />
+          <Stat icon={Gauge} label="Dernier score ATS" value={stats.lastReport ? `${stats.lastReport.atsScore}/100` : "—"} href={stats.lastReport ? `/dashboard/scores?id=${stats.lastReport.id}` : "/dashboard/scores"} testid="stat-ats" />
+          <Stat icon={Target} label="Dernier matching" value={stats.lastReport?.matchScore != null ? `${stats.lastReport.matchScore}/100` : "—"} href={stats.lastReport ? `/dashboard/scores?id=${stats.lastReport.id}` : "/dashboard/adapter"} testid="stat-match" />
         </div>
         <div className="mt-[18px] grid gap-[18px] lg:grid-cols-[1.6fr_1fr]">
           <div className="min-w-0 rounded-[14px] border border-[#EEEBF3] bg-white p-5 shadow-[0_2px_10px_rgba(15,18,56,0.04)] sm:p-6">
             <div className="flex items-center justify-between">
               <h3 className="text-[17px] font-semibold">Mes CV récents</h3>
-              <Link href="/hub/cv" className="focus-ring inline-flex items-center gap-1.5 rounded-md bg-primary-muted px-3 py-2 text-xs font-semibold text-primary hover:bg-primary hover:text-white">
+              <Link href="/dashboard/cv" className="focus-ring inline-flex items-center gap-1.5 rounded-md bg-primary-muted px-3 py-2 text-xs font-semibold text-primary hover:bg-primary hover:text-white">
                 <Plus size={14} /> Nouveau CV
               </Link>
             </div>
             <div className="mt-3">
               <CvList cvs={cvs} limit={4} />
             </div>
-            {cvs.length > 4 && <Link href="/hub/mes-cv" className="focus-ring mt-2 inline-block rounded text-xs font-semibold text-primary hover:underline">Voir tous mes CV ({cvs.length})</Link>}
+            {cvs.length > 4 && <Link href="/dashboard/mes-cv" className="focus-ring mt-2 inline-block rounded text-xs font-semibold text-primary hover:underline">Voir tous mes CV ({cvs.length})</Link>}
           </div>
           <div className="min-w-0 rounded-[14px] border border-[#EEEBF3] bg-surface p-5 sm:p-6">
             <div className="flex items-center justify-between">
               <h3 className="text-[17px] font-semibold">Suivi candidatures</h3>
-              <Link href="/hub/suivi" className="focus-ring rounded text-xs font-semibold text-primary hover:underline">Tout voir</Link>
+              <Link href="/dashboard/suivi" className="focus-ring rounded text-xs font-semibold text-primary hover:underline">Tout voir</Link>
             </div>
             {stats.recentApplications.length ? (
               <ul className="mt-4 space-y-3" data-testid="hub-recent-apps">
@@ -115,7 +115,7 @@ export function HubDashboard({ firstName, cvs, stats }: { firstName: string; cvs
                   const st = statusOf(a.status);
                   return (
                     <li key={a.id}>
-                      <Link href="/hub/suivi" className="focus-ring block rounded-xl border border-[#EEEBF3] bg-white p-4 hover:border-primary/40">
+                      <Link href="/dashboard/suivi" className="focus-ring block rounded-xl border border-[#EEEBF3] bg-white p-4 hover:border-primary/40">
                         <div className="flex items-center justify-between gap-2">
                           <p className="truncate text-sm font-semibold">{a.company}</p>
                           <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold", a.due ? "bg-warning-bg text-warning-text" : st.tone)}>{a.due ? "Relance" : st.label}</span>
@@ -130,7 +130,7 @@ export function HubDashboard({ firstName, cvs, stats }: { firstName: string; cvs
               <div className="mt-4 rounded-xl border border-dashed border-[#DCD3F7] bg-white p-5 text-center">
                 <p className="text-sm font-semibold">Aucune candidature suivie</p>
                 <p className="mt-1 text-xs text-ink-secondary">Ajoute tes candidatures pour ne rater aucune relance.</p>
-                <Link href="/hub/suivi" className="focus-ring mt-3 inline-flex items-center gap-1.5 rounded-md bg-primary-muted px-3 py-2 text-xs font-semibold text-primary hover:bg-primary hover:text-white"><Plus size={14} /> Ajouter</Link>
+                <Link href="/dashboard/suivi" className="focus-ring mt-3 inline-flex items-center gap-1.5 rounded-md bg-primary-muted px-3 py-2 text-xs font-semibold text-primary hover:bg-primary hover:text-white"><Plus size={14} /> Ajouter</Link>
               </div>
             )}
           </div>

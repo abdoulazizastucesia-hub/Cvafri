@@ -20,6 +20,24 @@
     },
     "src/app/api/scores/[id]/pdf/route.ts": {
       "maxDuration": 30
+    },
+    "src/app/api/docx/route.ts": {
+      "maxDuration": 20
+    },
+    "src/app/api/cvs/[id]/docx/route.ts": {
+      "maxDuration": 20
+    },
+    "src/app/api/letters/docx/route.ts": {
+      "maxDuration": 20
+    },
+    "src/app/api/letters/[id]/docx/route.ts": {
+      "maxDuration": 20
+    },
+    "src/app/api/emails/docx/route.ts": {
+      "maxDuration": 20
+    },
+    "src/app/api/emails/[id]/docx/route.ts": {
+      "maxDuration": 20
     }
   }
 }

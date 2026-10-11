@@ -214,10 +214,10 @@ function AppModal({ state, cvs, letters, onClose, onSaved }: { state: { id: stri
     if (!state.id) return;
     const list = await api<{ checklists: { id: string; applicationId: string | null }[] }>("/api/checklists");
     const existing = list.ok ? list.data.checklists.find((c) => c.applicationId === state.id) : undefined;
-    if (existing) return router.push(`/hub/checklist?id=${existing.id}`);
+    if (existing) return router.push(`/dashboard/checklist?id=${existing.id}`);
     const r = await api<{ checklist: { id: string } }>("/api/checklists", { method: "POST", body: { title: `Dossier ${f.company} — ${f.position}`.slice(0, 120), applicationId: state.id, items: DEFAULT_CHECKLIST.map((label) => ({ id: uid(), label, done: false })) } });
     if (!r.ok) return toast("err", r.error);
-    router.push(`/hub/checklist?id=${r.data.checklist.id}`);
+    router.push(`/dashboard/checklist?id=${r.data.checklist.id}`);
   };
 
   return (
@@ -249,8 +249,8 @@ function AppModal({ state, cvs, letters, onClose, onSaved }: { state: { id: stri
           {state.id && <Btn type="button" variant="soft" onClick={checklist} data-testid="app-checklist"><ClipboardCheck size={15} /> Checklist du dossier</Btn>}
           {(f.cvId || f.letterId) && (
             <span className="text-[12px] text-ink-secondary">
-              {f.cvId && <Link className="text-primary hover:underline" href={`/hub/cv?id=${f.cvId}`}>Voir le CV</Link>}{f.cvId && f.letterId && " · "}
-              {f.letterId && <Link className="text-primary hover:underline" href={`/hub/lettres/editer?id=${f.letterId}`}>Voir la lettre</Link>}
+              {f.cvId && <Link className="text-primary hover:underline" href={`/dashboard/cv?id=${f.cvId}`}>Voir le CV</Link>}{f.cvId && f.letterId && " · "}
+              {f.letterId && <Link className="text-primary hover:underline" href={`/dashboard/lettres/editer?id=${f.letterId}`}>Voir la lettre</Link>}
             </span>
           )}
           <Btn type="submit" loading={busy} className="ml-auto" data-testid="save-application">{state.id ? "Enregistrer" : "Ajouter"}</Btn>

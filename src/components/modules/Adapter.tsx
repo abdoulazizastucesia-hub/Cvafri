@@ -56,19 +56,19 @@ export function Adapter({ cvs, initialCv }: { cvs: CvOpt[]; initialCv: string | 
     setDup(false);
     if (!r.ok) return toast("err", r.error);
     toast("ok", `Version adaptée créée (${r.data.added.length} compétence${r.data.added.length > 1 ? "s" : ""} ajoutée${r.data.added.length > 1 ? "s" : ""}).`);
-    router.push(`/hub/cv?id=${r.data.cv.id}`);
+    router.push(`/dashboard/cv?id=${r.data.cv.id}`);
   };
 
   const toScores = () => {
     sessionStorage.setItem(OFFER_KEY, JSON.stringify({ cvId, title: offerTitle, text: offer }));
-    router.push("/hub/scores?nouvelle=1");
+    router.push("/dashboard/scores?nouvelle=1");
   };
 
   if (!cvs.length) {
     return (
       <main className="px-4 pb-10 pt-6 sm:px-8 lg:pl-8 lg:pr-9 lg:pt-7">
         <HubTopBar title="Adapter à une offre" subtitle="Compare ton CV à une offre et crée une version ciblée." />
-        <Card className="mt-6"><EmptyState icon={Target} title="Crée d'abord un CV" text="L'adaptation part d'un CV existant." action={<Link href="/hub/cv" className="focus-ring inline-flex h-10 items-center rounded-lg bg-primary px-4 text-sm font-medium text-white">Créer un CV</Link>} /></Card>
+        <Card className="mt-6"><EmptyState icon={Target} title="Crée d'abord un CV" text="L'adaptation part d'un CV existant." action={<Link href="/dashboard/cv" className="focus-ring inline-flex h-10 items-center rounded-lg bg-primary px-4 text-sm font-medium text-white">Créer un CV</Link>} /></Card>
       </main>
     );
   }

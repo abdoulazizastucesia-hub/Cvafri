@@ -6,8 +6,9 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Briefcase, Check, ChevronLeft, ChevronRight, Crown, Download, Eye, Globe, GraduationCap, Languages,
-  Camera, CheckCircle2, Loader2, Mail, MapPin, Phone, RefreshCw, Save, Star, Target, Trash2, UserRound, AlertCircle, type LucideIcon,
+  Camera, CheckCircle2, FileText, Loader2, Mail, MapPin, Phone, RefreshCw, Save, Star, Target, Trash2, UserRound, AlertCircle, type LucideIcon,
 } from "lucide-react";
+import { downloadFile } from "@/components/modules/ui";
 import { LogoMark } from "@/components/ui/Logo";
 import { cn } from "@/lib/cn";
 import { CvPreview } from "./CvPreview";
@@ -115,7 +116,7 @@ export function CvWizard({ initial = null }: { initial?: WizardInitial }) {
       const id = known ?? json.cv?.id ?? null;
       if (!known && id) {
         idRef.current = id;
-        window.history.replaceState(null, "", `/hub/cv?id=${id}`);
+        window.history.replaceState(null, "", `/dashboard/cv?id=${id}`);
       }
       if (!quiet) notify("ok", "CV enregistré.");
       return id;
@@ -124,6 +125,18 @@ export function CvWizard({ initial = null }: { initial?: WizardInitial }) {
       return null;
     } finally {
       setSaving(false);
+    }
+  };
+
+  const [exportingDocx, setExportingDocx] = useState(false);
+  const exportDocx = async () => {
+    setExportingDocx(true);
+    try {
+      await save(true);
+      const err = await downloadFile("/api/docx", "CV.docx", { mode, data });
+      notify(err ? "err" : "ok", err ?? "Document Word téléchargé.");
+    } finally {
+      setExportingDocx(false);
     }
   };
 
@@ -184,7 +197,7 @@ export function CvWizard({ initial = null }: { initial?: WizardInitial }) {
     <div className="flex min-h-[100dvh] flex-col bg-white text-ink">
       {/* Barre supérieure */}
       <header className="flex h-[62px] shrink-0 items-center justify-between border-b border-[#ECE9F2] px-4 sm:px-6">
-        <Link href="/hub" className="focus-ring flex items-center gap-2 rounded-lg" aria-label="Retour au hub">
+        <Link href="/dashboard" className="focus-ring flex items-center gap-2 rounded-lg" aria-label="Retour au dashboard">
           <LogoMark className="h-9 w-9" />
           <span className="text-[26px] font-bold tracking-[-0.02em] text-primary">CVafri</span>
         </Link>
@@ -197,6 +210,9 @@ export function CvWizard({ initial = null }: { initial?: WizardInitial }) {
           </a>
           <button className="focus-ring hidden h-[46px] items-center gap-2.5 rounded-lg border border-primary/60 px-4 text-[15px] font-medium text-primary-deep hover:bg-primary-muted xl:inline-flex">
             <Eye size={20} /> Aperçu
+          </button>
+          <button onClick={exportDocx} disabled={exportingDocx} data-testid="export-docx" title="Télécharger en Word (.docx)" className="focus-ring inline-flex h-[46px] items-center gap-2 rounded-lg border border-primary/60 bg-white px-3.5 text-[15px] font-medium text-primary-deep hover:bg-primary-muted disabled:opacity-70">
+            {exportingDocx ? <Loader2 size={19} className="animate-spin" /> : <FileText size={19} />} <span className="hidden sm:inline">Word</span>
           </button>
           <button onClick={exportPdf} disabled={exporting} data-testid="export-pdf" className="focus-ring inline-flex h-[46px] items-center gap-2.5 rounded-lg bg-primary px-4 text-[15px] font-medium text-white shadow-glow hover:bg-primary-hover disabled:opacity-70 sm:px-5">
             {exporting ? <Loader2 size={20} className="animate-spin" /> : <Download size={20} />} <span className="hidden sm:inline">Exporter PDF</span><span className="sm:hidden">PDF</span>

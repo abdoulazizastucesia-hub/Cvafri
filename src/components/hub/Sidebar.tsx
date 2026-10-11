@@ -9,7 +9,7 @@ import { Logo } from "@/components/ui/Logo";
 import { navItems } from "@/lib/hub-data";
 import { cn } from "@/lib/cn";
 
-const SEPARATE_BEFORE = new Set(["/hub/suivi", "/hub/checklist"]);
+const SEPARATE_BEFORE = new Set(["/dashboard/suivi", "/dashboard/checklist"]);
 
 function NavList({ onNavigate, compact = false }: { onNavigate?: () => void; compact?: boolean }) {
   const pathname = usePathname();
@@ -108,11 +108,11 @@ export function Sidebar({ user }: { user: ShellUser }) {
   return (
     <aside className="hidden w-[240px] shrink-0 border-r border-[#EEEAF6] bg-[linear-gradient(170deg,#F8EEFF_0%,#F6F3FC_45%,#F7F5FC_100%)] lg:block">
       <div className="sticky top-0 flex h-[100dvh] flex-col px-3 pb-4 pt-6">
-        <Link href="/" className={cn("focus-ring rounded-xl px-3", pathname === "/hub/scores" ? "mb-4" : "mb-7")}><Logo app /></Link>
+        <Link href="/" className={cn("focus-ring rounded-xl px-3", pathname === "/dashboard/scores" ? "mb-4" : "mb-7")}><Logo app /></Link>
         <nav aria-label="Navigation de l'espace" className="flex-1 overflow-y-auto">
-          <NavList compact={pathname === "/hub/scores"} />
+          <NavList compact={pathname === "/dashboard/scores"} />
         </nav>
-        {pathname === "/hub/scores" && <PremiumCard />}
+        {pathname === "/dashboard/scores" && <PremiumCard />}
         <Account user={user} />
       </div>
     </aside>

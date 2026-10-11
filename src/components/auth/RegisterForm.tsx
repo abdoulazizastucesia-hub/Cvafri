@@ -33,7 +33,7 @@ export function RegisterForm() {
         setFormError(j.error ?? "Inscription impossible.");
         return;
       }
-      window.location.assign("/hub");
+      window.location.assign("/dashboard");
     } catch {
       setFormError("Inscription impossible. Vérifie ton réseau.");
     } finally {

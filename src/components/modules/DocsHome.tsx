@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Clock, Download, Pencil, Plus, Trash2, type LucideIcon } from "lucide-react";
+import { Clock, Download, FileText, Pencil, Plus, Trash2, type LucideIcon } from "lucide-react";
 import { HubTopBar } from "@/components/hub/HubDashboard";
 import { Card, ConfirmDialog, EmptyState, ago, api, useToast } from "./ui";
 import { EMAIL_ICONS, LETTER_ICONS, MailIcon } from "./icons";
@@ -45,7 +45,7 @@ export function DocsHome({ kind, title, subtitle, types, rows }: {
         {types.map((t) => {
           const Icon = typeIcons[t.id] ?? icon;
           return (
-            <Link key={t.id} href={`/hub/${kind}/editer?type=${t.id}`} data-testid={`new-${t.id}`} className="focus-ring group flex items-start gap-4 rounded-[14px] border border-[#EEEBF3] bg-white p-5 shadow-[0_2px_10px_rgba(15,18,56,0.04)] transition-shadow hover:shadow-card">
+            <Link key={t.id} href={`/dashboard/${kind}/editer?type=${t.id}`} data-testid={`new-${t.id}`} className="focus-ring group flex items-start gap-4 rounded-[14px] border border-[#EEEBF3] bg-white p-5 shadow-[0_2px_10px_rgba(15,18,56,0.04)] transition-shadow hover:shadow-card">
               <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-primary-tile text-primary-deep transition-colors group-hover:bg-primary group-hover:text-white"><Icon size={24} strokeWidth={1.5} /></span>
               <span className="min-w-0">
                 <span className="block text-[15.5px] font-semibold text-ink">{t.label}</span>
@@ -69,7 +69,7 @@ export function DocsHome({ kind, title, subtitle, types, rows }: {
                   <li key={r.id} className="flex flex-wrap items-center gap-3 py-4 sm:flex-nowrap">
                     <span className="grid h-11 w-10 shrink-0 place-items-center rounded-lg bg-primary-tile text-primary"><Icon size={18} /></span>
                     <div className="min-w-0 flex-1">
-                      <Link href={`/hub/${kind}/editer?id=${r.id}`} className="focus-ring block truncate rounded text-sm font-semibold text-ink hover:text-primary">{r.title}</Link>
+                      <Link href={`/dashboard/${kind}/editer?id=${r.id}`} className="focus-ring block truncate rounded text-sm font-semibold text-ink hover:text-primary">{r.title}</Link>
                       <p className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-ink-secondary">
                         <span className="rounded-md bg-primary-muted px-1.5 py-0.5 text-primary">{label(r.type)}</span>
                         <span>{r.tone === "FORMEL" ? "Formel" : "Standard"}</span>
@@ -77,10 +77,11 @@ export function DocsHome({ kind, title, subtitle, types, rows }: {
                       </p>
                     </div>
                     <div className="flex items-center gap-1.5">
-                      <Link href={`/hub/${kind}/editer?id=${r.id}`} className="focus-ring inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-semibold text-white hover:bg-primary-hover"><Pencil size={14} /> Ouvrir</Link>
+                      <Link href={`/dashboard/${kind}/editer?id=${r.id}`} className="focus-ring inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-semibold text-white hover:bg-primary-hover"><Pencil size={14} /> Ouvrir</Link>
                       {kind === "lettres" && (
                         <a href={`/api/letters/${r.id}/pdf`} aria-label={`Télécharger ${r.title} en PDF`} className="focus-ring grid h-9 w-9 place-items-center rounded-lg border border-line text-primary-deep hover:bg-primary-muted"><Download size={15} /></a>
                       )}
+                      <a href={`/api/${kind === "lettres" ? "letters" : "emails"}/${r.id}/docx`} aria-label={`Télécharger ${r.title} en Word`} title="Télécharger en Word (.docx)" className="focus-ring inline-flex h-9 items-center gap-1 rounded-lg border border-line px-2.5 text-xs font-semibold text-primary-deep hover:bg-primary-muted"><FileText size={14} /> Word</a>
                       <button onClick={() => setDel(r)} aria-label={`Supprimer ${r.title}`} className="focus-ring grid h-9 w-9 place-items-center rounded-lg border border-line text-ink-secondary hover:border-danger/40 hover:bg-danger/5 hover:text-danger"><Trash2 size={15} /></button>
                     </div>
                   </li>

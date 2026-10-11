@@ -2,6 +2,13 @@
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // L'ancien « Hub » s'appelle désormais « Dashboard » : redirections permanentes des anciens liens.
+  async redirects() {
+    return [
+      { source: "/hub", destination: "/dashboard", permanent: true },
+      { source: "/hub/:path*", destination: "/dashboard/:path*", permanent: true },
+    ];
+  },
   experimental: {
     serverComponentsExternalPackages: ["@react-pdf/renderer", "@prisma/client", "bcryptjs"],
     serverActions: { bodySizeLimit: "4mb" },

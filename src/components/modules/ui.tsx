@@ -51,15 +51,24 @@ export async function api<T = unknown>(url: string, init?: { method?: string; bo
 export async function downloadPdf(url: string, fallbackName: string, body?: unknown): Promise<string | null> {
   try {
     const res = await fetch(url, body === undefined ? undefined : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-    if (!res.ok) return (await res.json().catch(() => ({}))).error ?? "Export PDF impossible.";
+    if (!res.ok) return (await res.json().catch(() => ({}))).error ?? "Export impossible.";
     const blob = await res.blob();
-    const name = /filename="([^"]+)"/.exec(res.headers.get("Content-Disposition") ?? "")?.[1] ?? fallbackName;
+    const name = fileNameFrom(res.headers.get("Content-Disposition"), fallbackName);
     saveBlob(blob, name);
     return null;
   } catch {
     return "Connexion impossible. Vérifie ton réseau.";
   }
 }
+
+/** Nom de fichier d'un en-tête Content-Disposition (filename* UTF-8 prioritaire). */
+export function fileNameFrom(cd: string | null, fallback: string) {
+  const star = /filename\*=UTF-8''([^;]+)/i.exec(cd ?? "")?.[1];
+  if (star) { try { return decodeURIComponent(star); } catch { /* repli */ } }
+  return /filename="([^"]+)"/.exec(cd ?? "")?.[1] ?? fallback;
+}
+/** Téléchargement générique (PDF, Word…). */
+export const downloadFile = (url: string, fallbackName: string, body?: unknown) => downloadPdf(url, fallbackName, body);
 
 export function saveBlob(blob: Blob, name: string) {
   const a = document.createElement("a");

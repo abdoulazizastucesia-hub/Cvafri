@@ -30,7 +30,7 @@ export function LoginForm({ next }: { next?: string }) {
         setFormError(j.error ?? "Connexion impossible.");
         return;
       }
-      const dest = next && next.startsWith("/") && !next.startsWith("//") ? next : "/hub";
+      const dest = next && next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
       window.location.assign(dest);
     } catch {
       setFormError("Connexion impossible. Vérifie ton réseau.");

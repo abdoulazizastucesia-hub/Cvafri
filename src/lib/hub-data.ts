@@ -23,14 +23,14 @@ import {
 export type NavItem = { href: string; label: string; icon: LucideIcon };
 
 export const navItems: NavItem[] = [
-  { href: "/hub", label: "Hub", icon: Home },
-  { href: "/hub/mes-cv", label: "Mon CV", icon: Clock3 },
-  { href: "/hub/adapter", label: "Adapter", icon: Compass },
-  { href: "/hub/scores", label: "Scores ATS", icon: LayoutGrid },
-  { href: "/hub/lettres", label: "Lettres", icon: BookMarked },
-  { href: "/hub/emails", label: "Mails", icon: CircleUserRound },
-  { href: "/hub/suivi", label: "Tracker", icon: CircleDot },
-  { href: "/hub/checklist", label: "Checklist", icon: BadgeCheck },
+  { href: "/dashboard", label: "Dashboard", icon: Home },
+  { href: "/dashboard/mes-cv", label: "Mon CV", icon: Clock3 },
+  { href: "/dashboard/adapter", label: "Adapter", icon: Compass },
+  { href: "/dashboard/scores", label: "Scores ATS", icon: LayoutGrid },
+  { href: "/dashboard/lettres", label: "Lettres", icon: BookMarked },
+  { href: "/dashboard/emails", label: "Mails", icon: CircleUserRound },
+  { href: "/dashboard/suivi", label: "Tracker", icon: CircleDot },
+  { href: "/dashboard/checklist", label: "Checklist", icon: BadgeCheck },
 ];
 
 export type Module = { slug: string; title: string; desc: string; icon: LucideIcon; tag?: string };

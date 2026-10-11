@@ -40,7 +40,7 @@ export async function listReports(userId: string, take = 30): Promise<ReportRow[
 
 const ACTIVE = ["ENVOYEE", "ENTRETIEN"] as const;
 
-/** Statistiques réelles du hub. */
+/** Statistiques réelles du dashboard. */
 export async function hubStats(userId: string) {
   const today = new Date();
   today.setUTCHours(23, 59, 59, 999);

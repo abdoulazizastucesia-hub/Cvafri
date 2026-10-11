@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Inscription — CVafri" };
 export const dynamic = "force-dynamic";
 
 export default async function InscriptionPage() {
-  if (await getCurrentUser()) redirect("/hub");
+  if (await getCurrentUser()) redirect("/dashboard");
   return (
     <AuthShell title="Crée ton" accent="compte gratuit." intro="Ton CV, tes lettres et tes candidatures, enregistrés en toute sécurité.">
       <RegisterForm />

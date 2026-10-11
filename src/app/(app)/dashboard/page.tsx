@@ -5,10 +5,10 @@ import { getCurrentUser } from "@/lib/auth";
 import { cvSummaries } from "@/lib/hub-server";
 import { hubStats } from "@/lib/applications";
 
-export const metadata: Metadata = { title: "Hub — CVafri" };
+export const metadata: Metadata = { title: "Dashboard — CVafri" };
 export const dynamic = "force-dynamic";
 
-export default async function HubPage() {
+export default async function DashboardPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/connexion");
   const firstName = user.name.split(/\s+/).slice(0, 2).join(" ");

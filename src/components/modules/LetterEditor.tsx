@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
-import { ArrowLeft, Copy, Download, FileDown, Save } from "lucide-react";
+import { ArrowLeft, Copy, Download, FileDown, FileText, Save } from "lucide-react";
 import { HubTopBar } from "@/components/hub/HubDashboard";
 import { LETTER_FIELDS, LETTER_TYPES, defaultLetterTitle, generateLetter, letterToText, type LetterDoc, type LetterType } from "@/lib/templates/letters";
 import { todayIso, type Fields, type Tone } from "@/lib/templates/common";
 import { cn } from "@/lib/cn";
 import { CvPrefill, type CvOption } from "./CvPrefill";
-import { Btn, Card, Field, Segmented, api, copyText, downloadPdf, downloadText, fileSafe, useToast } from "./ui";
+import { Btn, Card, Field, Segmented, api, copyText, downloadFile, downloadPdf, downloadText, fileSafe, useToast } from "./ui";
 
 export type LetterInitial = { id: string | null; type: LetterType; tone: Tone; title: string; cvId: string | null; data: Fields };
 
@@ -37,7 +37,7 @@ export function LetterEditor({ initial, cvs }: { initial: LetterInitial; cvs: Cv
     if (!r.ok) return toast("err", r.error);
     if (!id && r.data.letter) {
       idRef.current = r.data.letter.id;
-      window.history.replaceState(null, "", `/hub/lettres/editer?id=${r.data.letter.id}`);
+      window.history.replaceState(null, "", `/dashboard/lettres/editer?id=${r.data.letter.id}`);
     }
     toast("ok", "Lettre enregistrée.");
   };
@@ -48,12 +48,19 @@ export function LetterEditor({ initial, cvs }: { initial: LetterInitial; cvs: Cv
     setPdf(false);
     toast(err ? "err" : "ok", err ?? "PDF téléchargé.");
   };
+  const [docx, setDocx] = useState(false);
+  const exportDocx = async () => {
+    setDocx(true);
+    const err = await downloadFile("/api/letters/docx", "lettre.docx", payload());
+    setDocx(false);
+    toast(err ? "err" : "ok", err ?? "Document Word téléchargé.");
+  };
   const text = () => letterToText(doc);
   const name = fileSafe(title || defaultLetterTitle(type, data));
 
   return (
     <main className="px-4 pb-10 pt-6 sm:px-8 lg:pl-8 lg:pr-9 lg:pt-7">
-      <Link href="/hub/lettres" className="focus-ring mb-3 inline-flex items-center gap-1.5 rounded text-[13px] font-medium text-primary hover:underline"><ArrowLeft size={15} /> Toutes mes lettres</Link>
+      <Link href="/dashboard/lettres" className="focus-ring mb-3 inline-flex items-center gap-1.5 rounded text-[13px] font-medium text-primary hover:underline"><ArrowLeft size={15} /> Toutes mes lettres</Link>
       <HubTopBar title={LETTER_TYPES.find((t) => t.id === type)!.label} subtitle="Formulaire guidé, aperçu en direct — aucun texte n'est envoyé à une IA." />
 
       <div className="mt-6 grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
@@ -99,6 +106,7 @@ export function LetterEditor({ initial, cvs }: { initial: LetterInitial; cvs: Cv
             <Btn variant="ghost" onClick={async () => toast((await copyText(text())) ? "ok" : "err", "Lettre copiée dans le presse-papiers.")}><Copy size={16} /> Copier</Btn>
             <Btn variant="ghost" onClick={() => downloadText(text(), `${name}.txt`)} data-testid="letter-txt"><FileDown size={16} /> .txt</Btn>
             <Btn variant="ghost" onClick={exportPdf} loading={pdf} data-testid="letter-pdf"><Download size={16} /> PDF</Btn>
+            <Btn variant="ghost" onClick={exportDocx} loading={docx} data-testid="letter-docx" title="Télécharger en Word (.docx)"><FileText size={16} /> Word</Btn>
           </div>
           <LetterPaper doc={doc} />
         </div>

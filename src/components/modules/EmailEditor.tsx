@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
-import { ArrowLeft, Copy, FileDown, Mail, Save, Send } from "lucide-react";
+import { ArrowLeft, Copy, FileDown, FileText, Mail, Save, Send } from "lucide-react";
 import { HubTopBar } from "@/components/hub/HubDashboard";
 import { EMAIL_FIELDS, EMAIL_TYPES, defaultEmailTitle, generateEmail, mailtoHref, type EmailType } from "@/lib/templates/emails";
 import type { Fields, Tone } from "@/lib/templates/common";
 import { cn } from "@/lib/cn";
 import { CvPrefill, type CvOption } from "./CvPrefill";
-import { Btn, Card, Field, Segmented, api, copyText, downloadText, fileSafe, useToast } from "./ui";
+import { Btn, Card, Field, Segmented, api, copyText, downloadFile, downloadText, fileSafe, useToast } from "./ui";
 
 export type EmailInitial = { id: string | null; type: EmailType; tone: Tone; title: string; data: Fields };
 
@@ -34,15 +34,22 @@ export function EmailEditor({ initial, cvs }: { initial: EmailInitial; cvs: CvOp
     if (!r.ok) return toast("err", r.error);
     if (!id && r.data.email) {
       idRef.current = r.data.email.id;
-      window.history.replaceState(null, "", `/hub/emails/editer?id=${r.data.email.id}`);
+      window.history.replaceState(null, "", `/dashboard/emails/editer?id=${r.data.email.id}`);
     }
     toast("ok", "E-mail enregistré.");
   };
   const full = `Objet : ${mail.subject}\n\n${mail.body}`;
+  const [docx, setDocx] = useState(false);
+  const exportDocx = async () => {
+    setDocx(true);
+    const err = await downloadFile("/api/emails/docx", "e-mail.docx", { type, tone, title: title.trim() || undefined, data });
+    setDocx(false);
+    toast(err ? "err" : "ok", err ?? "Document Word téléchargé.");
+  };
 
   return (
     <main className="px-4 pb-10 pt-6 sm:px-8 lg:pl-8 lg:pr-9 lg:pt-7">
-      <Link href="/hub/emails" className="focus-ring mb-3 inline-flex items-center gap-1.5 rounded text-[13px] font-medium text-primary hover:underline"><ArrowLeft size={15} /> Tous mes e-mails</Link>
+      <Link href="/dashboard/emails" className="focus-ring mb-3 inline-flex items-center gap-1.5 rounded text-[13px] font-medium text-primary hover:underline"><ArrowLeft size={15} /> Tous mes e-mails</Link>
       <HubTopBar title={EMAIL_TYPES.find((t) => t.id === type)!.label} subtitle="Objet + message prêts à copier ou à ouvrir dans ta messagerie." />
       <div className="mt-6 grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <Card className="space-y-5">
@@ -82,6 +89,7 @@ export function EmailEditor({ initial, cvs }: { initial: EmailInitial; cvs: CvOp
             <Btn variant="ghost" onClick={() => copy(full, "Objet et message")} data-testid="copy-email"><Copy size={16} /> Tout copier</Btn>
             <a href={mailtoHref(mail)} data-testid="mailto" className="focus-ring inline-flex h-10 items-center gap-2 rounded-lg border border-primary/50 bg-white px-4 text-[14px] font-medium text-primary-deep hover:bg-primary-muted"><Send size={16} /> Ouvrir ma messagerie</a>
             <Btn variant="ghost" onClick={() => downloadText(full, `${fileSafe(title || defaultEmailTitle(type, data))}.txt`)}><FileDown size={16} /> .txt</Btn>
+            <Btn variant="ghost" onClick={exportDocx} loading={docx} data-testid="email-docx" title="Télécharger en Word (.docx)"><FileText size={16} /> Word</Btn>
           </div>
           <article data-testid="email-preview" className="overflow-hidden rounded-xl border border-[#E8E3F5] bg-white shadow-[0_10px_40px_-12px_rgba(76,47,175,0.3)]">
             <div className="flex items-center gap-2 border-b border-line bg-surface-2 px-4 py-2.5 text-[12px] font-semibold text-ink-secondary"><Mail size={15} className="text-primary" /> Nouveau message</div>

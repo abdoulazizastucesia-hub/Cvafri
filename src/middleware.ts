@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE, verifySession } from "@/lib/session";
 
-// Default-deny : tout /hub/** et toute API (hors /api/auth/*) exige une session valide.
+// Default-deny : tout /dashboard/** et toute API (hors /api/auth/*) exige une session valide.
 export async function middleware(req: NextRequest) {
   const session = await verifySession(req.cookies.get(SESSION_COOKIE)?.value);
   // Les routes d'authentification restent publiques ; toute autre API exige une session.
@@ -18,5 +18,5 @@ export async function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/hub", "/hub/:path*", "/api/:path*"],
+  matcher: ["/dashboard", "/dashboard/:path*", "/api/:path*"],
 };

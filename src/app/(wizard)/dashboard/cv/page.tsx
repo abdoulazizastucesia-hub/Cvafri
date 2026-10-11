@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 export default async function CvPage({ searchParams }: { searchParams: { id?: string } }) {
   const user = await getCurrentUser();
-  if (!user) redirect("/connexion?next=/hub/cv");
+  if (!user) redirect("/connexion?next=/dashboard/cv");
   if (!searchParams.id) return <CvWizard />;
   const cv = await getOwnedCv(user.id, searchParams.id);
   if (!cv) notFound();
