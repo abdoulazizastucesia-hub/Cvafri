@@ -7,6 +7,7 @@ import { clientIp } from "@/lib/rate-limit";
 import { activeLock, lockedResponse, pruneThrottle, recordFailure, resetKeys } from "@/lib/throttle";
 import { SECURITY as S } from "@/lib/security-config";
 import { readJson, safe } from "@/lib/api";
+import { verificationEnabled } from "@/lib/email/config";
 
 // Hash factice pour un temps de réponse constant si l'e-mail n'existe pas.
 const DUMMY_HASH = bcrypt.hashSync("cvafri-dummy-password", 12);
@@ -40,8 +41,9 @@ export async function POST(req: Request) {
     }
 
     await resetKeys([kEmail, kIp]);
-    const token = await signSession({ sub: user.id, role: user.role === "ADMIN" ? "ADMIN" : "USER" });
-    const res = NextResponse.json({ ok: true });
+    const verified = !!user.emailVerifiedAt || !verificationEnabled();
+    const token = await signSession({ sub: user.id, role: user.role === "ADMIN" ? "ADMIN" : "USER", verified });
+    const res = NextResponse.json({ ok: true, verify: !verified });
     res.cookies.set(SESSION_COOKIE, token, cookieOptions);
     return res;
   });

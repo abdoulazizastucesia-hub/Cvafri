@@ -1,13 +1,16 @@
 import "server-only";
 import { NextResponse } from "next/server";
 import { prisma } from "./db";
+import { SECURITY } from "./security-config";
 
 /**
  * Limiteur persistant (Postgres) : fonctionne entre instances Vercel.
  * Toutes les mises à jour sont atomiques (INSERT … ON CONFLICT DO UPDATE).
  */
 export type Lock = { locked: boolean; retryAfterSec: number };
-const secsUntil = (d: Date | null) => (d ? Math.max(0, Math.ceil((d.getTime() - Date.now()) / 1000)) : 0);
+// Horloges Node et Postgres pouvant différer de quelques secondes, on borne par la durée de verrou maximale configurée.
+const MAX_LOCK_SEC = Math.max(SECURITY.LOGIN_LOCK_MS, SECURITY.OTP_LOCK_MS) / 1000;
+const secsUntil = (d: Date | null) => (d ? Math.min(MAX_LOCK_SEC, Math.max(0, Math.ceil((d.getTime() - Date.now()) / 1000))) : 0);
 
 /** Verrou actif le plus long parmi plusieurs clés. */
 export async function activeLock(keys: string[]): Promise<Lock> {
@@ -66,7 +69,7 @@ export async function refundQuota(key: string) {
 
 /** « Réessaie dans 27 min » / « dans 45 s ». */
 export function retryText(sec: number) {
-  if (sec < 60) return `${Math.max(1, sec)} s`;
+  if (sec <= 60) return `${Math.max(1, sec)} s`;
   return `${Math.ceil(sec / 60)} min`;
 }
 

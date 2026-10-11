@@ -4,7 +4,8 @@ import { SignJWT, jwtVerify } from "jose";
 export const SESSION_COOKIE = "cvafri_session";
 export const SESSION_MAX_AGE = 60 * 60 * 24 * 7; // 7 jours
 
-export type SessionPayload = { sub: string; role: "USER" | "ADMIN" };
+/** verified=false : e-mail non vérifié (claim « ev ») ; absent = ancien jeton → considéré vérifié, recontrôlé en base. */
+export type SessionPayload = { sub: string; role: "USER" | "ADMIN"; verified?: boolean };
 
 function key() {
   const secret = process.env.SESSION_SECRET;
@@ -13,7 +14,7 @@ function key() {
 }
 
 export async function signSession(p: SessionPayload) {
-  return new SignJWT({ role: p.role })
+  return new SignJWT({ role: p.role, ev: p.verified !== false })
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(p.sub)
     .setIssuedAt()
@@ -26,7 +27,7 @@ export async function verifySession(token: string | undefined): Promise<SessionP
   try {
     const { payload } = await jwtVerify(token, key(), { algorithms: ["HS256"] });
     if (!payload.sub) return null;
-    return { sub: payload.sub, role: payload.role === "ADMIN" ? "ADMIN" : "USER" };
+    return { sub: payload.sub, role: payload.role === "ADMIN" ? "ADMIN" : "USER", verified: payload.ev !== false };
   } catch {
     return null;
   }

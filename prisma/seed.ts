@@ -22,13 +22,13 @@ async function main() {
   try {
     const existing = await prisma.user.findUnique({ where: { email: ADMIN_EMAIL } });
     if (!existing) {
-      await prisma.user.create({ data: { email: ADMIN_EMAIL, name: ADMIN_NAME, role: "ADMIN", passwordHash: await bcrypt.hash(password, 12) } });
+      await prisma.user.create({ data: { email: ADMIN_EMAIL, name: ADMIN_NAME, role: "ADMIN", emailVerifiedAt: new Date(), passwordHash: await bcrypt.hash(password, 12) } });
       console.log("[seed] Administrateur créé :", ADMIN_EMAIL);
     } else {
       const reset = process.env.SEED_ADMIN_RESET_PASSWORD === "1";
       await prisma.user.update({
         where: { email: ADMIN_EMAIL },
-        data: { name: ADMIN_NAME, role: "ADMIN", ...(reset ? { passwordHash: await bcrypt.hash(password, 12) } : {}) },
+        data: { name: ADMIN_NAME, role: "ADMIN", emailVerifiedAt: existing.emailVerifiedAt ?? new Date(), ...(reset ? { passwordHash: await bcrypt.hash(password, 12) } : {}) },
       });
       console.log(`[seed] Administrateur à jour${reset ? " (mot de passe réinitialisé)" : ""} :`, ADMIN_EMAIL);
     }

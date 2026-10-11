@@ -27,6 +27,9 @@ model User {
   passwordHash String
   role         Role          @default(USER)
   createdAt    DateTime      @default(now())
+  /// Adresse e-mail vérifiée (code à 6 chiffres) ; null = non vérifiée.
+  emailVerifiedAt DateTime?
+  verification    EmailVerification?
   /// Clés des notifications déjà lues (cloche du header).
   notifRead    Json          @default("[]")
   cvs          Cv[]
@@ -185,4 +188,14 @@ model AuthThrottle {
   updatedAt   DateTime  @default(now())
 
   @@index([updatedAt])
+}
+
+/// Code de vérification d'e-mail en cours (un seul par compte, haché).
+model EmailVerification {
+  userId     String   @id
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  codeHash   String   @db.VarChar(64)
+  expiresAt  DateTime
+  lastSentAt DateTime @default(now())
+  createdAt  DateTime @default(now())
 }

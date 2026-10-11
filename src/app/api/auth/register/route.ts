@@ -7,6 +7,8 @@ import { clientIp } from "@/lib/rate-limit";
 import { takeQuota, retryText } from "@/lib/throttle";
 import { SECURITY as S } from "@/lib/security-config";
 import { jsonError, readJson, safe } from "@/lib/api";
+import { verificationEnabled } from "@/lib/email/config";
+import { issueCode } from "@/lib/verification";
 
 export async function POST(req: Request) {
   return safe(async () => {
@@ -22,8 +24,15 @@ export async function POST(req: Request) {
 
     // Le rôle n'est jamais accepté depuis le client : toujours USER.
     const user = await prisma.user.create({ data: { name, email, passwordHash: await bcrypt.hash(password, 12), role: "USER" } });
-    const token = await signSession({ sub: user.id, role: "USER" });
-    const res = NextResponse.json({ ok: true }, { status: 201 });
+    // Vérification d'e-mail : uniquement si activée ET qu'un envoi est possible (sinon inscription classique).
+    const verify = verificationEnabled();
+    let sent = false;
+    if (verify) {
+      await takeQuota(`resend:hour:${user.id}`, S.RESEND_MAX_PER_HOUR, 3_600_000);
+      sent = (await issueCode(user)).sent;
+    }
+    const token = await signSession({ sub: user.id, role: "USER", verified: !verify });
+    const res = NextResponse.json({ ok: true, verify, sent }, { status: 201 });
     res.cookies.set(SESSION_COOKIE, token, cookieOptions);
     return res;
   });

@@ -22,7 +22,7 @@ export function LoginForm({ next }: { next?: string }) {
   }, [lockUntil]);
   const lockLeft = lockUntil ? Math.max(0, Math.ceil((lockUntil - now) / 1000)) : 0;
   const locked = lockLeft > 0;
-  const lockText = lockLeft < 60 ? `${lockLeft} s` : `${Math.ceil(lockLeft / 60)} min`;
+  const lockText = lockLeft <= 60 ? `${lockLeft} s` : `${Math.max(1, Math.round(lockLeft / 60))} min`;
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -45,6 +45,8 @@ export function LoginForm({ next }: { next?: string }) {
         setFormError(j.error ?? "Connexion impossible.");
         return;
       }
+      const j = await res.json().catch(() => ({}));
+      if (j.verify) { window.location.assign("/verification"); return; }
       const dest = next && next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
       window.location.assign(dest);
     } catch {

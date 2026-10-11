@@ -33,7 +33,8 @@ export function RegisterForm() {
         setFormError(j.error ?? "Inscription impossible.");
         return;
       }
-      window.location.assign("/dashboard");
+      const ok = await res.json().catch(() => ({}));
+      window.location.assign(ok.verify ? "/verification" : "/dashboard");
     } catch {
       setFormError("Inscription impossible. Vérifie ton réseau.");
     } finally {

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
-import { getCurrentUser } from "@/lib/auth";
+import { getSessionUser } from "@/lib/auth";
 import { SESSION_COOKIE, cookieOptions } from "@/lib/session";
 import { rateLimit } from "@/lib/rate-limit";
 import { jsonError, readJson, safe } from "@/lib/api";
@@ -12,7 +12,7 @@ const schema = z.object({ password: z.string().min(1, "Mot de passe requis.").ma
 /** Suppression définitive de son propre compte (et de toutes ses données, en cascade). */
 export async function DELETE(req: Request) {
   return safe(async () => {
-    const user = await getCurrentUser();
+    const user = await getSessionUser();
     if (!user) return jsonError("Non authentifié.", 401);
     if (user.role === "ADMIN") return jsonError("Le compte administrateur ne peut pas être supprimé ici.", 403);
     if (!rateLimit(`del:${user.id}`, 5, 15 * 60_000).ok) return jsonError("Trop de tentatives. Réessaie dans 15 min.", 429);
