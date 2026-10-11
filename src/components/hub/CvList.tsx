@@ -7,7 +7,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Clock, Download, FilePlus2, FileText, Loader2, Pencil, Trash2 } from "lucide-react";
 import { cn } from "@/lib/cn";
 
-export type CvSummary = { id: string; title: string; mode: "local" | "intl"; updatedAt: string };
+export type CvSummary = { id: string; title: string; mode: "local" | "intl"; updatedAt: string; ats?: number | null; match?: number | null };
 
 function ago(iso: string) {
   const diff = (Date.now() - new Date(iso).getTime()) / 1000;
@@ -58,6 +58,8 @@ export function CvList({ cvs, limit }: { cvs: CvSummary[]; limit?: number }) {
               <p className="mt-0.5 flex items-center gap-2 text-xs text-ink-secondary">
                 <span className="rounded-md bg-primary-muted px-1.5 py-0.5 text-primary">{cv.mode === "intl" ? "International ATS" : "Local Afrique"}</span>
                 <Clock size={11} /> {ago(cv.updatedAt)}
+                {cv.ats != null && <span className="rounded-md bg-surface px-1.5 py-0.5 font-mono text-[11px] text-ink-body" title="Dernier score ATS technique">ATS {cv.ats}</span>}
+                {cv.match != null && <span className="rounded-md bg-success-bg px-1.5 py-0.5 font-mono text-[11px] text-success-text" title="Dernier score de matching">Match {cv.match}</span>}
               </p>
             </div>
             <div className="flex items-center gap-1.5">

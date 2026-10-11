@@ -2,7 +2,7 @@ generator client {
   provider = "prisma-client-js"
 }
 
-// PostgreSQL (local + Vercel/Neon).
+// PostgreSQL (local + Supabase en production).
 // DATABASE_URL : connexion poolée (runtime serverless) ; DIRECT_URL : connexion directe (migrations).
 datasource db {
   provider  = "postgresql"
@@ -21,26 +21,155 @@ enum CvMode {
 }
 
 model User {
-  id           String   @id @default(cuid())
-  name         String   @db.VarChar(80)
-  email        String   @unique @db.VarChar(160)
+  id           String        @id @default(cuid())
+  name         String        @db.VarChar(80)
+  email        String        @unique @db.VarChar(160)
   passwordHash String
-  role         Role     @default(USER)
-  createdAt    DateTime @default(now())
+  role         Role          @default(USER)
+  createdAt    DateTime      @default(now())
   cvs          Cv[]
+  letters      Letter[]
+  emails       EmailDraft[]
+  applications Application[]
+  checklists   Checklist[]
+  scoreReports ScoreReport[]
 }
 
 model Cv {
-  id        String   @id @default(cuid())
-  userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  title     String   @db.VarChar(120)
-  mode      CvMode   @default(LOCAL)
-  data      Json // CvData sans la photo
-  photo     Bytes? // JPEG/PNG, 2 Mo max (validé côté serveur) — pas de disque (Vercel)
-  photoMime String?  @db.VarChar(16)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id           String        @id @default(cuid())
+  userId       String
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title        String        @db.VarChar(120)
+  mode         CvMode        @default(LOCAL)
+  data         Json // CvData sans la photo
+  photo        Bytes? // JPEG/PNG, 2 Mo max (validé côté serveur) — pas de disque (Vercel)
+  photoMime    String?       @db.VarChar(16)
+  // Titre fixé par l'utilisateur (ex. version adaptée à une offre) : n'est plus dérivé du contenu.
+  titleLocked  Boolean       @default(false)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  letters      Letter[]
+  applications Application[]
+  scoreReports ScoreReport[]
 
   @@index([userId, updatedAt])
+}
+
+enum LetterType {
+  MOTIVATION
+  RECOMMANDATION
+  STAGE
+  SPONTANEE
+}
+
+enum Tone {
+  FORMEL
+  STANDARD
+}
+
+/// Lettre générée à partir d'un modèle (champs du formulaire guidé en JSON).
+model Letter {
+  id           String        @id @default(cuid())
+  userId       String
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type         LetterType
+  tone         Tone          @default(FORMEL)
+  title        String        @db.VarChar(120)
+  data         Json
+  cvId         String?
+  cv           Cv?           @relation(fields: [cvId], references: [id], onDelete: SetNull)
+  applications Application[]
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  @@index([userId, updatedAt])
+}
+
+enum EmailType {
+  CANDIDATURE
+  RELANCE
+  REMERCIEMENT
+  ACCEPTATION
+  REFUS
+  INFORMATION
+}
+
+model EmailDraft {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      EmailType
+  tone      Tone      @default(FORMEL)
+  title     String    @db.VarChar(120)
+  data      Json
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([userId, updatedAt])
+}
+
+enum AppStatus {
+  A_POSTULER
+  ENVOYEE
+  ENTRETIEN
+  OFFRE
+  REFUS
+}
+
+model Application {
+  id         String     @id @default(cuid())
+  userId     String
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  company    String     @db.VarChar(120)
+  position   String     @db.VarChar(120)
+  link       String     @default("") @db.VarChar(500)
+  status     AppStatus  @default(A_POSTULER)
+  rank       Int        @default(0)
+  appliedAt  DateTime?  @db.Date
+  followUpAt DateTime?  @db.Date
+  notes      String     @default("") @db.Text
+  cvId       String?
+  cv         Cv?        @relation(fields: [cvId], references: [id], onDelete: SetNull)
+  letterId   String?
+  letter     Letter?    @relation(fields: [letterId], references: [id], onDelete: SetNull)
+  checklist  Checklist?
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+
+  @@index([userId, status, rank])
+}
+
+/// Checklist de dossier ; items = [{ id, label, done }].
+model Checklist {
+  id            String       @id @default(cuid())
+  userId        String
+  user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title         String       @db.VarChar(120)
+  items         Json
+  applicationId String?      @unique
+  application   Application? @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  @@index([userId, updatedAt])
+}
+
+/// Historique des analyses ATS + matching.
+model ScoreReport {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cvId       String?
+  cv         Cv?      @relation(fields: [cvId], references: [id], onDelete: SetNull)
+  cvTitle    String   @db.VarChar(120)
+  mode       CvMode
+  offerTitle String   @default("") @db.VarChar(160)
+  offerText  String   @default("") @db.Text
+  atsScore   Int
+  matchScore Int?
+  result     Json
+  createdAt  DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@index([cvId, createdAt])
 }

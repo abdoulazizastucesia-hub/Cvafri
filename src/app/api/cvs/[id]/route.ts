@@ -23,11 +23,14 @@ export async function PUT(req: Request, { params }: Ctx) {
     if (!user) return jsonError("Non authentifié.", 401);
     const parsed = cvSaveSchema.safeParse(await readJson(req));
     if (!parsed.success) return jsonError(firstError(parsed.error));
-    const { count } = await prisma.cv.updateMany({
+    const existing = await prisma.cv.findFirst({ where: { id: params.id, userId: user.id }, select: { titleLocked: true } });
+    if (!existing) return jsonError("CV introuvable.", 404);
+    const { title, ...rest } = toDbFields(parsed.data);
+    // Titre fixé (ex. version adaptée) : conservé sauf si un nouveau titre est explicitement envoyé.
+    await prisma.cv.updateMany({
       where: { id: params.id, userId: user.id },
-      data: toDbFields(parsed.data),
+      data: existing.titleLocked && !parsed.data.title ? rest : { ...rest, title },
     });
-    if (!count) return jsonError("CV introuvable.", 404);
     return NextResponse.json({ ok: true });
   });
 }

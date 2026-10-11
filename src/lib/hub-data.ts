@@ -46,22 +46,3 @@ export const modules: Module[] = [
   { slug: "checklist", title: "Checklist dossier", desc: "Vérifie que ton dossier de candidature est complet avant l'envoi.", icon: ClipboardCheck },
 ];
 
-// Données de démonstration (V1 statique, remplacées par Prisma ensuite)
-export const recentCvs = [
-  { id: "1", title: "Développeur Full Stack", mode: "International", updated: "il y a 2 h", ats: 92, match: 81 },
-  { id: "2", title: "Chargée de communication", mode: "Local Afrique", updated: "hier", ats: 86, match: 74 },
-  { id: "3", title: "Stage — Analyste financier", mode: "Local Afrique", updated: "il y a 5 j", ats: 71, match: 58 },
-];
-
-export const chain = [
-  { key: "profil", label: "Profil", done: true },
-  { key: "docs", label: "Documents", done: true },
-  { key: "scores", label: "Scores", done: false, current: true },
-  { key: "pack", label: "Pack final", done: false },
-];
-
-export const applications = [
-  { company: "Orange Côte d'Ivoire", role: "Dév. Full Stack", status: "Entretien", date: "14 oct." },
-  { company: "Ecobank", role: "Analyste data", status: "Envoyée", date: "09 oct." },
-  { company: "Wave Sénégal", role: "Product designer", status: "Relance", date: "16 oct." },
-];
