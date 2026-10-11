@@ -72,7 +72,6 @@ export function CvWizard({ initial = null }: { initial?: WizardInitial }) {
   const [step, setStep] = useState(0);
   const [mode, setMode] = useState<CvMode>(initial?.mode ?? "local");
   const [data, setData] = useState<CvData>({ ...emptyCv, ...(initial?.data ?? {}) });
-  const [cvId, setCvId] = useState<string | null>(initial?.id ?? null);
   const [errors, setErrors] = useState<Partial<Record<keyof CvData, string>>>({});
   const [saving, setSaving] = useState(false);
   const [exporting, setExporting] = useState(false);
@@ -85,14 +84,27 @@ export function CvWizard({ initial = null }: { initial?: WizardInitial }) {
     window.setTimeout(() => setToast(null), 3500);
   };
 
+  // Les enregistrements sont sérialisés : un autosave encore en vol ne doit pas
+  // provoquer un second POST (doublon de CV) quand la latence réseau est élevée.
+  const idRef = useRef<string | null>(initial?.id ?? null);
+  const queueRef = useRef<Promise<unknown>>(Promise.resolve());
+
   /** Enregistre (création ou mise à jour) — renvoie l'id ou null. */
-  const save = async (quiet = false): Promise<string | null> => {
+  const save = (quiet = false): Promise<string | null> => {
+    const payload = JSON.stringify({ mode, data });
+    const run = queueRef.current.then(() => doSave(payload, quiet));
+    queueRef.current = run.catch(() => undefined);
+    return run;
+  };
+
+  const doSave = async (payload: string, quiet: boolean): Promise<string | null> => {
     setSaving(true);
+    const known = idRef.current;
     try {
-      const res = await fetch(cvId ? `/api/cvs/${cvId}` : "/api/cvs", {
-        method: cvId ? "PUT" : "POST",
+      const res = await fetch(known ? `/api/cvs/${known}` : "/api/cvs", {
+        method: known ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ mode, data }),
+        body: payload,
       });
       const json = await res.json().catch(() => ({}));
       if (res.status === 401) {
@@ -103,9 +115,9 @@ export function CvWizard({ initial = null }: { initial?: WizardInitial }) {
         notify("err", json.error ?? "Enregistrement impossible.");
         return null;
       }
-      const id = cvId ?? json.cv?.id ?? null;
-      if (!cvId && id) {
-        setCvId(id);
+      const id = known ?? json.cv?.id ?? null;
+      if (!known && id) {
+        idRef.current = id;
         window.history.replaceState(null, "", `/hub/cv?id=${id}`);
       }
       if (!quiet) notify("ok", "CV enregistré.");

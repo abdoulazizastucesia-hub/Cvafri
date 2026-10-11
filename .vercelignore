@@ -5,3 +5,7 @@ node_modules
 .next
 *.log
 prisma/*.db
+
+# La CLI Vercel ignore par défaut les dossiers « CVS » (insensible à la casse) : on réinclut nos routes API.
+!src/app/api/cvs
+!src/app/api/cvs/**
