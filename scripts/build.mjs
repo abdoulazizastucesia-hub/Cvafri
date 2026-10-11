@@ -15,11 +15,15 @@ const run = (cmd) => {
   execSync(cmd, { stdio: "inherit", env });
 };
 
-if (!env.DATABASE_URL) {
+run("npx prisma generate");
+if (env.DATABASE_URL) {
+  run("npx prisma migrate deploy");
+  run("npx tsx prisma/seed.ts");
+} else if (env.VERCEL_ENV === "production" && env.REQUIRE_DATABASE === "1") {
   console.error("✖ DATABASE_URL manquant : configure la base Postgres (voir DEPLOIEMENT.md).");
   process.exit(1);
+} else {
+  // Déploiement provisoire : la landing fonctionne, les comptes/CV nécessitent la base.
+  console.warn("⚠ DATABASE_URL absent : migrations et seed ignorés (base non encore provisionnée).");
 }
-run("npx prisma generate");
-run("npx prisma migrate deploy");
-run("npx tsx prisma/seed.ts");
 run("npx next build");
