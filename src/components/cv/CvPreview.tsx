@@ -1,18 +1,20 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { Briefcase, GraduationCap, Mail, MapPin, Phone, Star, UserRound } from "lucide-react";
-import type { CvData, CvMode } from "./types";
+import { Briefcase, GraduationCap, Languages, Mail, MapPin, Phone, Star, UserRound } from "lucide-react";
+import { LevelDots } from "./CvEntryEditors";
+import { formatPeriod, formationTitle, langueDots, langueLabel, missionsList, skillsList, sortFormations, type CvData, type CvMode } from "./types";
 
 const or = (v: string, fallback: string) => (v.trim() ? v : fallback);
+const Placeholder = ({ children }: { children: React.ReactNode }) => <span className="text-ink-secondary/70">{children}</span>;
 
 /** Aperçu en direct du CV (modèle « Violet » V1). */
 export function CvPreview({ data, mode }: { data: CvData; mode: CvMode }) {
   const fullName = [data.prenom, data.nom].filter((s) => s.trim()).join(" ");
-  const missions = data.missions.split("\n").map((m) => m.trim()).filter(Boolean);
-  const skills = data.competences.split(",").map((s) => s.trim()).filter(Boolean);
-  const bullets = missions.length ? missions : ["Réalisation de missions et responsabilités clés", "Gestion de projets ou d'équipes", "Résultats et impacts obtenus"];
+  const skills = skillsList(data.competences);
   const chips = skills.length ? skills : ["Compétence 1", "Compétence 2", "Compétence 3", "Compétence 4", "Compétence 5"];
+  const formations = sortFormations(data.formations);
+  const langues = data.langues.filter((l) => l.nom.trim());
 
   return (
     <div className="overflow-hidden rounded-xl bg-white shadow-[0_10px_40px_-12px_rgba(76,47,175,0.35),0_1px_3px_rgba(15,18,56,0.06)]">
@@ -45,20 +47,55 @@ export function CvPreview({ data, mode }: { data: CvData; mode: CvMode }) {
         </svg>
       </div>
 
-      <div className="space-y-2.5 px-4 pb-4 pt-1 text-[11px] leading-snug text-ink">
+      <div className="space-y-2.5 px-4 pb-4 pt-1 text-[11px] leading-snug text-ink" data-testid="cv-preview">
         <Section icon={GraduationCap} title="Formation">
-          <p className="font-semibold">{or(data.diplome, "Diplôme / Titre du diplôme")}</p>
-          <p className="text-ink-body/80">{or(data.etablissement, "Nom de l'établissement")}</p>
-          <p className="mt-1.5 font-semibold">{or(data.specialite, "Spécialité / Domaine d'études")}</p>
-          <p className="mt-1.5 font-medium">{or(data.periodeFormation, "20XX – 20XX")} <span className="mx-1 text-ink-secondary">|</span> {or(data.ville, "Ville, Pays")}</p>
+          {formations.length === 0 ? (
+            <>
+              <p className="font-semibold"><Placeholder>Diplôme / Titre du diplôme</Placeholder></p>
+              <p><Placeholder>Établissement · 20XX – 20XX</Placeholder></p>
+            </>
+          ) : (
+            <div className="space-y-2">
+              {formations.map((f) => (
+                <div key={f.id}>
+                  <div className="flex items-baseline justify-between gap-2">
+                    <p className="font-semibold">{formationTitle(f) || <Placeholder>Diplôme</Placeholder>}</p>
+                    <p className="shrink-0 text-[10px] font-medium text-primary-deep">{formatPeriod(f, true)}</p>
+                  </div>
+                  <p className="text-ink-body/80">{[f.etablissement, f.ville].filter(Boolean).join(", ")}</p>
+                  {(f.specialite || f.mention) && <p className="text-ink-body/80">{[f.specialite, f.mention && `Mention ${f.mention}`].filter(Boolean).join(" — ")}</p>}
+                </div>
+              ))}
+            </div>
+          )}
         </Section>
         <Section icon={Briefcase} title="Expériences professionnelles">
-          <p className="font-semibold">{or(data.poste, "Intitulé du poste")}</p>
-          <p className="text-ink-body/80">{or(data.entreprise, "Nom de l'entreprise")}</p>
-          <ul className="mt-0.5 list-disc pl-4">
-            {bullets.map((b, i) => <li key={i}>{b}</li>)}
-          </ul>
-          <p className="mt-0.5 font-medium">{or(data.periodeExperience, "20XX – 20XX")} <span className="mx-1 text-ink-secondary">|</span> {or(data.lieuExperience, "Ville, Pays")}</p>
+          {data.experiences.length === 0 ? (
+            <>
+              <p className="font-semibold"><Placeholder>Intitulé du poste</Placeholder></p>
+              <ul className="mt-0.5 list-disc pl-4 text-ink-secondary/70">
+                <li>Réalisation de missions et responsabilités clés</li>
+                <li>Résultats et impacts obtenus</li>
+              </ul>
+            </>
+          ) : (
+            <div className="space-y-2">
+              {data.experiences.map((e) => (
+                <div key={e.id}>
+                  <div className="flex items-baseline justify-between gap-2">
+                    <p className="font-semibold">{e.poste || <Placeholder>Intitulé du poste</Placeholder>}</p>
+                    <p className="shrink-0 text-[10px] font-medium text-primary-deep">{formatPeriod(e, true)}</p>
+                  </div>
+                  <p className="text-ink-body/80">{[e.entreprise, e.lieu].filter(Boolean).join(" — ")}</p>
+                  {missionsList(e.missions).length > 0 && (
+                    <ul className="mt-0.5 list-disc pl-4">
+                      {missionsList(e.missions).map((b, i) => <li key={i}>{b}</li>)}
+                    </ul>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
         </Section>
         <Section icon={Star} title="Compétences clés">
           <div className="flex flex-wrap gap-1.5">
@@ -67,6 +104,18 @@ export function CvPreview({ data, mode }: { data: CvData; mode: CvMode }) {
             ))}
           </div>
         </Section>
+        {langues.length > 0 && (
+          <Section icon={Languages} title="Langues">
+            <ul className="grid grid-cols-2 gap-x-4 gap-y-1">
+              {langues.map((l) => (
+                <li key={l.id} className="flex items-center justify-between gap-2" data-testid="preview-langue">
+                  <span className="min-w-0"><b className="font-semibold">{l.nom}</b> <span className="text-[9.5px] text-ink-secondary">{langueLabel(l)}</span></span>
+                  <LevelDots n={langueDots(l)} />
+                </li>
+              ))}
+            </ul>
+          </Section>
+        )}
         <Section icon={UserRound} title="Infos personnelles" last>
           <div className="space-y-1">
             {mode === "local" ? (

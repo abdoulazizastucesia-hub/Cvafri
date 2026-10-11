@@ -10,7 +10,7 @@ export const fromDbMode = (m: string): CvMode => (m === "INTERNATIONAL" ? "intl"
 export function deriveTitle(input: CvInput) {
   if (input.title?.trim()) return input.title.trim().slice(0, 120);
   const d = input.data;
-  return (d.posteVise || d.poste || [d.prenom, d.nom].filter(Boolean).join(" ") || "CV sans titre").slice(0, 120);
+  return (d.posteVise || d.experiences[0]?.poste || [d.prenom, d.nom].filter(Boolean).join(" ") || "CV sans titre").slice(0, 120);
 }
 
 /** Sépare la photo (data URL, déjà validée par Zod) du JSON : elle est stockée en bytea. */

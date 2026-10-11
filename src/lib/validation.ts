@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { CECR, NIVEAUX_FORMATION, NIVEAUX_LANGUE, normalizeCvData } from "@/components/cv/types";
 
 export const loginSchema = z.object({
   email: z.string().trim().toLowerCase().email("Adresse e-mail invalide."),
@@ -34,26 +35,58 @@ export const photoSchema = z
     return m[1] === "png" ? isPng : isJpg;
   }, "Photo invalide : JPG ou PNG, 2 Mo maximum.");
 
-export const cvDataSchema = z.object({
-  nom: short(80),
-  prenom: short(80),
-  email: z.union([z.literal(""), z.string().trim().email("Adresse e-mail invalide.").max(160)]).default(""),
-  telephone: short(40),
-  photo: photoSchema,
-  diplome: short(),
-  etablissement: short(),
-  specialite: short(),
-  periodeFormation: short(60),
+const partialDate = z.union([z.literal(""), z.string().regex(/^\d{4}-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?$/, "Date invalide.")]).default("");
+
+const experienceSchema = z.object({
+  id: z.string().max(40),
   poste: short(),
   entreprise: short(),
-  missions: short(2000),
-  periodeExperience: short(60),
-  lieuExperience: short(),
-  competences: short(1000),
-  posteVise: short(),
-  nationalite: short(80),
-  ville: short(),
+  lieu: short(),
+  debut: partialDate,
+  fin: partialDate,
+  enCours: z.boolean().default(false),
+  missions: short(3000),
 });
+
+const formationSchema = z.object({
+  id: z.string().max(40),
+  niveau: z.enum(["", ...NIVEAUX_FORMATION]).default(""),
+  serie: short(40),
+  diplome: short(),
+  etablissement: short(),
+  ville: short(),
+  specialite: short(),
+  mention: short(60),
+  debut: partialDate,
+  fin: partialDate,
+  enCours: z.boolean().default(false),
+});
+
+const langueSchema = z.object({
+  id: z.string().max(40),
+  nom: short(60),
+  niveau: z.enum(NIVEAUX_LANGUE),
+  cecr: z.enum(["", ...CECR]).default(""),
+});
+
+/** CvData v2. Les anciennes formes (v1 : une expérience/formation en champs plats) sont migrées à la volée. */
+export const cvDataSchema = z.preprocess(
+  (v) => normalizeCvData(v),
+  z.object({
+    nom: short(80),
+    prenom: short(80),
+    email: z.union([z.literal(""), z.string().trim().email("Adresse e-mail invalide.").max(160)]).default(""),
+    telephone: short(40),
+    photo: photoSchema,
+    experiences: z.array(experienceSchema).max(30, "30 expériences maximum."),
+    formations: z.array(formationSchema).max(20, "20 formations maximum."),
+    langues: z.array(langueSchema).max(15, "15 langues maximum."),
+    competences: short(1000),
+    posteVise: short(),
+    nationalite: short(80),
+    ville: short(),
+  })
+);
 
 export const cvModeSchema = z.enum(["local", "intl"]);
 

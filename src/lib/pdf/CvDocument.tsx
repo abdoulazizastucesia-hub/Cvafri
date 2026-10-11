@@ -1,5 +1,5 @@
 import { Document, Image, Page, Path, StyleSheet, Svg, Text, View } from "@react-pdf/renderer";
-import type { CvData, CvMode } from "@/components/cv/types";
+import { formatPeriod, formationTitle, langueDots, langueLabel, missionsList, skillsList, sortFormations, type CvData, type CvMode } from "@/components/cv/types";
 
 const C = { primary: "#6236E8", header: "#6542DC", deep: "#4C2FAF", ink: "#0F1238", body: "#4B4E63", line: "#E6E2F0", chip: "#EFE9FD" };
 
@@ -19,6 +19,10 @@ const s = StyleSheet.create({
   bullet: { flexDirection: "row", marginTop: 2 },
   chips: { flexDirection: "row", flexWrap: "wrap" },
   chip: { backgroundColor: C.chip, color: C.deep, fontSize: 9, paddingVertical: 3, paddingHorizontal: 7, borderRadius: 3, marginRight: 5, marginBottom: 5 },
+  row: { flexDirection: "row", alignItems: "flex-start" },
+  period: { fontSize: 9, color: C.deep, marginLeft: 8 },
+  lang: { width: "50%", flexDirection: "row", alignItems: "center", marginBottom: 5 },
+  ldot: { width: 6, height: 6, borderRadius: 3, marginRight: 2.5 },
   footer: { position: "absolute", bottom: 16, left: 40, right: 40, fontSize: 7.5, color: "#9A9CAB", textAlign: "center" },
 });
 
@@ -28,8 +32,9 @@ const or = (v: string, f: string) => (v && v.trim() ? v.trim() : f);
 export function CvDocument({ data, mode }: { data: CvData; mode: CvMode }) {
   const local = mode === "local";
   const fullName = [data.prenom, data.nom].filter((x) => x.trim()).join(" ");
-  const missions = data.missions.split("\n").map((m) => m.trim()).filter(Boolean);
-  const skills = data.competences.split(",").map((x) => x.trim()).filter(Boolean);
+  const skills = skillsList(data.competences);
+  const formations = sortFormations(data.formations);
+  const langues = data.langues.filter((l) => l.nom.trim());
 
   return (
     <Document title={`CV ${fullName || ""}`.trim()} author="CVafri" creator="CVafri" producer="CVafri">
@@ -46,31 +51,60 @@ export function CvDocument({ data, mode }: { data: CvData; mode: CvMode }) {
         </View>
 
         <View style={s.body}>
-          {(data.diplome || data.etablissement || data.specialite) && (
+          {formations.length > 0 && (
             <Section title="FORMATION">
-              <Text style={s.bold}>{data.diplome}</Text>
-              {data.etablissement ? <Text style={s.muted}>{data.etablissement}</Text> : null}
-              {data.specialite ? <Text style={[s.bold, { marginTop: 4 }]}>{data.specialite}</Text> : null}
-              <Text style={{ marginTop: 4 }}>{[data.periodeFormation, data.ville].filter(Boolean).join("  |  ")}</Text>
-            </Section>
-          )}
-          {(data.poste || data.entreprise || missions.length > 0) && (
-            <Section title="EXPÉRIENCES PROFESSIONNELLES">
-              <Text style={s.bold}>{data.poste}</Text>
-              {data.entreprise ? <Text style={s.muted}>{data.entreprise}</Text> : null}
-              {missions.map((m, i) => (
-                <View key={i} style={s.bullet}>
-                  <Text style={{ width: 10 }}>•</Text>
-                  <Text style={{ flex: 1 }}>{m}</Text>
+              {formations.map((f, i) => (
+                <View key={f.id} style={i ? { marginTop: 7 } : {}} wrap={false}>
+                  <View style={s.row}>
+                    <Text style={[s.bold, { flex: 1 }]}>{formationTitle(f)}</Text>
+                    <Text style={s.period}>{formatPeriod(f)}</Text>
+                  </View>
+                  {f.etablissement || f.ville ? <Text style={s.muted}>{[f.etablissement, f.ville].filter(Boolean).join(", ")}</Text> : null}
+                  {f.specialite || f.mention ? <Text style={s.muted}>{[f.specialite, f.mention && `Mention ${f.mention}`].filter(Boolean).join(" — ")}</Text> : null}
                 </View>
               ))}
-              <Text style={{ marginTop: 4 }}>{[data.periodeExperience, data.lieuExperience].filter(Boolean).join("  |  ")}</Text>
+            </Section>
+          )}
+          {data.experiences.length > 0 && (
+            <Section title="EXPÉRIENCES PROFESSIONNELLES">
+              {data.experiences.map((e, i) => (
+                <View key={e.id} style={i ? { marginTop: 8 } : {}} wrap={false}>
+                  <View style={s.row}>
+                    <Text style={[s.bold, { flex: 1 }]}>{e.poste}</Text>
+                    <Text style={s.period}>{formatPeriod(e)}</Text>
+                  </View>
+                  {e.entreprise || e.lieu ? <Text style={s.muted}>{[e.entreprise, e.lieu].filter(Boolean).join(" — ")}</Text> : null}
+                  {missionsList(e.missions).map((m, k) => (
+                    <View key={k} style={s.bullet}>
+                      <Text style={{ width: 10 }}>•</Text>
+                      <Text style={{ flex: 1 }}>{m}</Text>
+                    </View>
+                  ))}
+                </View>
+              ))}
             </Section>
           )}
           {skills.length > 0 && (
             <Section title="COMPÉTENCES CLÉS">
               <View style={s.chips}>
                 {skills.map((k, i) => <Text key={i} style={s.chip}>{k}</Text>)}
+              </View>
+            </Section>
+          )}
+          {langues.length > 0 && (
+            <Section title="LANGUES">
+              <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
+                {langues.map((l) => (
+                  <View key={l.id} style={s.lang} wrap={false}>
+                    <Text style={{ width: 92 }}><Text style={s.bold}>{l.nom}</Text></Text>
+                    <View style={{ flexDirection: "row", marginRight: 8 }}>
+                      {Array.from({ length: 5 }, (_, k) => (
+                        <View key={k} style={[s.ldot, { backgroundColor: k < langueDots(l) ? C.primary : "#E4DEFA" }]} />
+                      ))}
+                    </View>
+                    <Text style={[s.muted, { fontSize: 8.5 }]}>{langueLabel(l)}</Text>
+                  </View>
+                ))}
               </View>
             </Section>
           )}
@@ -89,10 +123,10 @@ export function CvDocument({ data, mode }: { data: CvData; mode: CvMode }) {
 
 function Section({ title, children, last }: { title: string; children: React.ReactNode; last?: boolean }) {
   return (
-    <View style={[s.section, last ? { borderBottomWidth: 0 } : {}]} wrap={false}>
+    <View style={[s.section, last ? { borderBottomWidth: 0 } : {}]}>
       <View style={s.dot} />
       <View style={{ flex: 1 }}>
-        <Text style={s.sTitle}>{title}</Text>
+        <Text style={s.sTitle} minPresenceAhead={40}>{title}</Text>
         {children}
       </View>
     </View>

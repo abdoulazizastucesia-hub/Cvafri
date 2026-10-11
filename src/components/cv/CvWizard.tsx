@@ -5,19 +5,22 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  Briefcase, Building2, Calendar, Check, ChevronLeft, ChevronRight, Crown, Download, Eye, Globe, GraduationCap,
-  Camera, CheckCircle2, Loader2, Mail, MapPin, Phone, RefreshCw, Save, School, Star, Target, Trash2, UserRound, AlertCircle, type LucideIcon,
+  Briefcase, Check, ChevronLeft, ChevronRight, Crown, Download, Eye, Globe, GraduationCap, Languages,
+  Camera, CheckCircle2, Loader2, Mail, MapPin, Phone, RefreshCw, Save, Star, Target, Trash2, UserRound, AlertCircle, type LucideIcon,
 } from "lucide-react";
 import { LogoMark } from "@/components/ui/Logo";
 import { cn } from "@/lib/cn";
 import { CvPreview } from "./CvPreview";
-import { emptyCv, type CvData, type CvMode } from "./types";
+import { ExperiencesEditor, FormationsEditor, LanguesEditor } from "./CvEntryEditors";
+import { emptyCv, normalizeCvData, type CvData, type CvMode } from "./types";
 
-type Field = { key: keyof CvData; label: string; placeholder: string; icon: LucideIcon; type?: string; textarea?: boolean; localOnly?: boolean };
+type ScalarKey = "nom" | "prenom" | "email" | "telephone" | "competences" | "posteVise" | "ville" | "nationalite";
+type Field = { key: ScalarKey; label: string; placeholder: string; icon: LucideIcon; type?: string; textarea?: boolean; localOnly?: boolean };
+type StepKind = "fields" | "experiences" | "formations" | "langues";
 
-const steps: { title: string; sub: string; icon: LucideIcon; heading: string; intro: string; section: string; fields: Field[] }[] = [
+const steps: { title: string; sub: string; icon: LucideIcon; heading: string; intro: string; section: string; kind: StepKind; fields: Field[] }[] = [
   {
-    title: "Identité", sub: "Informations personnelles", icon: UserRound,
+    title: "Identité", sub: "Informations personnelles", icon: UserRound, kind: "fields",
     heading: "Identité", intro: "Commençons par vos informations personnelles", section: "Informations personnelles",
     fields: [
       { key: "nom", label: "Nom", placeholder: "Entrez votre nom", icon: UserRound },
@@ -27,33 +30,27 @@ const steps: { title: string; sub: string; icon: LucideIcon; heading: string; in
     ],
   },
   {
-    title: "Formation", sub: "Votre parcours académique", icon: GraduationCap,
-    heading: "Formation", intro: "Votre diplôme le plus récent (Bac, BTS, Licence, Master…)", section: "Parcours académique",
-    fields: [
-      { key: "diplome", label: "Diplôme", placeholder: "Ex. : Licence en Gestion", icon: GraduationCap },
-      { key: "etablissement", label: "Établissement", placeholder: "Ex. : Université Joseph Ki-Zerbo", icon: School },
-      { key: "specialite", label: "Spécialité", placeholder: "Ex. : Finance et comptabilité", icon: Star },
-      { key: "periodeFormation", label: "Période", placeholder: "Ex. : 2019 – 2022", icon: Calendar },
-    ],
+    title: "Formation", sub: "Votre parcours académique", icon: GraduationCap, kind: "formations",
+    heading: "Formation", intro: "Vos diplômes, du CEP au Doctorat, et vos certifications", section: "Parcours académique",
+    fields: [],
   },
   {
-    title: "Expériences", sub: "Votre parcours professionnel", icon: Briefcase,
-    heading: "Expériences", intro: "Votre expérience ou stage le plus pertinent", section: "Expérience professionnelle",
-    fields: [
-      { key: "poste", label: "Intitulé du poste", placeholder: "Ex. : Assistant comptable", icon: Briefcase },
-      { key: "entreprise", label: "Entreprise", placeholder: "Ex. : Coris Bank International", icon: Building2 },
-      { key: "missions", label: "Missions (une par ligne)", placeholder: "Ex. : Saisie de 300 écritures par mois", icon: Check, textarea: true },
-      { key: "periodeExperience", label: "Période", placeholder: "Ex. : 2022 – Présent", icon: Calendar },
-      { key: "lieuExperience", label: "Lieu", placeholder: "Ex. : Ouagadougou, Burkina Faso", icon: MapPin },
-    ],
+    title: "Expériences", sub: "Votre parcours professionnel", icon: Briefcase, kind: "experiences",
+    heading: "Expériences", intro: "Emplois, stages, missions — réordonnez-les à votre guise", section: "Expérience professionnelle",
+    fields: [],
   },
   {
-    title: "Compétences", sub: "Vos compétences clés", icon: Star,
+    title: "Compétences", sub: "Vos compétences clés", icon: Star, kind: "fields",
     heading: "Compétences", intro: "Les mots-clés que les recruteurs (et les ATS) recherchent", section: "Compétences clés",
-    fields: [{ key: "competences", label: "Compétences (séparées par des virgules)", placeholder: "Ex. : Excel, Sage, Fiscalité, Anglais", icon: Star, textarea: true }],
+    fields: [{ key: "competences", label: "Compétences (séparées par des virgules)", placeholder: "Ex. : Excel, Sage, Fiscalité, Gestion de projet", icon: Star, textarea: true }],
   },
   {
-    title: "Poste visé", sub: "Le poste que vous visez", icon: Target,
+    title: "Langues", sub: "Langues parlées et écrites", icon: Languages, kind: "langues",
+    heading: "Langues", intro: "Langues internationales et nationales — un vrai atout", section: "Langues",
+    fields: [],
+  },
+  {
+    title: "Poste visé", sub: "Le poste que vous visez", icon: Target, kind: "fields",
     heading: "Poste visé", intro: "Pour orienter votre CV vers la bonne offre", section: "Objectif et informations",
     fields: [
       { key: "posteVise", label: "Poste visé", placeholder: "Ex. : Analyste financier", icon: Target },
@@ -71,7 +68,7 @@ export function CvWizard({ initial = null }: { initial?: WizardInitial }) {
   const router = useRouter();
   const [step, setStep] = useState(0);
   const [mode, setMode] = useState<CvMode>(initial?.mode ?? "local");
-  const [data, setData] = useState<CvData>({ ...emptyCv, ...(initial?.data ?? {}) });
+  const [data, setData] = useState<CvData>(() => ({ ...emptyCv, ...normalizeCvData(initial?.data ?? {}), photo: initial?.data?.photo ?? "" }));
   const [errors, setErrors] = useState<Partial<Record<keyof CvData, string>>>({});
   const [saving, setSaving] = useState(false);
   const [exporting, setExporting] = useState(false);
@@ -167,7 +164,7 @@ export function CvWizard({ initial = null }: { initial?: WizardInitial }) {
     reader.readAsDataURL(file);
   };
 
-  const update = (k: keyof CvData, v: string) => {
+  const update = <K extends keyof CvData>(k: K, v: CvData[K]) => {
     setData((d) => ({ ...d, [k]: v }));
     if (errors[k]) setErrors((e) => ({ ...e, [k]: undefined }));
   };
@@ -258,10 +255,13 @@ export function CvWizard({ initial = null }: { initial?: WizardInitial }) {
           <h1 className="text-[30px] font-bold tracking-[-0.02em]">{current.heading}</h1>
           <p className="mt-1 text-[14.5px] text-ink-body/80">{current.intro}</p>
           <div className="mt-4 rounded-xl border border-[#E8E5EF] bg-white p-5 shadow-[0_2px_10px_rgba(15,18,56,0.03)]">
-            <AnimatePresence mode="wait">
-              <motion.div key={step} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -16 }} transition={{ duration: 0.22 }}>
+            {/* Animation d'entrée uniquement : une sortie animée bloquait le changement d'étape avec les listes animées. */}
+            <motion.div key={step} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.22 }}>
                 <p className="text-[13px] font-bold uppercase tracking-wide text-primary-deep">{current.section}</p>
                 <div className="mt-3 space-y-3">
+                  {current.kind === "experiences" && <ExperiencesEditor value={data.experiences} onChange={(v) => update("experiences", v)} />}
+                  {current.kind === "formations" && <FormationsEditor value={data.formations} onChange={(v) => update("formations", v)} />}
+                  {current.kind === "langues" && <LanguesEditor value={data.langues} onChange={(v) => update("langues", v)} />}
                   {current.fields.filter((f) => !(f.localOnly && mode === "intl")).map((f) => (
                     <div key={f.key} className="flex gap-4">
                       <f.icon size={24} strokeWidth={1.4} className="mt-[22px] shrink-0 text-primary-deep" />
@@ -308,8 +308,7 @@ export function CvWizard({ initial = null }: { initial?: WizardInitial }) {
                     </div>
                   )}
                 </div>
-              </motion.div>
-            </AnimatePresence>
+            </motion.div>
 
             {/* Mode de CV */}
             <p className="mt-5 text-[13px] font-bold uppercase tracking-wide text-primary-deep">Mode de CV</p>

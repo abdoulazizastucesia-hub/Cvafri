@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, ChevronDown, Crown, LayoutGrid, LogOut, X } from "lucide-react";
+import { ArrowRight, ChevronDown, Crown, LayoutGrid, Loader2, LogOut, UserX, X } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
 import { navItems } from "@/lib/hub-data";
 import { cn } from "@/lib/cn";
@@ -50,8 +50,10 @@ export type ShellUser = { name: string; initials: string; roleLabel: string };
 
 export function Account({ user, up = true }: { user: ShellUser; up?: boolean }) {
   const [open, setOpen] = useState(false);
+  const [del, setDel] = useState(false);
   return (
     <div className="relative">
+      <AnimatePresence>{del && <DeleteAccountDialog onClose={() => setDel(false)} />}</AnimatePresence>
       <button
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
@@ -74,6 +76,9 @@ export function Account({ user, up = true }: { user: ShellUser; up?: boolean }) 
             exit={{ opacity: 0, y: up ? 6 : -6 }}
             className={cn("absolute inset-x-0 z-20 rounded-xl border border-line bg-white p-1.5 shadow-card", up ? "bottom-full mb-2" : "top-full mt-2")}
           >
+            <button role="menuitem" type="button" onClick={() => { setOpen(false); setDel(true); }} className="focus-ring flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium text-ink-secondary hover:bg-surface hover:text-danger">
+              <UserX size={16} /> Supprimer mon compte
+            </button>
             <form action="/api/auth/logout" method="post">
               <button role="menuitem" type="submit" className="focus-ring flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium text-danger hover:bg-danger/5">
                 <LogOut size={16} /> Se déconnecter
@@ -168,5 +173,37 @@ export function MobileNav({ user }: { user: ShellUser }) {
         )}
       </AnimatePresence>
     </>
+  );
+}
+
+function DeleteAccountDialog({ onClose }: { onClose: () => void }) {
+  const [pw, setPw] = useState("");
+  const [err, setErr] = useState("");
+  const [busy, setBusy] = useState(false);
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setErr("");
+    const res = await fetch("/api/account", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ password: pw }) });
+    setBusy(false);
+    if (res.ok) return window.location.assign("/");
+    setErr((await res.json().catch(() => ({}))).error ?? "Suppression impossible.");
+  };
+  return (
+    <motion.div className="fixed inset-0 z-[70] grid place-items-center bg-dark/40 p-4 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+      <motion.form onSubmit={submit} role="alertdialog" aria-modal="true" aria-labelledby="del-acc" initial={{ scale: 0.95 }} animate={{ scale: 1 }} className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-card">
+        <p id="del-acc" className="text-lg font-bold text-ink">Supprimer mon compte ?</p>
+        <p className="mt-1 text-sm text-ink-body/80">Tous tes CV, lettres, e-mails, candidatures et rapports seront effacés définitivement.</p>
+        <label htmlFor="del-pw" className="mt-4 block text-[13px] font-semibold">Confirme avec ton mot de passe</label>
+        <input id="del-pw" type="password" autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} className="input mt-1" />
+        {err && <p role="alert" className="mt-2 text-[13px] font-medium text-danger">{err}</p>}
+        <div className="mt-6 flex justify-end gap-2">
+          <button type="button" onClick={onClose} className="focus-ring h-10 rounded-lg border border-line px-4 text-sm font-medium hover:bg-surface">Annuler</button>
+          <button type="submit" disabled={busy || !pw} className="focus-ring inline-flex h-10 items-center gap-2 rounded-lg bg-danger px-4 text-sm font-semibold text-white hover:bg-danger/90 disabled:opacity-60">
+            {busy && <Loader2 size={15} className="animate-spin" />} Supprimer
+          </button>
+        </div>
+      </motion.form>
+    </motion.div>
   );
 }
