@@ -175,3 +175,14 @@ model ScoreReport {
   @@index([userId, createdAt])
   @@index([cvId, createdAt])
 }
+
+/// Compteurs anti-bruteforce partagés entre instances (connexion, codes, renvois).
+model AuthThrottle {
+  key         String    @id @db.VarChar(200)
+  count       Int       @default(0)
+  windowStart DateTime  @default(now())
+  lockedUntil DateTime?
+  updatedAt   DateTime  @default(now())
+
+  @@index([updatedAt])
+}

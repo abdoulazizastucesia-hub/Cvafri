@@ -3,8 +3,10 @@ import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/db";
 import { loginSchema, firstError } from "@/lib/validation";
 import { signSession, cookieOptions, SESSION_COOKIE } from "@/lib/session";
-import { rateLimit, clientIp } from "@/lib/rate-limit";
-import { jsonError, readJson, safe } from "@/lib/api";
+import { clientIp } from "@/lib/rate-limit";
+import { activeLock, lockedResponse, pruneThrottle, recordFailure, resetKeys } from "@/lib/throttle";
+import { SECURITY as S } from "@/lib/security-config";
+import { readJson, safe } from "@/lib/api";
 
 // Hash factice pour un temps de réponse constant si l'e-mail n'existe pas.
 const DUMMY_HASH = bcrypt.hashSync("cvafri-dummy-password", 12);
@@ -12,21 +14,32 @@ const DUMMY_HASH = bcrypt.hashSync("cvafri-dummy-password", 12);
 export async function POST(req: Request) {
   return safe(async () => {
     const ip = clientIp(req.headers);
-    const body = await readJson(req);
-    const parsed = loginSchema.safeParse(body);
-    if (!parsed.success) return jsonError(firstError(parsed.error));
+    const parsed = loginSchema.safeParse(await readJson(req));
+    if (!parsed.success) return NextResponse.json({ error: firstError(parsed.error) }, { status: 400 });
     const { email, password } = parsed.data;
+    const kEmail = `login:email:${email}`;
+    const kIp = `login:ip:${ip}`;
 
-    const rl = rateLimit(`login:${ip}:${email}`, 5, 15 * 60 * 1000);
-    const rlIp = rateLimit(`login-ip:${ip}`, 30, 15 * 60 * 1000);
-    if (!rl.ok || !rlIp.ok) {
-      return jsonError(`Trop de tentatives. Réessaie dans ${Math.ceil(Math.max(rl.retryAfter, rlIp.retryAfter) / 60)} min.`, 429);
-    }
+    // Verrou partagé entre instances (base de données), vérifié avant tout calcul de mot de passe.
+    const lock = await activeLock([kEmail, kIp]);
+    if (lock.locked) return lockedResponse(lock.retryAfterSec, "la connexion est bloquée");
 
     const user = await prisma.user.findUnique({ where: { email } });
     const ok = await bcrypt.compare(password, user?.passwordHash ?? DUMMY_HASH);
-    if (!user || !ok) return jsonError("E-mail ou mot de passe incorrect.", 401);
+    if (!user || !ok) {
+      // Même traitement que l'e-mail existe ou non (pas d'énumération de comptes).
+      const [e, i] = await Promise.all([
+        recordFailure(kEmail, S.LOGIN_MAX_FAILURES_PER_EMAIL, S.LOGIN_FAILURE_WINDOW_MS, S.LOGIN_LOCK_MS),
+        recordFailure(kIp, S.LOGIN_MAX_FAILURES_PER_IP, S.LOGIN_FAILURE_WINDOW_MS, S.LOGIN_LOCK_MS),
+      ]);
+      void pruneThrottle();
+      if (e.lock.locked || i.lock.locked) return lockedResponse(Math.max(e.lock.retryAfterSec, i.lock.retryAfterSec), "la connexion est bloquée");
+      const left = Math.min(S.LOGIN_MAX_FAILURES_PER_EMAIL - e.count, S.LOGIN_MAX_FAILURES_PER_IP - i.count);
+      const hint = left <= 2 ? ` Encore ${left} essai${left > 1 ? "s" : ""} avant un blocage de ${Math.round(S.LOGIN_LOCK_MS / 60000)} min.` : "";
+      return NextResponse.json({ error: `E-mail ou mot de passe incorrect.${hint}`, attemptsLeft: left }, { status: 401 });
+    }
 
+    await resetKeys([kEmail, kIp]);
     const token = await signSession({ sub: user.id, role: user.role === "ADMIN" ? "ADMIN" : "USER" });
     const res = NextResponse.json({ ok: true });
     res.cookies.set(SESSION_COOKIE, token, cookieOptions);

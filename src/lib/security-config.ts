@@ -1,0 +1,28 @@
+// Paramètres anti-bruteforce et vérification e-mail (modifiables ici, en un seul endroit).
+const MIN = 60_000;
+
+export const SECURITY = {
+  /** Connexion : échecs autorisés par e-mail avant verrouillage. */
+  LOGIN_MAX_FAILURES_PER_EMAIL: 5,
+  /** Connexion : échecs autorisés par adresse IP avant verrouillage. */
+  LOGIN_MAX_FAILURES_PER_IP: 5,
+  /** Fenêtre de comptage des échecs. */
+  LOGIN_FAILURE_WINDOW_MS: 30 * MIN,
+  /** Durée du verrouillage. */
+  LOGIN_LOCK_MS: 30 * MIN,
+
+  /** Code de vérification : essais faux avant verrouillage (par compte et par IP). */
+  OTP_MAX_FAILURES: 5,
+  OTP_FAILURE_WINDOW_MS: 30 * MIN,
+  OTP_LOCK_MS: 30 * MIN,
+  /** Durée de validité d'un code. */
+  OTP_TTL_MS: 10 * MIN,
+  OTP_LENGTH: 6,
+
+  /** Renvoi de code : 1 par minute, 5 par heure. */
+  RESEND_MIN_INTERVAL_MS: 1 * MIN,
+  RESEND_MAX_PER_HOUR: 5,
+
+  /** Inscriptions par IP et par heure. */
+  REGISTER_MAX_PER_IP_HOUR: 10,
+} as const;

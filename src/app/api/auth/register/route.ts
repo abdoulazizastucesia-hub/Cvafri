@@ -3,13 +3,15 @@ import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/db";
 import { registerSchema, firstError } from "@/lib/validation";
 import { signSession, cookieOptions, SESSION_COOKIE } from "@/lib/session";
-import { rateLimit, clientIp } from "@/lib/rate-limit";
+import { clientIp } from "@/lib/rate-limit";
+import { takeQuota, retryText } from "@/lib/throttle";
+import { SECURITY as S } from "@/lib/security-config";
 import { jsonError, readJson, safe } from "@/lib/api";
 
 export async function POST(req: Request) {
   return safe(async () => {
-    const rl = rateLimit(`register:${clientIp(req.headers)}`, 10, 60 * 60 * 1000);
-    if (!rl.ok) return jsonError("Trop d'inscriptions depuis cette adresse. Réessaie plus tard.", 429);
+    const rl = await takeQuota(`register:ip:${clientIp(req.headers)}`, S.REGISTER_MAX_PER_IP_HOUR, 3_600_000);
+    if (!rl.ok) return jsonError(`Trop d'inscriptions depuis cette connexion. Réessaie dans ${retryText(rl.retryAfterSec)}.`, 429);
 
     const parsed = registerSchema.safeParse(await readJson(req));
     if (!parsed.success) return jsonError(firstError(parsed.error));

@@ -13,6 +13,10 @@ export function rateLimit(key: string, limit: number, windowMs: number) {
   return { ok: true, retryAfter: 0 };
 }
 
+/**
+ * IP du client. Sur Vercel, x-real-ip / x-forwarded-for sont réécrits par la plateforme (non falsifiables) ;
+ * cf-connecting-ip n'est plus lu car un client peut l'envoyer lui-même.
+ */
 export function clientIp(headers: Headers) {
-  return headers.get("cf-connecting-ip") ?? headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
+  return (headers.get("x-real-ip") ?? headers.get("x-forwarded-for")?.split(",")[0] ?? "local").trim().slice(0, 64) || "local";
 }

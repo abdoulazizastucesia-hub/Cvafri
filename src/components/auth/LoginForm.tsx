@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { ArrowRight, Eye, EyeOff, Loader2, Lock, Mail } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ArrowRight, Eye, EyeOff, Loader2, Lock, Mail, ShieldAlert } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 /** Formulaire de connexion (POST /api/auth/login → cookie httpOnly). */
@@ -13,6 +13,16 @@ export function LoginForm({ next }: { next?: string }) {
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
   const [formError, setFormError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [lockUntil, setLockUntil] = useState<number | null>(null);
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!lockUntil) return;
+    const t = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(t);
+  }, [lockUntil]);
+  const lockLeft = lockUntil ? Math.max(0, Math.ceil((lockUntil - now) / 1000)) : 0;
+  const locked = lockLeft > 0;
+  const lockText = lockLeft < 60 ? `${lockLeft} s` : `${Math.ceil(lockLeft / 60)} min`;
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -27,6 +37,11 @@ export function LoginForm({ next }: { next?: string }) {
       const res = await fetch("/api/auth/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, password }) });
       if (!res.ok) {
         const j = await res.json().catch(() => ({}));
+        if (res.status === 429 && typeof j.retryAfter === "number") {
+          setNow(Date.now());
+          setLockUntil(Date.now() + j.retryAfter * 1000);
+          return;
+        }
         setFormError(j.error ?? "Connexion impossible.");
         return;
       }
@@ -41,7 +56,16 @@ export function LoginForm({ next }: { next?: string }) {
 
   return (
     <form onSubmit={submit} noValidate className="space-y-4">
-      {formError && <p role="alert" className="rounded-lg border border-danger/20 bg-danger/5 px-3 py-2.5 text-[13px] font-medium text-danger">{formError}</p>}
+      {locked && (
+        <div role="alert" data-testid="login-locked" className="flex gap-3 rounded-xl border border-danger/25 bg-danger/5 px-3.5 py-3 text-danger">
+          <ShieldAlert size={22} className="mt-0.5 shrink-0" />
+          <div className="text-[13px] leading-snug">
+            <p className="font-bold">Trop de tentatives de connexion</p>
+            <p className="mt-0.5 text-danger/90">Par sécurité, la connexion est temporairement bloquée. <b data-testid="login-locked-time">Réessaie dans {lockText}.</b></p>
+          </div>
+        </div>
+      )}
+      {formError && !locked && <p role="alert" className="rounded-lg border border-danger/20 bg-danger/5 px-3 py-2.5 text-[13px] font-medium text-danger">{formError}</p>}
       <div>
         <label htmlFor="email" className="text-[13px] font-semibold text-ink">Adresse e-mail</label>
         <div className="relative mt-1.5">
@@ -64,7 +88,7 @@ export function LoginForm({ next }: { next?: string }) {
         </div>
         {errors.password && <p className="mt-1 text-xs font-medium text-danger">{errors.password}</p>}
       </div>
-      <button type="submit" disabled={loading} className="btn-primary h-12 w-full text-[16px] font-medium">
+      <button type="submit" disabled={loading || locked} className="btn-primary h-12 w-full text-[16px] font-medium disabled:cursor-not-allowed disabled:opacity-60">
         {loading ? <Loader2 size={18} className="animate-spin" /> : null} Se connecter {!loading && <ArrowRight size={18} />}
       </button>
       <div className="relative py-2 text-center text-xs text-ink-secondary">
