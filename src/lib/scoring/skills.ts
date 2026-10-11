@@ -35,5 +35,5 @@ export const SKILLS: string[] = [
   "droit", "droit des affaires", "contrats", "contentieux", "juridique", "enseignement", "pédagogie",
   // Savoir-être & langues
   "anglais", "français", "arabe", "espagnol", "portugais", "permis B", "permis de conduire", "travail en équipe", "autonomie", "rigueur",
-  "esprit d'analyse", "sens de l'organisation", "résolution de problèmes", "gestion du stress", "adaptabilité", "communication écrite", "communication orale",
+  "esprit d'analyse", "esprit d'équipe", "tableaux croisés dynamiques", "tableau croisé dynamique", "sens de l'organisation", "résolution de problèmes", "gestion du stress", "adaptabilité", "communication écrite", "communication orale",
 ];

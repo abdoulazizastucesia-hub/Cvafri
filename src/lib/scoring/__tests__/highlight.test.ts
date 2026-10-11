@@ -33,3 +33,13 @@ describe("mailto", () => {
     expect(h.startsWith("mailto:rh@exemple.bf?subject=Relance%20%E2%80%94%20poste&body=Bonjour%2C%0AMerci")).toBe(true);
   });
 });
+
+describe("extraction : expressions et nationalités", () => {
+  it("regroupe « tableaux croisés dynamiques » et ignore « burkinabè »", () => {
+    const kws = extractKeywords("Maîtrise d'Excel (tableaux croisés dynamiques). Connaissance de la fiscalité burkinabè. Esprit d'équipe.").map((k) => k.term.toLowerCase());
+    expect(kws).toContain("tableaux croisés dynamiques");
+    expect(kws).toContain("esprit d'équipe");
+    expect(kws.some((k) => k.includes("burkinab"))).toBe(false);
+    expect(kws).not.toContain("croisés");
+  });
+});
