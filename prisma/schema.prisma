@@ -1,0 +1,46 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+// PostgreSQL (local + Vercel/Neon).
+// DATABASE_URL : connexion poolée (runtime serverless) ; DIRECT_URL : connexion directe (migrations).
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum CvMode {
+  LOCAL
+  INTERNATIONAL
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String   @db.VarChar(80)
+  email        String   @unique @db.VarChar(160)
+  passwordHash String
+  role         Role     @default(USER)
+  createdAt    DateTime @default(now())
+  cvs          Cv[]
+}
+
+model Cv {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String   @db.VarChar(120)
+  mode      CvMode   @default(LOCAL)
+  data      Json // CvData sans la photo
+  photo     Bytes? // JPEG/PNG, 2 Mo max (validé côté serveur) — pas de disque (Vercel)
+  photoMime String?  @db.VarChar(16)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, updatedAt])
+}

@@ -1,0 +1,172 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowRight, ChevronDown, Crown, LayoutGrid, LogOut, X } from "lucide-react";
+import { Logo } from "@/components/ui/Logo";
+import { navItems } from "@/lib/hub-data";
+import { cn } from "@/lib/cn";
+
+const SEPARATE_BEFORE = new Set(["/hub/suivi", "/hub/checklist"]);
+
+function NavList({ onNavigate, compact = false }: { onNavigate?: () => void; compact?: boolean }) {
+  const pathname = usePathname();
+  return (
+    <ul className={compact ? "space-y-[2px]" : "space-y-[5px]"}>
+      {navItems.map((item) => {
+        const active = pathname === item.href;
+        return (
+          <li key={item.href}>
+            {SEPARATE_BEFORE.has(item.href) && <div className={cn("mx-2 h-px bg-[#E4DFF0]", compact ? "my-2" : "my-3")} />}
+            <Link
+              href={item.href}
+              onClick={onNavigate}
+              aria-current={active ? "page" : undefined}
+              className={cn(
+                "focus-ring relative flex items-center gap-4 rounded-xl px-4 text-[16px] font-medium transition-colors",
+                compact ? "h-[42px]" : "h-[46px]",
+                active ? "text-white" : "text-ink hover:bg-white/70 hover:text-primary"
+              )}
+            >
+              {active && (
+                <motion.span
+                  layoutId="side-active"
+                  className="absolute inset-0 rounded-xl bg-[linear-gradient(90deg,#6E4DE6,#7A51EF)] shadow-[0_8px_20px_-10px_rgba(98,54,232,0.8)]"
+                />
+              )}
+              <item.icon size={22} strokeWidth={1.6} className="relative" />
+              <span className="relative">{item.label}</span>
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+export type ShellUser = { name: string; initials: string; roleLabel: string };
+
+export function Account({ user, up = true }: { user: ShellUser; up?: boolean }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="relative">
+      <button
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        aria-haspopup="menu"
+        className="focus-ring flex w-full items-center gap-3 rounded-xl border border-[#E8E3F3] bg-[#FAF9FE] p-3 text-left shadow-[0_2px_8px_rgba(15,18,56,0.04)] hover:bg-white"
+      >
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#714AF1] text-[15px] font-semibold text-white">{user.initials}</span>
+        <span className="min-w-0 flex-1 leading-tight">
+          <span className="block text-[13px] font-semibold text-ink [overflow-wrap:anywhere]">{user.name}</span>
+          <span className="mt-0.5 block text-[12px] text-ink-secondary">{user.roleLabel}</span>
+        </span>
+        <ChevronDown size={18} className={cn("shrink-0 text-ink transition-transform", open && "rotate-180")} />
+      </button>
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            role="menu"
+            initial={{ opacity: 0, y: up ? 6 : -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: up ? 6 : -6 }}
+            className={cn("absolute inset-x-0 z-20 rounded-xl border border-line bg-white p-1.5 shadow-card", up ? "bottom-full mb-2" : "top-full mt-2")}
+          >
+            <form action="/api/auth/logout" method="post">
+              <button role="menuitem" type="submit" className="focus-ring flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium text-danger hover:bg-danger/5">
+                <LogOut size={16} /> Se déconnecter
+              </button>
+            </form>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+function PremiumCard() {
+  return (
+    <div className="mb-3 rounded-xl border border-[#E6DDFB] bg-[#FCFAFE] p-4">
+      <p className="flex items-center gap-2 text-[15px] font-semibold text-ink"><Crown size={20} className="fill-primary text-primary" /> CVafri Premium</p>
+      <p className="mt-2 text-[12.5px] leading-relaxed text-ink-body">Accède à l&apos;analyse sémantique avancée, aux suggestions et au suivi des scores.</p>
+      <Link href="/#tarifs" className="focus-ring mt-3 flex h-10 items-center justify-center gap-2 rounded-lg border border-primary/50 bg-white text-[13px] font-semibold text-primary hover:bg-primary-muted">
+        Découvrir Premium <ArrowRight size={15} />
+      </Link>
+    </div>
+  );
+}
+
+export function Sidebar({ user }: { user: ShellUser }) {
+  const pathname = usePathname();
+  return (
+    <aside className="hidden w-[240px] shrink-0 border-r border-[#EEEAF6] bg-[linear-gradient(170deg,#F8EEFF_0%,#F6F3FC_45%,#F7F5FC_100%)] lg:block">
+      <div className="sticky top-0 flex h-[100dvh] flex-col px-3 pb-4 pt-6">
+        <Link href="/" className={cn("focus-ring rounded-xl px-3", pathname === "/hub/scores" ? "mb-4" : "mb-7")}><Logo app /></Link>
+        <nav aria-label="Navigation de l'espace" className="flex-1 overflow-y-auto">
+          <NavList compact={pathname === "/hub/scores"} />
+        </nav>
+        {pathname === "/hub/scores" && <PremiumCard />}
+        <Account user={user} />
+      </div>
+    </aside>
+  );
+}
+
+const shortLabels: Record<string, string> = { "Scores ATS": "Scores" };
+
+/** Navigation mobile : barre du bas (4 raccourcis) + tiroir « Plus ». */
+export function MobileNav({ user }: { user: ShellUser }) {
+  const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+  const quick = navItems.slice(0, 4);
+  return (
+    <>
+      <nav aria-label="Navigation mobile" className="fixed inset-x-3 bottom-3 z-40 rounded-2xl border border-line bg-white/95 p-1.5 shadow-card backdrop-blur-xl lg:hidden">
+        <ul className="grid grid-cols-5">
+          {quick.map((item) => {
+            const active = pathname === item.href;
+            return (
+              <li key={item.href}>
+                <Link href={item.href} aria-current={active ? "page" : undefined} className={cn("focus-ring flex flex-col items-center gap-1 rounded-xl py-2 text-[10px] font-semibold", active ? "bg-primary text-white" : "text-ink-secondary")}>
+                  <item.icon size={20} />
+                  <span className="max-w-full truncate px-1">{shortLabels[item.label] ?? item.label}</span>
+                </Link>
+              </li>
+            );
+          })}
+          <li>
+            <button onClick={() => setOpen(true)} aria-expanded={open} className="focus-ring flex w-full flex-col items-center gap-1 rounded-xl py-2 text-[10px] font-semibold text-ink-secondary">
+              <LayoutGrid size={20} />
+              Plus
+            </button>
+          </li>
+        </ul>
+      </nav>
+      <AnimatePresence>
+        {open && (
+          <>
+            <motion.div className="fixed inset-0 z-50 bg-dark/40 backdrop-blur-sm lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setOpen(false)} />
+            <motion.div
+              role="dialog"
+              aria-label="Menu"
+              className="fixed inset-x-0 bottom-0 z-50 max-h-[85dvh] overflow-y-auto rounded-t-[2rem] bg-surface p-6 pb-10 lg:hidden"
+              initial={{ y: "100%" }}
+              animate={{ y: 0 }}
+              exit={{ y: "100%" }}
+              transition={{ type: "spring", damping: 28, stiffness: 260 }}
+            >
+              <div className="mb-4 flex items-center justify-between">
+                <Logo app />
+                <button onClick={() => setOpen(false)} aria-label="Fermer" className="focus-ring grid h-10 w-10 place-items-center rounded-full bg-primary-muted text-primary"><X size={18} /></button>
+              </div>
+              <NavList onNavigate={() => setOpen(false)} />
+              <div className="mt-4"><Account user={user} up={false} /></div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
+    </>
+  );
+}

@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "buildCommand": "npm run build",
+  "regions": ["cdg1"],
+  "functions": {
+    "src/app/api/pdf/route.ts": { "maxDuration": 30 },
+    "src/app/api/cvs/[id]/pdf/route.ts": { "maxDuration": 30 }
+  }
+}

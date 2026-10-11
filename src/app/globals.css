@@ -1,0 +1,61 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --primary: #6236e8;
+  --primary-soft: #7a52ef;
+  --primary-muted: #efe9fd;
+  --background: #ffffff;
+  --surface: #f7f4fd;
+  --text: #0f1238;
+  --text-secondary: #6b6f80;
+  --border: #ece8f6;
+  --success: #22b04b;
+  --warning: #f5821f;
+  --danger: #dc2626;
+  --dark: #14133d;
+}
+
+html { scroll-behavior: smooth; }
+body {
+  background: var(--background);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection { background: var(--primary-muted); color: var(--primary); }
+
+@layer components {
+  .noise::after {
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    opacity: 0.05;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    mix-blend-mode: multiply;
+  }
+  .focus-ring {
+    @apply focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/30 focus-visible:ring-offset-2;
+  }
+  .btn-primary {
+    @apply focus-ring inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-white shadow-glow transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none;
+  }
+  .btn-ghost {
+    @apply focus-ring inline-flex items-center justify-center gap-2 rounded-xl border border-primary/40 bg-white/80 px-6 py-3 text-sm font-semibold text-ink backdrop-blur transition-colors hover:border-primary hover:bg-primary-muted hover:text-primary disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .eyebrow {
+    @apply font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-primary-soft;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+@layer components {
+  .input {
+    @apply h-11 w-full rounded-lg border border-[#DCD8E6] bg-white px-3.5 text-sm text-ink placeholder:text-[#8A8D9B] transition-colors focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15;
+  }
+}

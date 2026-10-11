@@ -1,0 +1,98 @@
+"use client";
+
+import { AnimatePresence, motion } from "framer-motion";
+import { Briefcase, GraduationCap, Mail, MapPin, Phone, Star, UserRound } from "lucide-react";
+import type { CvData, CvMode } from "./types";
+
+const or = (v: string, fallback: string) => (v.trim() ? v : fallback);
+
+/** Aperçu en direct du CV (modèle « Violet » V1). */
+export function CvPreview({ data, mode }: { data: CvData; mode: CvMode }) {
+  const fullName = [data.prenom, data.nom].filter((s) => s.trim()).join(" ");
+  const missions = data.missions.split("\n").map((m) => m.trim()).filter(Boolean);
+  const skills = data.competences.split(",").map((s) => s.trim()).filter(Boolean);
+  const bullets = missions.length ? missions : ["Réalisation de missions et responsabilités clés", "Gestion de projets ou d'équipes", "Résultats et impacts obtenus"];
+  const chips = skills.length ? skills : ["Compétence 1", "Compétence 2", "Compétence 3", "Compétence 4", "Compétence 5"];
+
+  return (
+    <div className="overflow-hidden rounded-xl bg-white shadow-[0_10px_40px_-12px_rgba(76,47,175,0.35),0_1px_3px_rgba(15,18,56,0.06)]">
+      {/* En-tête violet à bord courbe */}
+      <div className="relative bg-[linear-gradient(135deg,#6E4CE0,#5F3FD9)] px-6 pb-9 pt-3 text-center text-white">
+        <AnimatePresence initial={false}>
+          {mode === "local" && (
+            <motion.div
+              initial={{ opacity: 0, scale: 0.6, height: 0 }}
+              animate={{ opacity: 1, scale: 1, height: 70 }}
+              exit={{ opacity: 0, scale: 0.6, height: 0 }}
+              className="mx-auto mb-1.5 grid w-[70px] place-items-center"
+            >
+              <span className="grid h-[70px] w-[70px] place-items-center overflow-hidden rounded-full border-[3px] border-white bg-[#E9E6F2]">
+                {data.photo ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={data.photo} alt="" className="h-full w-full object-cover" />
+                ) : (
+                  <UserRound size={58} className="mt-4 fill-[#B9B5C9] text-[#B9B5C9]" />
+                )}
+              </span>
+            </motion.div>
+          )}
+        </AnimatePresence>
+        <p className="text-[21px] font-semibold uppercase tracking-[0.04em]">{or(fullName, "Votre prénom nom")}</p>
+        <p className="mt-0.5 text-[12px] font-medium uppercase tracking-[0.25em] text-white/90">{or(data.posteVise, "Poste visé")}</p>
+        <span className="mx-auto mt-2 block h-[2px] w-10 rounded bg-white/80" />
+        <svg aria-hidden viewBox="0 0 400 40" preserveAspectRatio="none" className="absolute -bottom-px left-0 h-8 w-full">
+          <path d="M0 40 L0 30 C 150 40, 300 30, 400 0 L400 40 Z" fill="#fff" />
+        </svg>
+      </div>
+
+      <div className="space-y-2.5 px-4 pb-4 pt-1 text-[11px] leading-snug text-ink">
+        <Section icon={GraduationCap} title="Formation">
+          <p className="font-semibold">{or(data.diplome, "Diplôme / Titre du diplôme")}</p>
+          <p className="text-ink-body/80">{or(data.etablissement, "Nom de l'établissement")}</p>
+          <p className="mt-1.5 font-semibold">{or(data.specialite, "Spécialité / Domaine d'études")}</p>
+          <p className="mt-1.5 font-medium">{or(data.periodeFormation, "20XX – 20XX")} <span className="mx-1 text-ink-secondary">|</span> {or(data.ville, "Ville, Pays")}</p>
+        </Section>
+        <Section icon={Briefcase} title="Expériences professionnelles">
+          <p className="font-semibold">{or(data.poste, "Intitulé du poste")}</p>
+          <p className="text-ink-body/80">{or(data.entreprise, "Nom de l'entreprise")}</p>
+          <ul className="mt-0.5 list-disc pl-4">
+            {bullets.map((b, i) => <li key={i}>{b}</li>)}
+          </ul>
+          <p className="mt-0.5 font-medium">{or(data.periodeExperience, "20XX – 20XX")} <span className="mx-1 text-ink-secondary">|</span> {or(data.lieuExperience, "Ville, Pays")}</p>
+        </Section>
+        <Section icon={Star} title="Compétences clés">
+          <div className="flex flex-wrap gap-1.5">
+            {chips.map((c, i) => (
+              <span key={i} className="rounded bg-primary-muted px-2 py-0.5 text-[9.5px] font-medium text-primary-deep">{c}</span>
+            ))}
+          </div>
+        </Section>
+        <Section icon={UserRound} title="Infos personnelles" last>
+          <div className="space-y-1">
+            {mode === "local" ? (
+              <p className="flex items-start gap-2"><MapPin size={13} className="mt-0.5 shrink-0 text-primary-deep" /><span><b className="font-semibold">Nationalité :</b> {or(data.nationalite, "Votre nationalité")}<br />{or(data.ville, "Ville, Pays")}</span></p>
+            ) : (
+              <p className="flex items-center gap-2"><MapPin size={13} className="shrink-0 text-primary-deep" />{or(data.ville, "Ville, Pays")}</p>
+            )}
+            <p className="flex items-center gap-2"><Mail size={13} className="shrink-0 text-primary-deep" /><span><b className="font-semibold">Email :</b> {or(data.email, "votre.email@exemple.com")}</span></p>
+            {data.telephone.trim() && <p className="flex items-center gap-2"><Phone size={13} className="shrink-0 text-primary-deep" />{data.telephone}</p>}
+          </div>
+        </Section>
+      </div>
+    </div>
+  );
+}
+
+function Section({ icon: Icon, title, children, last }: { icon: typeof Star; title: string; children: React.ReactNode; last?: boolean }) {
+  return (
+    <section className={last ? "" : "border-b border-[#EEEBF3] pb-2.5"}>
+      <div className="flex gap-2.5">
+        <Icon size={17} className="mt-px shrink-0 fill-primary-deep/10 text-primary-deep" />
+        <div className="min-w-0 flex-1">
+          <h3 className="mb-1.5 text-[11.5px] font-bold uppercase tracking-wide text-primary-deep">{title}</h3>
+          {children}
+        </div>
+      </div>
+    </section>
+  );
+}
