@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { CECR, NIVEAUX_FORMATION, NIVEAUX_LANGUE, normalizeCvData, type CvData } from "@/components/cv/types";
 import { STEP_NAMES, validateCv } from "@/components/cv/validate";
+import { DEFAULT_CV_COLOR } from "@/lib/cv-colors";
 
 export const loginSchema = z.object({
   email: z.string().trim().toLowerCase().email("Adresse e-mail invalide."),
@@ -87,6 +88,7 @@ export const cvDataSchema = z.preprocess(
     nationalite: short(80),
     ville: short(),
     sansExperience: z.boolean().default(false),
+    couleur: z.string().regex(/^#[0-9A-Fa-f]{6}$/, "Couleur invalide (#RRGGBB).").default(DEFAULT_CV_COLOR),
   })
 );
 

@@ -11,6 +11,7 @@ import {
 import { downloadFile } from "@/components/modules/ui";
 import { LogoMark } from "@/components/ui/Logo";
 import { cn } from "@/lib/cn";
+import { ColorPicker } from "./ColorPicker";
 import { CvPreview } from "./CvPreview";
 import { ExperiencesEditor, FieldError, FormationsEditor, LanguesEditor, ReqMark } from "./CvEntryEditors";
 import { firstInvalidStep, validateStep, type CvErrors } from "./validate";
@@ -193,6 +194,18 @@ export function CvWizard({ initial = null }: { initial?: WizardInitial }) {
     reader.readAsDataURL(file);
   };
 
+  // Couleur : aperçu instantané, enregistrement différé si le CV existe déjà.
+  const colorRef = useRef(data.couleur);
+  const setColor = (hex: string) => update("couleur", hex);
+  useEffect(() => {
+    if (colorRef.current === data.couleur) return;
+    colorRef.current = data.couleur;
+    if (!idRef.current) return;
+    const t = window.setTimeout(() => { void save(true); }, 700);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data.couleur]);
+
   const update = <K extends keyof CvData>(k: K, v: CvData[K]) => {
     setData((d) => {
       const n = { ...d, [k]: v };
@@ -361,6 +374,7 @@ export function CvWizard({ initial = null }: { initial?: WizardInitial }) {
             <CompletionPanel
               name={[data.prenom, data.nom].filter(Boolean).join(" ")}
               onPdf={exportPdf} onDocx={exportDocx} onScores={goScores} onEdit={() => setDone(false)}
+              color={data.couleur} onColor={setColor}
               exporting={exporting} exportingDocx={exportingDocx}
             />
           ) : (
@@ -497,6 +511,7 @@ export function CvWizard({ initial = null }: { initial?: WizardInitial }) {
             <span className="rounded-md border border-[#E8E5EF] px-2 py-1 text-[11px] font-medium">{mode === "local" ? "Mode Local Afrique" : "International ATS"}</span>
           </div>
           <div className="mx-auto mt-3 max-w-[430px]">
+            <div className="mb-3"><ColorPicker value={data.couleur} onChange={setColor} /></div>
             <CvPreview data={data} mode={mode} />
           </div>
         </section>
@@ -518,8 +533,9 @@ export function CvWizard({ initial = null }: { initial?: WizardInitial }) {
   );
 }
 
-function CompletionPanel({ name, onPdf, onDocx, onScores, onEdit, exporting, exportingDocx }: {
+function CompletionPanel({ name, onPdf, onDocx, onScores, onEdit, exporting, exportingDocx, color, onColor }: {
   name: string; onPdf: () => void; onDocx: () => void; onScores: () => void; onEdit: () => void; exporting: boolean; exportingDocx: boolean;
+  color: string; onColor: (hex: string) => void;
 }) {
   const btn = "focus-ring flex h-[52px] w-full items-center gap-3 rounded-xl border px-4 text-left text-[15px] font-semibold transition-colors disabled:opacity-60";
   return (
@@ -527,7 +543,8 @@ function CompletionPanel({ name, onPdf, onDocx, onScores, onEdit, exporting, exp
       <span className="grid h-16 w-16 place-items-center rounded-2xl bg-success-bg text-success-text"><PartyPopper size={32} strokeWidth={1.6} /></span>
       <h1 className="mt-5 text-[28px] font-bold tracking-[-0.02em] text-ink">Ton CV est prêt{name ? `, ${name.split(" ")[0]}` : ""} !</h1>
       <p className="mt-1.5 text-[14.5px] text-ink-body/80">Toutes les informations obligatoires sont complètes et ton CV est enregistré. Que veux-tu faire maintenant ?</p>
-      <div className="mt-6 grid gap-3">
+      <div className="mt-5"><ColorPicker value={color} onChange={onColor} idPrefix="done-color" /></div>
+      <div className="mt-4 grid gap-3">
         <button onClick={onPdf} disabled={exporting} data-testid="done-pdf" className={cn(btn, "border-primary bg-primary text-white shadow-glow hover:bg-primary-hover")}>
           {exporting ? <Loader2 size={20} className="animate-spin" /> : <Download size={20} />} Télécharger PDF
         </button>

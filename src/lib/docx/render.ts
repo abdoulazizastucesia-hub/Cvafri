@@ -3,6 +3,7 @@ import {
   AlignmentType, BorderStyle, Document, ExternalHyperlink, HeadingLevel, ImageRun, Packer, Paragraph, ShadingType, TabStopType, TextRun,
   type IParagraphOptions, type ParagraphChild,
 } from "docx";
+import { bare, cvPalette } from "@/lib/cv-colors";
 import { formatPeriod, formationTitle, langueDots, langueLabel, missionsList, skillsList, sortFormations, type CvData, type CvMode } from "@/components/cv/types";
 import { LETTER_TYPES, generateLetter, type LetterDoc, type LetterType } from "@/lib/templates/letters";
 import { EMAIL_TYPES, generateEmail, type EmailDoc, type EmailType } from "@/lib/templates/emails";
@@ -13,7 +14,6 @@ const VIOLET = "6236E8";
 const DEEP = "4C2FAF";
 const INK = "0F1238";
 const MUTED = "4B4E63";
-const LINE = "D9D0F7";
 const FONT = "Calibri";
 
 // A4, marges 2 cm ; largeur utile pour les tabulations à droite
@@ -21,21 +21,21 @@ const PAGE = { width: 11906, height: 16838 };
 const MARGIN = 1134;
 const RIGHT_TAB = PAGE.width - 2 * MARGIN;
 
-const styles = {
+const makeStyles = (accent = VIOLET, deep = DEEP) => ({
   default: { document: { run: { font: FONT, size: 21, color: INK }, paragraph: { spacing: { after: 40, line: 276 } } } },
   paragraphStyles: [
-    { id: "Title", name: "Title", basedOn: "Normal", next: "Normal", quickFormat: true, run: { font: FONT, size: 44, bold: true, color: DEEP }, paragraph: { spacing: { after: 40 } } },
-    { id: "Subtitle", name: "Subtitle", basedOn: "Normal", next: "Normal", quickFormat: true, run: { font: FONT, size: 24, color: VIOLET, allCaps: true }, paragraph: { spacing: { after: 80 } } },
+    { id: "Title", name: "Title", basedOn: "Normal", next: "Normal", quickFormat: true, run: { font: FONT, size: 44, bold: true, color: deep }, paragraph: { spacing: { after: 40 } } },
+    { id: "Subtitle", name: "Subtitle", basedOn: "Normal", next: "Normal", quickFormat: true, run: { font: FONT, size: 24, color: accent, allCaps: true }, paragraph: { spacing: { after: 80 } } },
     {
       id: "Heading1", name: "Heading 1", basedOn: "Normal", next: "Normal", quickFormat: true,
-      run: { font: FONT, size: 24, bold: true, color: DEEP, allCaps: true },
-      paragraph: { spacing: { before: 280, after: 100 }, keepNext: true, border: { bottom: { style: BorderStyle.SINGLE, size: 8, color: VIOLET, space: 2 } } },
+      run: { font: FONT, size: 24, bold: true, color: deep, allCaps: true },
+      paragraph: { spacing: { before: 280, after: 100 }, keepNext: true, border: { bottom: { style: BorderStyle.SINGLE, size: 8, color: accent, space: 2 } } },
     },
     { id: "Heading2", name: "Heading 2", basedOn: "Normal", next: "Normal", quickFormat: true, run: { font: FONT, size: 22, bold: true, color: INK }, paragraph: { spacing: { before: 140, after: 20 }, keepNext: true } },
   ],
-};
+});
 
-const meta = (title: string) => ({ creator: "CVafri", lastModifiedBy: "CVafri", title, description: "Document généré avec CVafri", styles });
+const meta = (title: string, st = makeStyles()) => ({ creator: "CVafri", lastModifiedBy: "CVafri", title, description: "Document généré avec CVafri", styles: st });
 const section = (children: Paragraph[]) => ({
   properties: { page: { size: PAGE, margin: { top: MARGIN, bottom: MARGIN, left: MARGIN, right: MARGIN } } },
   children,
@@ -48,11 +48,11 @@ const t = (text: string, o: { bold?: boolean; color?: string; size?: number; ita
 /** Titre de section (vrai style « Titre 1 » Word, lu par les ATS). */
 const h1 = (text: string) => new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun(text)] });
 /** Ligne « intitulé ………… période » avec tabulation alignée à droite (pas de tableau). */
-const titleWithPeriod = (title: string, period: string) =>
+const titleWithPeriod = (title: string, period: string, color = VIOLET) =>
   new Paragraph({
     heading: HeadingLevel.HEADING_2,
     tabStops: [{ type: TabStopType.RIGHT, position: RIGHT_TAB }],
-    children: [new TextRun(title || " "), ...(period ? [new TextRun({ text: `\t${period}`, bold: false, color: VIOLET, size: 20 })] : [])],
+    children: [new TextRun(title || " "), ...(period ? [new TextRun({ text: `\t${period}`, bold: false, color, size: 20 })] : [])],
   });
 
 function photoRun(dataUrl: string): ImageRun | null {
@@ -73,11 +73,15 @@ export async function renderCvDocx(input: CvData, mode: CvMode): Promise<Buffer>
   const data = local ? input : { ...input, photo: "", nationalite: "" };
   const fullName = [data.prenom, data.nom].map((x) => x.trim()).filter(Boolean).join(" ") || "Prénom Nom";
   const out: Paragraph[] = [];
+  const pal = cvPalette(data.couleur);
+  const ACC = bare(pal.accent), HEAD = bare(pal.heading), OFF = bare(pal.dotOff), TXT = bare(pal.headerText);
+  // Bandeau d'en-tête : paragraphes ombrés (pas de tableau, texte sélectionnable), texte blanc ou foncé selon la luminance.
+  const band = { shading: { type: ShadingType.CLEAR, color: "auto", fill: ACC }, indent: { left: 0, right: 0 } };
 
   const photo = local ? photoRun(data.photo) : null;
-  if (photo) out.push(p([photo], { spacing: { after: 120 } }));
-  out.push(new Paragraph({ heading: HeadingLevel.TITLE, children: [new TextRun(fullName)] }));
-  if (data.posteVise.trim()) out.push(new Paragraph({ style: "Subtitle", children: [new TextRun(data.posteVise.trim())] }));
+  if (photo) out.push(p([photo], { ...band, alignment: AlignmentType.CENTER, spacing: { before: 0, after: 0 }, border: { top: { style: BorderStyle.SINGLE, size: 48, color: ACC, space: 0 } } }));
+  out.push(new Paragraph({ heading: HeadingLevel.TITLE, ...band, alignment: AlignmentType.CENTER, spacing: { before: 0, after: 0 }, ...(photo ? {} : { border: { top: { style: BorderStyle.SINGLE, size: 48, color: ACC, space: 0 } } }), children: [new TextRun({ text: fullName, color: TXT })] }));
+  out.push(new Paragraph({ style: "Subtitle", ...band, alignment: AlignmentType.CENTER, spacing: { before: 0, after: 200 }, border: { bottom: { style: BorderStyle.SINGLE, size: 48, color: ACC, space: 0 } }, children: [new TextRun({ text: data.posteVise.trim() || " ", color: TXT })] }));
   const contact = [data.ville, data.email, data.telephone].map((x) => x.trim()).filter(Boolean);
   if (contact.length) out.push(p([t(contact.join("  |  "), { color: MUTED, size: 20 })], { spacing: { after: 120 } }));
 
@@ -85,7 +89,7 @@ export async function renderCvDocx(input: CvData, mode: CvMode): Promise<Buffer>
   if (formations.length) {
     out.push(h1("Formation"));
     for (const f of formations) {
-      out.push(titleWithPeriod(formationTitle(f), formatPeriod(f)));
+      out.push(titleWithPeriod(formationTitle(f), formatPeriod(f), HEAD));
       const place = [f.etablissement, f.ville].map((x) => x.trim()).filter(Boolean).join(", ");
       if (place) out.push(p([t(place, { color: MUTED })]));
       const extra = [f.specialite.trim(), f.mention.trim() && `Mention ${f.mention.trim()}`].filter(Boolean).join(" — ");
@@ -96,7 +100,7 @@ export async function renderCvDocx(input: CvData, mode: CvMode): Promise<Buffer>
   if (data.experiences.length) {
     out.push(h1("Expériences professionnelles"));
     for (const e of data.experiences) {
-      out.push(titleWithPeriod(e.poste.trim() || "Poste", formatPeriod(e)));
+      out.push(titleWithPeriod(e.poste.trim() || "Poste", formatPeriod(e), HEAD));
       const where = [e.entreprise, e.lieu].map((x) => x.trim()).filter(Boolean).join(" — ");
       if (where) out.push(p([t(where, { color: MUTED, italics: true })]));
       for (const m of missionsList(e.missions)) out.push(new Paragraph({ bullet: { level: 0 }, children: [new TextRun(m)] }));
@@ -119,8 +123,8 @@ export async function renderCvDocx(input: CvData, mode: CvMode): Promise<Buffer>
         children: [
           t(l.nom.trim(), { bold: true }),
           t("\t"),
-          t("●".repeat(n), { color: VIOLET }),
-          t("●".repeat(5 - n), { color: LINE }),
+          t("●".repeat(n), { color: ACC }),
+          t("●".repeat(5 - n), { color: OFF }),
           t(`  ${langueLabel(l)}`, { color: MUTED }),
         ],
       }));
@@ -130,10 +134,10 @@ export async function renderCvDocx(input: CvData, mode: CvMode): Promise<Buffer>
   out.push(h1("Infos personnelles"));
   if (local && data.nationalite.trim()) out.push(p([t("Nationalité : ", { bold: true }), t(data.nationalite.trim())]));
   if (data.ville.trim()) out.push(p([t("Ville : ", { bold: true }), t(data.ville.trim())]));
-  if (data.email.trim()) out.push(p([t("E-mail : ", { bold: true }), new ExternalHyperlink({ link: `mailto:${data.email.trim()}`, children: [t(data.email.trim(), { color: VIOLET })] })]));
+  if (data.email.trim()) out.push(p([t("E-mail : ", { bold: true }), new ExternalHyperlink({ link: `mailto:${data.email.trim()}`, children: [t(data.email.trim(), { color: HEAD })] })]));
   if (data.telephone.trim()) out.push(p([t("Téléphone : ", { bold: true }), t(data.telephone.trim())]));
 
-  const doc = new Document({ ...meta(`CV ${fullName}`), sections: [section(out)] });
+  const doc = new Document({ ...meta(`CV ${fullName}`, makeStyles(ACC, HEAD)), sections: [section(out)] });
   return Packer.toBuffer(doc);
 }
 

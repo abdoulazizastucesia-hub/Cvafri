@@ -1,3 +1,4 @@
+import { DEFAULT_CV_COLOR, normalizeColor } from "@/lib/cv-colors";
 // Modèle de données du CV (v2 : entrées multiples) — module pur, partagé client/serveur.
 
 export type CvMode = "local" | "intl";
@@ -71,6 +72,8 @@ export type CvData = {
   ville: string;
   /** Étudiant / premier emploi : l'étape Expériences peut rester vide. */
   sansExperience: boolean;
+  /** Couleur principale du CV (#RRGGBB), violet CVafri par défaut. */
+  couleur: string;
 };
 
 export const emptyCv: CvData = {
@@ -87,6 +90,7 @@ export const emptyCv: CvData = {
   nationalite: "",
   ville: "",
   sansExperience: false,
+  couleur: DEFAULT_CV_COLOR,
 };
 
 export const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
@@ -262,5 +266,5 @@ export function normalizeCvData(input: unknown): Omit<CvData, "photo"> & { photo
       }))
     : [];
 
-  return { ...base, experiences, formations, langues, sansExperience: r.sansExperience === true && experiences.length === 0 };
+  return { ...base, experiences, formations, langues, sansExperience: r.sansExperience === true && experiences.length === 0, couleur: normalizeColor(r.couleur) };
 }

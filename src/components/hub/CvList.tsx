@@ -2,12 +2,14 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Clock, Download, FilePlus2, FileText, Loader2, Pencil, Trash2 } from "lucide-react";
+import { Clock, Download, FilePlus2, FileText, Loader2, Palette, Pencil, Trash2, X } from "lucide-react";
+import { ColorPicker } from "@/components/cv/ColorPicker";
+import { colorLabel, cvPalette, normalizeColor } from "@/lib/cv-colors";
 import { cn } from "@/lib/cn";
 
-export type CvSummary = { id: string; title: string; mode: "local" | "intl"; updatedAt: string; ats?: number | null; match?: number | null };
+export type CvSummary = { id: string; title: string; mode: "local" | "intl"; updatedAt: string; ats?: number | null; match?: number | null; couleur?: string };
 
 function ago(iso: string) {
   const diff = (Date.now() - new Date(iso).getTime()) / 1000;
@@ -23,7 +25,10 @@ export function CvList({ cvs, limit }: { cvs: CvSummary[]; limit?: number }) {
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [colors, setColors] = useState<Record<string, string>>({});
+  const [colorFor, setColorFor] = useState<string | null>(null);
   const items = limit ? cvs.slice(0, limit) : cvs;
+  const colorOf = (cv: CvSummary) => colors[cv.id] ?? normalizeColor(cv.couleur);
 
   const remove = async (id: string) => {
     setBusy(true);
@@ -52,7 +57,7 @@ export function CvList({ cvs, limit }: { cvs: CvSummary[]; limit?: number }) {
       <ul className="divide-y divide-line" data-testid="cv-list">
         {items.map((cv) => (
           <li key={cv.id} className="flex flex-wrap items-center gap-3 py-4 sm:flex-nowrap sm:gap-4">
-            <span className="grid h-12 w-10 shrink-0 place-items-center rounded-lg bg-primary-tile text-primary"><FileText size={18} /></span>
+            <span className="grid h-12 w-10 shrink-0 place-items-center rounded-lg" data-testid="cv-color-tile" style={{ backgroundColor: colorOf(cv), color: cvPalette(colorOf(cv)).headerText }} title={`Couleur : ${colorLabel(colorOf(cv))}`}><FileText size={18} /></span>
             <div className="min-w-0 flex-1">
               <Link href={`/dashboard/cv?id=${cv.id}`} className="focus-ring block truncate rounded text-sm font-semibold text-ink hover:text-primary">{cv.title}</Link>
               <p className="mt-0.5 flex items-center gap-2 text-xs text-ink-secondary">
@@ -70,6 +75,9 @@ export function CvList({ cvs, limit }: { cvs: CvSummary[]; limit?: number }) {
                 <Download size={15} />
               </a>
               <a href={`/api/cvs/${cv.id}/docx`} aria-label={`Télécharger ${cv.title} en Word`} title="Télécharger en Word (.docx)" className="focus-ring inline-flex h-9 items-center gap-1 rounded-lg border border-line px-2.5 text-xs font-semibold text-primary-deep hover:bg-primary-muted"><FileText size={14} /> Word</a>
+              <button onClick={() => setColorFor(cv.id)} aria-label={`Changer la couleur de ${cv.title}`} title="Couleur du CV" data-testid="cv-color-btn" className="focus-ring grid h-9 w-9 place-items-center rounded-lg border border-line text-primary-deep hover:bg-primary-muted">
+                <Palette size={15} />
+              </button>
               <button onClick={() => setConfirmId(cv.id)} aria-label={`Supprimer ${cv.title}`} className="focus-ring grid h-9 w-9 place-items-center rounded-lg border border-line text-ink-secondary hover:border-danger/40 hover:bg-danger/5 hover:text-danger">
                 <Trash2 size={15} />
               </button>
@@ -77,6 +85,17 @@ export function CvList({ cvs, limit }: { cvs: CvSummary[]; limit?: number }) {
           </li>
         ))}
       </ul>
+      <AnimatePresence>
+        {colorFor && (
+          <ColorDialog
+            key={colorFor}
+            cv={items.find((c) => c.id === colorFor)!}
+            value={colorOf(items.find((c) => c.id === colorFor)!)}
+            onSaved={(hex) => setColors((m) => ({ ...m, [colorFor]: hex }))}
+            onClose={() => setColorFor(null)}
+          />
+        )}
+      </AnimatePresence>
       <AnimatePresence>
         {confirmId && (
           <motion.div className="fixed inset-0 z-[60] grid place-items-center bg-dark/40 p-4 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
@@ -94,5 +113,57 @@ export function CvList({ cvs, limit }: { cvs: CvSummary[]; limit?: number }) {
         )}
       </AnimatePresence>
     </>
+  );
+}
+
+/** Choix de la couleur d'un CV avant téléchargement (enregistrée immédiatement). */
+function ColorDialog({ cv, value, onSaved, onClose }: { cv: CvSummary; value: string; onSaved: (hex: string) => void; onClose: () => void }) {
+  const [hex, setHex] = useState(value);
+  const [state, setState] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  const timer = useRef<number>();
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    document.addEventListener("keydown", onKey);
+    box.current?.querySelector<HTMLElement>("[role=radio][aria-checked=true], [role=radio]")?.focus();
+    return () => document.removeEventListener("keydown", onKey);
+  }, [onClose]);
+  const change = (h: string) => {
+    setHex(h);
+    setState("saving");
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(async () => {
+      const r = await fetch(`/api/cvs/${cv.id}/couleur`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ couleur: h }) });
+      if (r.ok) { onSaved(h); setState("saved"); } else setState("error");
+    }, 300);
+  };
+  const pal = cvPalette(hex);
+  return (
+    <motion.div className="fixed inset-0 z-[60] grid place-items-center bg-dark/40 p-4 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <motion.div ref={box} role="dialog" aria-modal="true" aria-labelledby="color-title" data-testid="cv-color-dialog" initial={{ scale: 0.95 }} animate={{ scale: 1 }} className="w-full max-w-md rounded-2xl bg-white p-5 shadow-card">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p id="color-title" className="text-lg font-bold text-ink">Couleur du CV</p>
+            <p className="truncate text-[13px] text-ink-secondary">{cv.title}</p>
+          </div>
+          <button onClick={onClose} aria-label="Fermer" className="focus-ring grid h-8 w-8 place-items-center rounded-md text-ink-secondary hover:bg-surface"><X size={16} /></button>
+        </div>
+        <div className="mt-3 overflow-hidden rounded-xl border border-[#EEEBF3]">
+          <div className="px-4 py-3 text-center transition-colors" style={{ backgroundColor: pal.header, color: pal.headerText }} data-testid="cv-color-sample">
+            <p className="text-[14px] font-semibold uppercase tracking-wide">Aperçu de l&apos;en-tête</p>
+          </div>
+          <p className="px-4 py-2 text-[12px] font-bold uppercase tracking-wide" style={{ color: pal.heading }}>Expériences professionnelles</p>
+        </div>
+        <div className="mt-3"><ColorPicker value={hex} onChange={change} compact idPrefix={`list-color-${cv.id}`} /></div>
+        <p className="mt-2 h-4 text-[12px] text-ink-secondary" role="status" data-testid="cv-color-state">
+          {state === "saving" ? "Enregistrement…" : state === "saved" ? "Couleur enregistrée." : state === "error" ? "Enregistrement impossible, réessaie." : ""}
+        </p>
+        <div className="mt-3 flex flex-wrap justify-end gap-2">
+          <a href={`/api/cvs/${cv.id}/pdf`} aria-disabled={state === "saving"} className={cn("focus-ring inline-flex h-10 items-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-semibold text-white hover:bg-primary-hover", state === "saving" && "pointer-events-none opacity-60")}><Download size={15} /> PDF</a>
+          <a href={`/api/cvs/${cv.id}/docx`} aria-disabled={state === "saving"} className={cn("focus-ring inline-flex h-10 items-center gap-1.5 rounded-lg border border-line px-4 text-sm font-semibold text-primary-deep hover:bg-primary-muted", state === "saving" && "pointer-events-none opacity-60")}><FileText size={15} /> Word</a>
+          <button onClick={onClose} className="focus-ring h-10 rounded-lg border border-line px-4 text-sm font-medium hover:bg-surface">Terminé</button>
+        </div>
+      </motion.div>
+    </motion.div>
   );
 }

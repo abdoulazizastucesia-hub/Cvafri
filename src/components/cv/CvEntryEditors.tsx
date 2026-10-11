@@ -256,11 +256,11 @@ export function FormationsEditor({ value, onChange, errors }: { value: Formation
 
 /* ---------- Langues ---------- */
 
-export function LevelDots({ n, className }: { n: number; className?: string }) {
+export function LevelDots({ n, className, on, off }: { n: number; className?: string; on?: string; off?: string }) {
   return (
     <span className={cn("inline-flex items-center gap-[3px]", className)} aria-label={`Niveau ${n} sur 5`}>
       {Array.from({ length: 5 }, (_, i) => (
-        <span key={i} className={cn("h-[7px] w-[7px] rounded-full", i < n ? "bg-primary" : "bg-[#E4DEFA]")} />
+        <span key={i} data-dot={i < n ? "on" : "off"} style={on ? { backgroundColor: i < n ? on : off } : undefined} className={cn("h-[7px] w-[7px] rounded-full", !on && (i < n ? "bg-primary" : "bg-[#E4DEFA]"))} />
       ))}
     </span>
   );
