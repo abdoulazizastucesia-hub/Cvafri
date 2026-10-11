@@ -1,3 +1,4 @@
+import { ProBanner } from "@/components/pricing/ProBanner";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
@@ -16,5 +17,5 @@ export default async function SuiviPage() {
     prisma.cv.findMany({ where: { userId: user.id }, orderBy: { updatedAt: "desc" }, select: { id: true, title: true } }),
     prisma.letter.findMany({ where: { userId: user.id }, orderBy: { updatedAt: "desc" }, select: { id: true, title: true } }),
   ]);
-  return <Tracker initial={apps} cvs={cvs} letters={letters} />;
+  return <><ProBanner feature="tracker" /><Tracker initial={apps} cvs={cvs} letters={letters} /></>;
 }

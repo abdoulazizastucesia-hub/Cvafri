@@ -5,9 +5,12 @@ import { duplicateSchema } from "@/lib/modules-validation";
 import { fromDbMode, getOwnedCv, toCvData, toDbFields } from "@/lib/cvs";
 import { skillsList } from "@/components/cv/types";
 import { jsonError } from "@/lib/api";
+import { requireFeature } from "@/lib/entitlements";
 
 /** Duplique un CV en version adaptée à une offre (compétences ajoutées, titre fixé). */
 export const POST = authed<IdCtx>(async (user, req, { params }) => {
+  const gate = await requireFeature(user.id, "adapter");
+  if (gate) return gate;
   const b = await body(req, duplicateSchema);
   if ("error" in b) return b.error;
   const cv = await getOwnedCv(user.id, params.id);

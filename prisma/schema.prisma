@@ -20,6 +20,19 @@ enum CvMode {
   INTERNATIONAL
 }
 
+enum Plan {
+  FREE
+  PASS
+  PRO
+  PREMIUM
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+}
+
 model User {
   id           String        @id @default(cuid())
   name         String        @db.VarChar(80)
@@ -30,6 +43,10 @@ model User {
   /// Adresse e-mail vérifiée (code à 6 chiffres) ; null = non vérifiée.
   emailVerifiedAt DateTime?
   verification    EmailVerification?
+  /// Offre payante (FREE par défaut) ; planExpiresAt null = sans expiration (FREE ou admin).
+  plan            Plan      @default(FREE)
+  planExpiresAt   DateTime?
+  payments        Payment[]
   /// Clés des notifications déjà lues (cloche du header).
   notifRead    Json          @default("[]")
   cvs          Cv[]
@@ -198,4 +215,29 @@ model EmailVerification {
   expiresAt  DateTime
   lastSentAt DateTime @default(now())
   createdAt  DateTime @default(now())
+}
+
+/// Paiement d'une offre (Pass 7 jours, Pro, Premium) — une ligne par tentative de checkout.
+model Payment {
+  id            String        @id @default(cuid())
+  userId        String?
+  user          User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+  provider      String        @db.VarChar(20)
+  providerRef   String?       @unique @db.VarChar(120) // id de session de checkout
+  providerTxnId String?       @unique @db.VarChar(120) // id de transaction confirmée
+  offer         String        @db.VarChar(40)
+  plan          Plan
+  amount        Int // XOF, entier
+  currency      String        @default("XOF") @db.VarChar(3)
+  status        PaymentStatus @default(PENDING)
+  checkoutUrl   String?       @db.VarChar(500)
+  periodStart   DateTime?
+  periodEnd     DateTime?
+  raw           Json          @default("{}")
+  lastCheckedAt DateTime?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
 }

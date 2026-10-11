@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Bell, Briefcase, CalendarClock, Gauge, Plus, Sparkles, Target } from "lucide-react";
+import { ArrowRight, Bell, Briefcase, CalendarClock, Crown, Gauge, Plus, Sparkles, Target } from "lucide-react";
+import { usePlan } from "@/components/pricing/PlanContext";
 import { modules } from "@/lib/hub-data";
 import type { HubStats } from "@/lib/applications";
 import { statusOf } from "@/lib/tracker";
@@ -43,10 +44,26 @@ export function HubTopBar({ title, subtitle }: { title: string; subtitle: string
   );
 }
 
+/** Bandeau « Passe à Pro » pour les comptes gratuits. */
+function UpgradeBanner() {
+  const { paid } = usePlan();
+  if (paid) return null;
+  return (
+    <motion.div {...fade(1)} data-testid="dashboard-upgrade" className="mt-6 flex flex-col gap-3 rounded-2xl border border-[#E6DDFB] bg-[linear-gradient(100deg,#F6F1FF,#FCFAFE)] p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+      <p className="flex items-start gap-3 text-[14.5px] text-ink-body">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary text-white"><Crown size={19} /></span>
+        <span><b className="text-ink">Passe à Pro</b> — CV, lettres, mails et scores illimités, export Word, couleurs, tracker et checklist. Ou le Pass Candidature : 2 000 FCFA pour 7 jours.</span>
+      </p>
+      <Link href="/tarifs" className="btn-primary h-10 shrink-0 justify-center rounded-xl px-4 text-[14px] font-semibold">Voir les offres <ArrowRight size={15} /></Link>
+    </motion.div>
+  );
+}
+
 export function HubDashboard({ firstName, cvs, stats }: { firstName: string; cvs: CvSummary[]; stats: HubStats }) {
   return (
     <main className="px-4 pb-10 pt-6 sm:px-8 lg:pl-8 lg:pr-9 lg:pt-7">
       <HubTopBar title="Dashboard — choisis ton outil" subtitle="Accède à tous tes outils CVafri en un seul endroit." />
+      <UpgradeBanner />
 
       <section aria-label="Outils CVafri" className="mt-7 grid gap-[18px] sm:grid-cols-2 xl:grid-cols-4">
         {modules.map((m, i) => (

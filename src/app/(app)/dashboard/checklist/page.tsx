@@ -1,3 +1,4 @@
+import { ProBanner } from "@/components/pricing/ProBanner";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
@@ -15,5 +16,5 @@ export default async function ChecklistPage({ searchParams }: { searchParams: { 
     listChecklists(user.id),
     prisma.application.findMany({ where: { userId: user.id }, orderBy: { updatedAt: "desc" }, select: { id: true, company: true, position: true } }),
   ]);
-  return <Checklists initial={lists} applications={apps} initialId={searchParams.id ?? null} />;
+  return <><ProBanner feature="checklist" /><Checklists initial={lists} applications={apps} initialId={searchParams.id ?? null} /></>;
 }

@@ -1,3 +1,4 @@
+import { ProBanner } from "@/components/pricing/ProBanner";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
@@ -13,7 +14,10 @@ export default async function EmailsPage() {
   if (!user) redirect("/connexion");
   const rows = await prisma.emailDraft.findMany({ where: { userId: user.id }, orderBy: { updatedAt: "desc" }, select: { id: true, type: true, tone: true, title: true, updatedAt: true } });
   return (
+    <>
+    <ProBanner feature="email" />
     <DocsHome kind="emails" title="Mails pro" subtitle="Candidature, relance, remerciement, réponse à une offre : objet + message prêts à envoyer."
       types={EMAIL_TYPES} rows={rows.map((r) => ({ ...r, updatedAt: r.updatedAt.toISOString() }))} />
+    </>
   );
 }

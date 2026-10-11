@@ -7,6 +7,8 @@ export async function middleware(req: NextRequest) {
   const session = await verifySession(req.cookies.get(SESSION_COOKIE)?.value);
   // Les routes d'authentification restent publiques ; toute autre API exige une session.
   if (req.nextUrl.pathname.startsWith("/api/auth/")) return NextResponse.next();
+  // Webhooks de paiement : publics, authentifiés par signature HMAC dans la route.
+  if (req.nextUrl.pathname.startsWith("/api/paiements/webhook/")) return NextResponse.next();
   if (session) {
     // E-mail non vérifié : seule la page /verification (et la suppression du compte) restent accessibles.
     if (session.verified === false && verificationEnabled()) {

@@ -4,7 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, ChevronDown, Crown, LayoutGrid, Loader2, LogOut, UserX, X } from "lucide-react";
+import { ArrowRight, ChevronDown, Crown, CreditCard, LayoutGrid, Loader2, LogOut, UserX, X } from "lucide-react";
+import type { ClientPlan } from "@/components/pricing/PlanContext";
 import { Logo } from "@/components/ui/Logo";
 import { navItems } from "@/lib/hub-data";
 import { cn } from "@/lib/cn";
@@ -46,7 +47,19 @@ function NavList({ onNavigate, compact = false }: { onNavigate?: () => void; com
   );
 }
 
-export type ShellUser = { name: string; initials: string; roleLabel: string };
+export type ShellUser = { name: string; initials: string; roleLabel: string; plan?: ClientPlan };
+
+const dateFr = (iso: string) => new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" });
+
+/** Ligne « offre » du bloc compte : Gratuit / Pro · jusqu'au … */
+export function PlanLine({ plan }: { plan: ClientPlan }) {
+  return (
+    <span data-testid="sidebar-plan" data-plan={plan.plan} className="mt-1 flex flex-wrap items-center gap-1 text-[11.5px] leading-tight">
+      <span className={cn("rounded-full px-1.5 py-[1px] font-semibold", plan.paid ? "bg-primary text-white" : "bg-[#ECE8F6] text-ink-secondary")}>{plan.planLabel}</span>
+      {plan.expiresAt ? <span className="text-ink-secondary">jusqu&apos;au {dateFr(plan.expiresAt)}</span> : plan.paid ? <span className="text-ink-secondary">sans expiration</span> : null}
+    </span>
+  );
+}
 
 export function Account({ user, up = true }: { user: ShellUser; up?: boolean }) {
   const [open, setOpen] = useState(false);
@@ -64,6 +77,7 @@ export function Account({ user, up = true }: { user: ShellUser; up?: boolean }) 
         <span className="min-w-0 flex-1 leading-tight">
           <span className="block text-[13px] font-semibold text-ink [overflow-wrap:anywhere]">{user.name}</span>
           <span className="mt-0.5 block text-[12px] text-ink-secondary">{user.roleLabel}</span>
+          {user.plan && <PlanLine plan={user.plan} />}
         </span>
         <ChevronDown size={18} className={cn("shrink-0 text-ink transition-transform", open && "rotate-180")} />
       </button>
@@ -76,6 +90,9 @@ export function Account({ user, up = true }: { user: ShellUser; up?: boolean }) 
             exit={{ opacity: 0, y: up ? 6 : -6 }}
             className={cn("absolute inset-x-0 z-20 rounded-xl border border-line bg-white p-1.5 shadow-card", up ? "bottom-full mb-2" : "top-full mt-2")}
           >
+            <Link role="menuitem" href="/dashboard/abonnement" onClick={() => setOpen(false)} data-testid="menu-abonnement" className="focus-ring flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium text-ink hover:bg-surface hover:text-primary">
+              <CreditCard size={16} /> Mon abonnement
+            </Link>
             <button role="menuitem" type="button" onClick={() => { setOpen(false); setDel(true); }} className="focus-ring flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium text-ink-secondary hover:bg-surface hover:text-danger">
               <UserX size={16} /> Supprimer mon compte
             </button>
@@ -91,13 +108,14 @@ export function Account({ user, up = true }: { user: ShellUser; up?: boolean }) 
   );
 }
 
-function PremiumCard() {
+/** Carte « Passe à Pro » (comptes gratuits). */
+export function UpgradeCard({ className }: { className?: string }) {
   return (
-    <div className="mb-3 rounded-xl border border-[#E6DDFB] bg-[#FCFAFE] p-4">
-      <p className="flex items-center gap-2 text-[15px] font-semibold text-ink"><Crown size={20} className="fill-primary text-primary" /> CVafri Premium</p>
-      <p className="mt-2 text-[12.5px] leading-relaxed text-ink-body">Accède à l&apos;analyse sémantique avancée, aux suggestions et au suivi des scores.</p>
-      <Link href="/#tarifs" className="focus-ring mt-3 flex h-10 items-center justify-center gap-2 rounded-lg border border-primary/50 bg-white text-[13px] font-semibold text-primary hover:bg-primary-muted">
-        Découvrir Premium <ArrowRight size={15} />
+    <div data-testid="upgrade-card" className={cn("mb-3 rounded-xl border border-[#E6DDFB] bg-[#FCFAFE] p-4", className)}>
+      <p className="flex items-center gap-2 text-[15px] font-semibold text-ink"><Crown size={20} className="fill-primary text-primary" /> Passe à Pro</p>
+      <p className="mt-2 text-[12.5px] leading-relaxed text-ink-body">CV, lettres, mails et scores illimités, export Word et couleurs. Dès 3 500 FCFA / mois.</p>
+      <Link href="/tarifs" className="focus-ring mt-3 flex h-10 items-center justify-center gap-2 rounded-lg border border-primary/50 bg-white text-[13px] font-semibold text-primary hover:bg-primary-muted">
+        Voir les offres <ArrowRight size={15} />
       </Link>
     </div>
   );
@@ -112,7 +130,7 @@ export function Sidebar({ user }: { user: ShellUser }) {
         <nav aria-label="Navigation de l'espace" className="flex-1 overflow-y-auto">
           <NavList compact={pathname === "/dashboard/scores"} />
         </nav>
-        {pathname === "/dashboard/scores" && <PremiumCard />}
+        {user.plan && !user.plan.paid && (pathname === "/dashboard/scores" || pathname === "/dashboard") && <UpgradeCard />}
         <Account user={user} />
       </div>
     </aside>
@@ -167,6 +185,7 @@ export function MobileNav({ user }: { user: ShellUser }) {
                 <button onClick={() => setOpen(false)} aria-label="Fermer" className="focus-ring grid h-10 w-10 place-items-center rounded-full bg-primary-muted text-primary"><X size={18} /></button>
               </div>
               <NavList onNavigate={() => setOpen(false)} />
+              {user.plan && !user.plan.paid && <UpgradeCard className="mt-4" />}
               <div className="mt-4"><Account user={user} up={false} /></div>
             </motion.div>
           </>

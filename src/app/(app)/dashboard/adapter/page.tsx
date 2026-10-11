@@ -1,3 +1,4 @@
+import { ProBanner } from "@/components/pricing/ProBanner";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
@@ -11,5 +12,5 @@ export default async function AdapterPage({ searchParams }: { searchParams: { cv
   const user = await getCurrentUser();
   if (!user) redirect("/connexion");
   const cvs = await listCvs(user.id);
-  return <Adapter cvs={cvs.map((c) => ({ id: c.id, title: c.title, mode: c.mode }))} initialCv={searchParams.cv ?? null} />;
+  return <><ProBanner feature="adapter" /><Adapter cvs={cvs.map((c) => ({ id: c.id, title: c.title, mode: c.mode }))} initialCv={searchParams.cv ?? null} /></>;
 }

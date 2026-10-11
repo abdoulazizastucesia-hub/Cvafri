@@ -1,3 +1,4 @@
+import { requireFeature } from "@/lib/entitlements";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { authed, body } from "@/lib/route";
@@ -9,6 +10,8 @@ import { listChecklists } from "@/lib/applications";
 export const GET = authed(async (user) => NextResponse.json({ checklists: await listChecklists(user.id) }));
 
 export const POST = authed(async (user, req) => {
+  const gate = await requireFeature(user.id, "checklist");
+  if (gate) return gate;
   const b = await body(req, checklistSchema);
   if ("error" in b) return b.error;
   const linkErr = await checkLinks(user.id, { applicationId: b.data.applicationId });

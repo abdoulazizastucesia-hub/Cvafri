@@ -9,12 +9,12 @@ import { Magnetic } from "@/components/ui/Magnetic";
 import { cn } from "@/lib/cn";
 
 const links = [
-  { href: "#fonctionnalites", label: "Fonctionnalités" },
-  { href: "#protocole", label: "Comment ça marche" },
-  { href: "#tarifs", label: "Tarifs" },
+  { href: "/#fonctionnalites", label: "Fonctionnalités" },
+  { href: "/#protocole", label: "Comment ça marche" },
+  { href: "/tarifs", label: "Tarifs" },
 ];
 
-export function Navbar() {
+export function Navbar({ loggedIn = false }: { loggedIn?: boolean }) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -50,12 +50,14 @@ export function Navbar() {
           ))}
         </ul>
         <div className="hidden items-center gap-5 md:flex">
-          <Link href="/connexion" className="focus-ring rounded-lg text-[15px] font-medium text-ink transition-colors hover:text-primary">
-            Connexion
-          </Link>
+          {!loggedIn && (
+            <Link href="/connexion" className="focus-ring rounded-lg text-[15px] font-medium text-ink transition-colors hover:text-primary">
+              Connexion
+            </Link>
+          )}
           <Magnetic>
-            <Link href="/inscription" className="btn-primary h-[46px] rounded-xl px-[22px] text-[16px] font-medium">
-              Commencer gratuitement
+            <Link href={loggedIn ? "/dashboard" : "/inscription"} className="btn-primary h-[46px] rounded-xl px-[22px] text-[16px] font-medium">
+              {loggedIn ? "Mon espace" : "Commencer gratuitement"}
             </Link>
           </Magnetic>
         </div>
@@ -81,8 +83,8 @@ export function Navbar() {
                 {l.label}
               </a>
             ))}
-            <Link href="/connexion" className="block rounded-2xl px-4 py-3 font-medium text-ink hover:bg-surface">Connexion</Link>
-            <Link href="/inscription" className="btn-primary mt-2 w-full">Commencer gratuitement</Link>
+            {!loggedIn && <Link href="/connexion" className="block rounded-2xl px-4 py-3 font-medium text-ink hover:bg-surface">Connexion</Link>}
+            <Link href={loggedIn ? "/dashboard" : "/inscription"} className="btn-primary mt-2 w-full">{loggedIn ? "Mon espace" : "Commencer gratuitement"}</Link>
           </motion.div>
         )}
       </AnimatePresence>

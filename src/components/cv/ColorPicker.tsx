@@ -1,13 +1,19 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
-import { Check, Palette } from "lucide-react";
-import { CV_COLORS, colorLabel, cvPalette, isHexColor, normalizeColor } from "@/lib/cv-colors";
+import { useEffect, useId, useRef, useState } from "react";
+import { Check, Lock, Palette } from "lucide-react";
+import { usePlan } from "@/components/pricing/PlanContext";
+import { DEFAULT_CV_COLOR, CV_COLORS, colorLabel, cvPalette, isHexColor, normalizeColor } from "@/lib/cv-colors";
 import { cn } from "@/lib/cn";
 
 /** Sélecteur de couleur du CV : 10 préréglages + couleur personnalisée (hex + sélecteur natif). */
-export function ColorPicker({ value, onChange, compact, idPrefix = "cv-color" }: { value: string; onChange: (hex: string) => void; compact?: boolean; idPrefix?: string }) {
+export function ColorPicker({ value, onChange: rawOnChange, compact, idPrefix = "cv-color" }: { value: string; onChange: (hex: string) => void; compact?: boolean; idPrefix?: string }) {
   const current = normalizeColor(value);
+  const { paid, openUpsell } = usePlan();
+  // Offre gratuite : violet CVafri, ou la couleur déjà enregistrée sur ce CV (données existantes conservées).
+  const initial = useRef(current).current;
+  const allowed = (hex: string) => paid || hex === DEFAULT_CV_COLOR || hex === initial;
+  const onChange = (hex: string) => (allowed(hex.toUpperCase()) ? rawOnChange(hex) : openUpsell("color"));
   const [hex, setHex] = useState(current);
   const [err, setErr] = useState("");
   const labelId = useId();
@@ -25,6 +31,7 @@ export function ColorPicker({ value, onChange, compact, idPrefix = "cv-color" }:
     <div data-testid="color-picker" className={cn(compact ? "" : "rounded-xl border border-[#E8E5EF] bg-white p-3.5")}>
       <p id={labelId} className="flex items-center gap-1.5 text-[13px] font-semibold text-ink">
         <Palette size={15} className="text-primary" /> Couleur du CV
+        {!paid && <span data-testid="color-pro-badge" className="inline-flex items-center gap-1 rounded-full bg-primary-muted px-2 py-0.5 text-[10.5px] font-semibold text-primary"><Lock size={10} /> Pro</span>}
         <span className="ml-1 truncate text-[12px] font-normal text-ink-secondary" data-testid="color-current">{colorLabel(current)}</span>
       </p>
       <div role="radiogroup" aria-labelledby={labelId} className="mt-2.5 flex flex-wrap gap-2">
@@ -43,7 +50,7 @@ export function ColorPicker({ value, onChange, compact, idPrefix = "cv-color" }:
               className={cn("focus-ring grid h-8 w-8 place-items-center rounded-full ring-offset-2 transition-transform hover:scale-110", on ? "ring-2 ring-ink" : "ring-1 ring-black/10")}
               style={{ backgroundColor: c.hex }}
             >
-              {on && <Check size={15} strokeWidth={3} style={{ color: cvPalette(c.hex).headerText }} />}
+              {on ? <Check size={15} strokeWidth={3} style={{ color: cvPalette(c.hex).headerText }} /> : !allowed(c.hex.toUpperCase()) && <Lock size={11} strokeWidth={2.5} style={{ color: cvPalette(c.hex).headerText, opacity: 0.85 }} />}
             </button>
           );
         })}
@@ -55,6 +62,7 @@ export function ColorPicker({ value, onChange, compact, idPrefix = "cv-color" }:
           type="color"
           value={current.toLowerCase()}
           onChange={(e) => onChange(e.target.value.toUpperCase())}
+          onClick={(e) => { if (!paid) { e.preventDefault(); openUpsell("color"); } }}
           data-testid="color-native"
           className={cn("h-9 w-11 cursor-pointer rounded-lg border bg-white p-0.5", !isPreset ? "border-ink ring-2 ring-ink/20" : "border-[#E2DEEA]")}
         />
@@ -62,6 +70,8 @@ export function ColorPicker({ value, onChange, compact, idPrefix = "cv-color" }:
         <input
           id={`${idPrefix}-hex`}
           value={hex}
+          readOnly={!paid}
+          onFocus={() => { if (!paid) openUpsell("color"); }}
           onChange={(e) => { const v = e.target.value; setHex(v.toUpperCase()); if (isHexColor(v.startsWith("#") ? v : `#${v}`)) commitHex(v); }}
           onBlur={(e) => commitHex(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); commitHex((e.target as HTMLInputElement).value); } }}

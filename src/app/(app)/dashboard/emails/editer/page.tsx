@@ -5,6 +5,8 @@ import { prisma } from "@/lib/db";
 import { EmailEditor } from "@/components/modules/EmailEditor";
 import { EMAIL_TYPES, type EmailType } from "@/lib/templates/emails";
 import type { Fields } from "@/lib/templates/common";
+import { planOf } from "@/lib/entitlements";
+import { QuotaReached } from "@/components/pricing/QuotaReached";
 
 export const metadata: Metadata = { title: "Éditer un e-mail — CVafri" };
 export const dynamic = "force-dynamic";
@@ -18,6 +20,7 @@ export default async function EditEmailPage({ searchParams }: { searchParams: { 
     if (!m) notFound();
     return <EmailEditor key={m.id} cvs={cvs} initial={{ id: m.id, type: m.type, tone: m.tone, title: m.title, data: (m.data ?? {}) as Fields }} />;
   }
+  if ((await planOf(user.id)).plan === "FREE") return <QuotaReached feature="email" back="/dashboard/emails" backLabel="Retour aux mails" />;
   const type = (EMAIL_TYPES.find((t) => t.id === searchParams.type)?.id ?? "CANDIDATURE") as EmailType;
   return <EmailEditor key={type} cvs={cvs} initial={{ id: null, type, tone: "FORMEL", title: "", data: {} }} />;
 }

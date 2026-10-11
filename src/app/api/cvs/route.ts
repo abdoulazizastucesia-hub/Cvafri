@@ -4,6 +4,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { parseCvSave } from "@/lib/validation";
 import { listCvs, toDbFields } from "@/lib/cvs";
 import { jsonError, readJson, safe } from "@/lib/api";
+import { colorAllowed, upsellResponse, withQuota } from "@/lib/entitlements";
 
 export async function GET() {
   return safe(async () => {
@@ -21,10 +22,11 @@ export async function POST(req: Request) {
     if (!parsed.ok) return NextResponse.json(parsed.body, { status: parsed.status });
     const count = await prisma.cv.count({ where: { userId: user.id } });
     if (count >= 50) return jsonError("Limite de 50 CV atteinte.", 403);
-    const cv = await prisma.cv.create({
-      data: { userId: user.id, ...toDbFields(parsed.data) },
-      select: { id: true, title: true, updatedAt: true },
-    });
-    return NextResponse.json({ cv }, { status: 201 });
+    if (!(await colorAllowed(user.id, parsed.data.data.couleur))) return upsellResponse("color");
+    const r = await withQuota(user.id, "cv", (db) =>
+      db.cv.create({ data: { userId: user.id, ...toDbFields(parsed.data) }, select: { id: true, title: true, updatedAt: true } })
+    );
+    if ("blocked" in r) return r.blocked;
+    return NextResponse.json({ cv: r.value }, { status: 201 });
   });
 }
