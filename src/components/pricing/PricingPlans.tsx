@@ -185,7 +185,7 @@ function Cta(p: {
   if (p.variant === "landing" || !p.account?.loggedIn) {
     return <Link data-testid={testid} href={p.variant === "landing" ? "/tarifs" : `/inscription`} className={base}>{p.variant === "landing" ? `Choisir ${p.plan === "PASS" ? "le Pass" : p.plan === "PRO" ? "Pro" : "Premium"}` : "Créer mon compte"}</Link>;
   }
-  if (p.account.isAdmin) return <span data-testid={testid} className={cn(base, "pointer-events-none")}>Inclus (administrateur)</span>;
+  if (p.account.isAdmin) return <span data-testid={testid} className={cn(base, "pointer-events-none text-[13px] leading-tight")}><Check size={16} className="shrink-0" /> Déjà inclus · compte administrateur</span>;
   if (p.lower) return <span data-testid={testid} className={cn(base, "pointer-events-none opacity-60")}>Inclus dans ton offre</span>;
   if (!p.paymentsEnabled || !p.offerId) {
     return (
