@@ -144,15 +144,16 @@ export function MobileNav({ user }: { user: ShellUser }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const quick = navItems.slice(0, 4);
+  const focus = pathname?.includes("/editer");
   return (
     <>
-      <nav aria-label="Navigation mobile" className="fixed inset-x-3 bottom-3 z-40 rounded-2xl border border-line bg-white/95 p-1.5 shadow-card backdrop-blur-xl lg:hidden">
+      <nav aria-label="Navigation mobile" data-testid="mobile-nav" className={cn("fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 px-2 pt-1.5 pb-[calc(6px+env(safe-area-inset-bottom))] shadow-[0_-6px_20px_rgba(15,18,56,0.06)] backdrop-blur-xl lg:hidden", focus && "hidden")}>
         <ul className="grid grid-cols-5">
           {quick.map((item) => {
             const active = pathname === item.href;
             return (
               <li key={item.href}>
-                <Link href={item.href} aria-current={active ? "page" : undefined} className={cn("focus-ring flex flex-col items-center gap-1 rounded-xl py-2 text-[10px] font-semibold", active ? "bg-primary text-white" : "text-ink-secondary")}>
+                <Link href={item.href} aria-current={active ? "page" : undefined} className={cn("focus-ring flex min-h-[54px] flex-col items-center justify-center gap-1 rounded-xl py-1.5 text-[11.5px] font-semibold", active ? "bg-primary-muted text-primary-deep" : "text-ink-secondary")}>
                   <item.icon size={20} />
                   <span className="max-w-full truncate px-1">{shortLabels[item.label] ?? item.label}</span>
                 </Link>
@@ -160,7 +161,7 @@ export function MobileNav({ user }: { user: ShellUser }) {
             );
           })}
           <li>
-            <button onClick={() => setOpen(true)} aria-expanded={open} className="focus-ring flex w-full flex-col items-center gap-1 rounded-xl py-2 text-[10px] font-semibold text-ink-secondary">
+            <button onClick={() => setOpen(true)} aria-expanded={open} className="focus-ring flex min-h-[54px] w-full flex-col items-center justify-center gap-1 rounded-xl py-1.5 text-[11.5px] font-semibold text-ink-secondary">
               <LayoutGrid size={20} />
               Plus
             </button>
@@ -174,7 +175,7 @@ export function MobileNav({ user }: { user: ShellUser }) {
             <motion.div
               role="dialog"
               aria-label="Menu"
-              className="fixed inset-x-0 bottom-0 z-50 max-h-[85dvh] overflow-y-auto rounded-t-[2rem] bg-surface p-6 pb-10 lg:hidden"
+              className="fixed inset-x-0 bottom-0 z-50 max-h-[88dvh] overflow-y-auto rounded-t-[2rem] bg-surface p-5 pb-[calc(24px+env(safe-area-inset-bottom))] lg:hidden"
               initial={{ y: "100%" }}
               animate={{ y: 0 }}
               exit={{ y: "100%" }}
@@ -182,7 +183,7 @@ export function MobileNav({ user }: { user: ShellUser }) {
             >
               <div className="mb-4 flex items-center justify-between">
                 <Logo app />
-                <button onClick={() => setOpen(false)} aria-label="Fermer" className="focus-ring grid h-10 w-10 place-items-center rounded-full bg-primary-muted text-primary"><X size={18} /></button>
+                <button onClick={() => setOpen(false)} aria-label="Fermer" className="focus-ring grid h-11 w-11 place-items-center rounded-full bg-primary-muted text-primary"><X size={18} /></button>
               </div>
               <NavList onNavigate={() => setOpen(false)} />
               {user.plan && !user.plan.paid && <UpgradeCard className="mt-4" />}
@@ -209,8 +210,8 @@ function DeleteAccountDialog({ onClose }: { onClose: () => void }) {
     setErr((await res.json().catch(() => ({}))).error ?? "Suppression impossible.");
   };
   return (
-    <motion.div className="fixed inset-0 z-[70] grid place-items-center bg-dark/40 p-4 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-      <motion.form onSubmit={submit} role="alertdialog" aria-modal="true" aria-labelledby="del-acc" initial={{ scale: 0.95 }} animate={{ scale: 1 }} className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-card">
+    <motion.div className="fixed inset-0 z-[70] sheet-overlay" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+      <motion.form onSubmit={submit} role="alertdialog" aria-modal="true" aria-labelledby="del-acc" initial={{ y: 30, opacity: 0.6 }} animate={{ y: 0, opacity: 1 }} className="sheet-panel p-6 sm:max-w-sm">
         <p id="del-acc" className="text-lg font-bold text-ink">Supprimer mon compte ?</p>
         <p className="mt-1 text-sm text-ink-body/80">Tous tes CV, lettres, e-mails, candidatures et rapports seront effacés définitivement.</p>
         <label htmlFor="del-pw" className="mt-4 block text-[13px] font-semibold">Confirme avec ton mot de passe</label>

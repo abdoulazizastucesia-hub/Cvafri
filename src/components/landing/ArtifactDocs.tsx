@@ -48,7 +48,7 @@ export function ArtifactDocs() {
             aria-selected={active === i}
             onClick={() => setActive(i)}
             className={cn(
-              "focus-ring flex flex-col items-center gap-1 rounded-xl border px-2 py-2 text-[10px] font-semibold transition-colors",
+              "focus-ring flex min-h-[56px] flex-col items-center justify-center gap-1 rounded-xl border px-2 py-2 text-[11.5px] sm:min-h-0 sm:text-[10px] font-semibold transition-colors",
               active === i ? "border-primary bg-primary-muted text-primary" : "border-line bg-white text-ink-secondary hover:text-primary"
             )}
           >

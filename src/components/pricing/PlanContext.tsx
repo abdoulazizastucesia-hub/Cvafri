@@ -58,7 +58,7 @@ export function UpsellModal({ feature, onClose }: { feature: Feature; onClose: (
     return () => window.removeEventListener("keydown", k);
   }, [onClose]);
   return (
-    <motion.div className="fixed inset-0 z-[80] grid place-items-center bg-dark/45 p-4 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
+    <motion.div className="fixed inset-0 z-[80] sheet-overlay" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
       <motion.div
         role="dialog"
         aria-modal="true"
@@ -69,7 +69,7 @@ export function UpsellModal({ feature, onClose }: { feature: Feature; onClose: (
         initial={{ scale: 0.95, y: 8 }}
         animate={{ scale: 1, y: 0 }}
         exit={{ scale: 0.97, opacity: 0 }}
-        className="relative w-full max-w-md overflow-hidden rounded-3xl bg-white shadow-card"
+        className="sheet-panel relative overflow-hidden sm:max-w-md sm:rounded-3xl"
       >
         <div className="bg-[linear-gradient(135deg,#6542DC,#8A63F5)] px-6 pb-6 pt-7 text-white">
           <button ref={closeRef} onClick={onClose} aria-label="Fermer" className="focus-ring absolute right-4 top-4 grid h-9 w-9 place-items-center rounded-full bg-white/15 hover:bg-white/25"><X size={17} /></button>
@@ -79,8 +79,8 @@ export function UpsellModal({ feature, onClose }: { feature: Feature; onClose: (
         <div className="px-6 pb-6 pt-5">
           <p className="text-[15px] leading-relaxed text-ink-body">{copy.text}</p>
           <ul className="mt-4 space-y-2 text-[14px] text-ink">
-            <li className="flex items-center gap-2"><Sparkles size={15} className="text-primary" /> <b>Pass Candidature</b> — 2 000 FCFA, tout débloqué 7 jours</li>
-            <li className="flex items-center gap-2"><Sparkles size={15} className="text-primary" /> <b>Pro</b> — 3 500 FCFA / mois, tout illimité</li>
+            <li className="flex items-start gap-2"><Sparkles size={15} className="mt-1 shrink-0 text-primary" /><span><b>Pass Candidature</b> — 2 000 FCFA, tout débloqué 7 jours</span></li>
+            <li className="flex items-start gap-2"><Sparkles size={15} className="mt-1 shrink-0 text-primary" /><span><b>Pro</b> — 3 500 FCFA / mois, tout illimité</span></li>
           </ul>
           <div className="mt-6 flex flex-col gap-2 sm:flex-row-reverse">
             <Link href="/tarifs" data-testid="upsell-cta" className="btn-primary h-11 flex-1 justify-center rounded-xl text-[15px] font-semibold">

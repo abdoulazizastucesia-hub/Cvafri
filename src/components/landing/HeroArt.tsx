@@ -98,6 +98,17 @@ export function HeroArt() {
           </motion.g>
         </motion.g>
       </svg>
+
+      {/* feuille réduite (mobile / tablette) */}
+      <svg data-testid="hero-leaf-mobile" className="absolute -right-3 top-[64px] h-auto w-[clamp(120px,38vw,240px)] opacity-80 lg:hidden" viewBox="860 80 300 360">
+        <motion.g initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1.1 }} style={{ transformOrigin: "1080px 380px" }}>
+          <Leaf base={[1078, 372]} tip={[1000, 292]} width={26} bend={-0.15} fill="url(#leafBack)" opacity={0.85} />
+          <Leaf base={[1076, 374]} tip={[893, 252]} width={44} bend={0.28} fill="url(#leafSide)" />
+          <Leaf base={[1080, 372]} tip={[962, 122]} width={62} bend={0.22} fill="url(#leafMain)" />
+          <Leaf base={[1084, 374]} tip={[1122, 100]} width={56} bend={-0.18} fill="url(#leafMain)" />
+          <path d="M1080 372 C 1082 392, 1086 405, 1090 418" stroke="#7A52EF" strokeWidth="3" fill="none" strokeLinecap="round" />
+        </motion.g>
+      </svg>
     </div>
   );
 }

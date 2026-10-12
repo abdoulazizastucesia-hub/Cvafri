@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Menu, X } from "lucide-react";
+import { Menu, X, ChevronRight } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
 import { Magnetic } from "@/components/ui/Magnetic";
 import { cn } from "@/lib/cn";
@@ -25,6 +25,13 @@ export function Navbar({ loggedIn = false }: { loggedIn?: boolean }) {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  useEffect(() => {
+    if (!open) return;
+    const k = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", k);
+    return () => window.removeEventListener("keydown", k);
+  }, [open]);
+
   return (
     <header className="fixed inset-x-0 top-3 z-50 px-4 md:top-4">
       <motion.nav
@@ -37,7 +44,7 @@ export function Navbar({ loggedIn = false }: { loggedIn?: boolean }) {
         )}
         aria-label="Navigation principale"
       >
-        <Link href="/" className="focus-ring rounded-xl" aria-label="CVafri, accueil">
+        <Link href="/" className="focus-ring flex min-h-[44px] items-center rounded-xl" aria-label="CVafri, accueil">
           <Logo />
         </Link>
         <ul className="hidden items-center gap-9 md:flex">
@@ -72,20 +79,30 @@ export function Navbar({ loggedIn = false }: { loggedIn?: boolean }) {
       </motion.nav>
       <AnimatePresence>
         {open && (
-          <motion.div
-            initial={{ opacity: 0, y: -8, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -8, scale: 0.98 }}
-            className="mx-auto mt-2 max-w-5xl rounded-3xl border border-line bg-white/95 p-4 shadow-card backdrop-blur-xl md:hidden"
-          >
-            {links.map((l) => (
-              <a key={l.href} href={l.href} onClick={() => setOpen(false)} className="block rounded-2xl px-4 py-3 font-medium text-ink hover:bg-surface">
-                {l.label}
-              </a>
-            ))}
-            {!loggedIn && <Link href="/connexion" className="block rounded-2xl px-4 py-3 font-medium text-ink hover:bg-surface">Connexion</Link>}
-            <Link href={loggedIn ? "/dashboard" : "/inscription"} className="btn-primary mt-2 w-full">{loggedIn ? "Mon espace" : "Commencer gratuitement"}</Link>
-          </motion.div>
+          <>
+            <motion.div aria-hidden className="fixed inset-0 -z-10 bg-dark/30 backdrop-blur-[2px] md:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setOpen(false)} />
+            <motion.div
+              data-testid="mobile-menu"
+              initial={{ opacity: 0, y: -8, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -8, scale: 0.98 }}
+              className="mx-auto mt-2 max-w-5xl rounded-3xl border border-line bg-white p-3 shadow-card md:hidden"
+            >
+              <ul className="divide-y divide-line/70">
+                {links.map((l) => (
+                  <li key={l.href}>
+                    <a href={l.href} onClick={() => setOpen(false)} className="focus-ring flex min-h-[52px] items-center justify-between rounded-2xl px-4 text-[17px] font-semibold text-ink active:bg-surface">
+                      {l.label} <ChevronRight size={18} className="text-primary" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-2 grid gap-2">
+                {!loggedIn && <Link href="/connexion" onClick={() => setOpen(false)} className="btn-ghost h-12 w-full justify-center text-[16px]">Connexion</Link>}
+                <Link href={loggedIn ? "/dashboard" : "/inscription"} onClick={() => setOpen(false)} className="btn-primary h-12 w-full justify-center text-[16px]">{loggedIn ? "Mon espace" : "Commencer gratuitement"}</Link>
+              </div>
+            </motion.div>
+          </>
         )}
       </AnimatePresence>
     </header>

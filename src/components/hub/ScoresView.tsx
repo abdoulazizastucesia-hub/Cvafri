@@ -90,13 +90,13 @@ export function ScoresView({ cvs, reports, current, openForm }: { cvs: CvOpt[]; 
                       {c.status === "pass" ? <CheckCircle2 size={22} className="mt-0.5 shrink-0 fill-[#2CB546] text-white" /> : c.status === "warn" ? <AlertTriangle size={21} strokeWidth={1.7} className="mt-0.5 shrink-0 text-[#E78F3D]" /> : <XCircle size={22} strokeWidth={1.6} className="mt-0.5 shrink-0 text-danger" />}
                       <div className="leading-tight">
                         <p className="text-[13.5px] font-medium text-ink">{c.title}</p>
-                        <p className="text-[11.5px] text-ink-body/80">{c.detail}</p>
+                        <p className="text-[13px] sm:text-[11.5px] text-ink-body/80">{c.detail}</p>
                       </div>
                     </li>
                   ))}
                 </ul>
                 {sortedChecks.length > 5 && (
-                  <button onClick={() => setAllChecks((v) => !v)} className="focus-ring mt-2 inline-flex items-center gap-1 rounded text-[12.5px] font-medium text-primary hover:underline">
+                  <button onClick={() => setAllChecks((v) => !v)} className="focus-ring mt-1 inline-flex min-h-[44px] items-center gap-1 rounded text-[14px] sm:mt-2 sm:min-h-0 sm:text-[12.5px] font-medium text-primary hover:underline">
                     <ChevronDown size={14} className={cn("transition-transform", allChecks && "rotate-180")} /> {allChecks ? "Réduire" : `Voir les ${sortedChecks.length} critères`}
                   </button>
                 )}
@@ -158,19 +158,19 @@ export function ScoresView({ cvs, reports, current, openForm }: { cvs: CvOpt[]; 
             </div>
             <div className="flex flex-wrap gap-3">
               {current.cvId && (
-                <Link href={`/dashboard/cv?id=${current.cvId}`} className="focus-ring inline-flex h-[40px] items-center gap-2 rounded-lg bg-primary px-5 text-[15px] font-medium text-white shadow-glow hover:bg-primary-hover">
+                <Link href={`/dashboard/cv?id=${current.cvId}`} className="focus-ring inline-flex h-11 items-center gap-2 rounded-lg sm:h-[40px] bg-primary px-5 text-[15px] font-medium text-white shadow-glow hover:bg-primary-hover">
                   <Sparkles size={18} className="fill-white" /> Améliorer mon CV
                 </Link>
               )}
-              <button onClick={() => setFormOpen(true)} className="focus-ring inline-flex h-[40px] items-center gap-2 rounded-lg border border-primary/50 bg-white px-4 text-[15px] font-medium text-primary-deep hover:bg-primary-muted" data-testid="new-analysis">
+              <button onClick={() => setFormOpen(true)} className="focus-ring inline-flex h-11 items-center gap-2 rounded-lg sm:h-[40px] border border-primary/50 bg-white px-4 text-[15px] font-medium text-primary-deep hover:bg-primary-muted" data-testid="new-analysis">
                 <RefreshCw size={17} /> Nouvelle analyse
               </button>
-              <button onClick={download} disabled={dl} className="focus-ring inline-flex h-[40px] items-center gap-2 rounded-lg border border-primary/50 bg-white px-5 text-[15px] font-medium text-primary-deep hover:bg-primary-muted disabled:opacity-60" data-testid="download-report">
+              <button onClick={download} disabled={dl} className="focus-ring inline-flex h-11 items-center gap-2 rounded-lg sm:h-[40px] border border-primary/50 bg-white px-5 text-[15px] font-medium text-primary-deep hover:bg-primary-muted disabled:opacity-60" data-testid="download-report">
                 <Download size={18} /> {dl ? "Préparation…" : "Télécharger le rapport"}
               </button>
             </div>
           </motion.section>
-          <footer className="mt-3 flex flex-col justify-between gap-2 text-[11.5px] text-ink-body/80 sm:flex-row">
+          <footer className="mt-3 flex flex-col justify-between gap-2 text-[13px] sm:text-[11.5px] text-ink-body/80 sm:flex-row">
             <p>Les scores sont indicatifs et basés sur les bonnes pratiques ATS courantes. Score global : {r.global}/100 (40 % technique, 60 % matching).</p>
             <p className="flex items-center gap-1.5"><RefreshCw size={13} /> Analyse effectuée le {fmt(current.createdAt)}</p>
           </footer>
@@ -249,13 +249,13 @@ function AnalyseForm({ cvs, defaultCv, onClose }: { cvs: CvOpt[]; defaultCv: str
                 </select>
               </Field>
               <Field id="sc-title" label="Intitulé de l'offre">
-                <input id="sc-title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={160} placeholder="Ex. : Chef de projet digital (CDI) — Dakar" className="input mt-1 h-[40px]" />
+                <input id="sc-title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={160} placeholder="Ex. : Chef de projet digital (CDI) — Dakar" className="input mt-1 h-12 sm:h-[40px]" />
               </Field>
             </div>
             <div className="mt-3">
               <div className="flex items-end justify-between">
                 <label htmlFor="sc-offer" className="text-[13px] font-semibold text-ink">Texte de l&apos;offre</label>
-                <button type="button" onClick={() => { setText(SAMPLE_OFFER); setTitle(SAMPLE_OFFER_TITLE); }} className="focus-ring inline-flex items-center gap-1 rounded text-[12.5px] font-medium text-primary hover:underline"><ClipboardPaste size={14} /> Coller un exemple</button>
+                <button type="button" onClick={() => { setText(SAMPLE_OFFER); setTitle(SAMPLE_OFFER_TITLE); }} className="focus-ring inline-flex min-h-[44px] items-center gap-1 rounded text-[14px] font-medium text-primary sm:min-h-0 sm:text-[12.5px] hover:underline"><ClipboardPaste size={14} /> Coller un exemple</button>
               </div>
               <textarea id="sc-offer" value={text} onChange={(e) => setText(e.target.value)} rows={5} maxLength={20000} placeholder="Colle l'annonce : missions, profil, compétences…" className="input mt-1 min-h-[110px] py-2.5 leading-relaxed" />
             </div>
@@ -281,13 +281,13 @@ function HistoryList({ reports, currentId }: { reports: ReportRow[]; currentId: 
       <ul className="mt-3 divide-y divide-line" data-testid="score-history">
         {reports.map((h) => (
           <li key={h.id} className={cn("flex flex-wrap items-center gap-3 py-2.5", h.id === currentId && "-mx-2 rounded-lg bg-primary-tile px-2")}>
-            <Link href={`/dashboard/scores?id=${h.id}`} className="focus-ring min-w-0 flex-1 rounded">
-              <p className="truncate text-[13.5px] font-semibold text-ink">{h.offerTitle || "Analyse technique"}</p>
-              <p className="truncate text-[11.5px] text-ink-secondary">CV « {h.cvTitle} » · {new Date(h.createdAt).toLocaleString("fr-FR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}</p>
+            <Link href={`/dashboard/scores?id=${h.id}`} className="focus-ring min-h-[44px] min-w-0 flex-1 basis-full rounded py-0.5 sm:basis-auto">
+              <p className="truncate text-[15px] font-semibold text-ink sm:text-[13.5px]">{h.offerTitle || "Analyse technique"}</p>
+              <p className="truncate text-[13px] sm:text-[11.5px] text-ink-secondary">CV « {h.cvTitle} » · {new Date(h.createdAt).toLocaleString("fr-FR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" })}</p>
             </Link>
-            <span className="flex items-center gap-1.5 text-[11.5px] text-ink-secondary">ATS {pill(h.atsScore)}</span>
-            <span className="flex items-center gap-1.5 text-[11.5px] text-ink-secondary">Match {pill(h.matchScore)}</span>
-            <button aria-label="Supprimer cette analyse" onClick={() => setDel(h.id)} className="focus-ring grid h-8 w-8 place-items-center rounded-lg text-ink-secondary hover:bg-danger/5 hover:text-danger"><Trash2 size={15} /></button>
+            <span className="flex items-center gap-1.5 text-[13px] sm:text-[11.5px] text-ink-secondary">ATS {pill(h.atsScore)}</span>
+            <span className="flex items-center gap-1.5 text-[13px] sm:text-[11.5px] text-ink-secondary">Match {pill(h.matchScore)}</span>
+            <button aria-label="Supprimer cette analyse" onClick={() => setDel(h.id)} className="focus-ring grid h-11 w-11 place-items-center rounded-lg text-ink-secondary sm:h-8 sm:w-8 hover:bg-danger/5 hover:text-danger"><Trash2 size={15} /></button>
           </li>
         ))}
       </ul>

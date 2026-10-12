@@ -41,16 +41,16 @@ export function DocsHome({ kind, title, subtitle, types, rows }: {
   return (
     <main className="px-4 pb-10 pt-6 sm:px-8 lg:pl-8 lg:pr-9 lg:pt-7">
       <HubTopBar title={title} subtitle={subtitle} />
-      <section aria-label="Modèles" className="mt-7 grid gap-[18px] sm:grid-cols-2 xl:grid-cols-3">
+      <section aria-label="Modèles" className="mt-6 grid gap-3 sm:mt-7 sm:grid-cols-2 sm:gap-[18px] xl:grid-cols-3">
         {types.map((t) => {
           const Icon = typeIcons[t.id] ?? icon;
           return (
-            <Link key={t.id} href={`/dashboard/${kind}/editer?type=${t.id}`} data-testid={`new-${t.id}`} className="focus-ring group flex items-start gap-4 rounded-[14px] border border-[#EEEBF3] bg-white p-5 shadow-[0_2px_10px_rgba(15,18,56,0.04)] transition-shadow hover:shadow-card">
+            <Link key={t.id} href={`/dashboard/${kind}/editer?type=${t.id}`} data-testid={`new-${t.id}`} className="focus-ring group flex items-start gap-4 rounded-[14px] border border-[#EEEBF3] bg-white p-4 shadow sm:p-5-[0_2px_10px_rgba(15,18,56,0.04)] transition-shadow hover:shadow-card">
               <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-primary-tile text-primary-deep transition-colors group-hover:bg-primary group-hover:text-white"><Icon size={24} strokeWidth={1.5} /></span>
               <span className="min-w-0">
                 <span className="block text-[15.5px] font-semibold text-ink">{t.label}</span>
-                <span className="mt-1 block text-[12.5px] leading-relaxed text-ink-body/80">{t.desc}</span>
-                <span className="mt-2 inline-flex items-center gap-1 text-[12.5px] font-semibold text-primary"><Plus size={14} /> Créer</span>
+                <span className="mt-1 block text-[14px] leading-relaxed text-ink-body/80 sm:text-[12.5px]">{t.desc}</span>
+                <span className="mt-2 inline-flex items-center gap-1 text-[14px] font-semibold text-primary sm:text-[12.5px]"><Plus size={14} /> Créer</span>
               </span>
             </Link>
           );
@@ -69,20 +69,20 @@ export function DocsHome({ kind, title, subtitle, types, rows }: {
                   <li key={r.id} className="flex flex-wrap items-center gap-3 py-4 sm:flex-nowrap">
                     <span className="grid h-11 w-10 shrink-0 place-items-center rounded-lg bg-primary-tile text-primary"><Icon size={18} /></span>
                     <div className="min-w-0 flex-1">
-                      <Link href={`/dashboard/${kind}/editer?id=${r.id}`} className="focus-ring block truncate rounded text-sm font-semibold text-ink hover:text-primary">{r.title}</Link>
-                      <p className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-ink-secondary">
+                      <Link href={`/dashboard/${kind}/editer?id=${r.id}`} className="focus-ring block truncate rounded py-[11px] text-[15px] leading-[22px] sm:leading-normal font-semibold text-ink hover:text-primary sm:py-0 sm:text-sm">{r.title}</Link>
+                      <p className="mt-0.5 flex flex-wrap items-center gap-2 text-[13px] text-ink-secondary sm:text-xs">
                         <span className="rounded-md bg-primary-muted px-1.5 py-0.5 text-primary">{label(r.type)}</span>
                         <span>{r.tone === "FORMEL" ? "Formel" : "Standard"}</span>
                         <Clock size={11} /> {ago(r.updatedAt)}
                       </p>
                     </div>
-                    <div className="flex items-center gap-1.5">
-                      <Link href={`/dashboard/${kind}/editer?id=${r.id}`} className="focus-ring inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-semibold text-white hover:bg-primary-hover"><Pencil size={14} /> Ouvrir</Link>
+                    <div className="flex w-full items-center gap-2 sm:w-auto sm:gap-1.5">
+                      <Link href={`/dashboard/${kind}/editer?id=${r.id}`} className="focus-ring inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-lg bg-primary px-3 text-[14px] font-semibold sm:h-9 sm:flex-none sm:text-xs text-white hover:bg-primary-hover"><Pencil size={14} /> Ouvrir</Link>
                       {kind === "lettres" && (
-                        <a href={`/api/letters/${r.id}/pdf`} aria-label={`Télécharger ${r.title} en PDF`} className="focus-ring grid h-9 w-9 place-items-center rounded-lg border border-line text-primary-deep hover:bg-primary-muted"><Download size={15} /></a>
+                        <a href={`/api/letters/${r.id}/pdf`} aria-label={`Télécharger ${r.title} en PDF`} className="focus-ring grid h-11 w-11 shrink-0 place-items-center rounded-lg border border-line sm:h-9 sm:w-9 text-primary-deep hover:bg-primary-muted"><Download size={15} /></a>
                       )}
-                      <a href={`/api/${kind === "lettres" ? "letters" : "emails"}/${r.id}/docx`} aria-label={`Télécharger ${r.title} en Word`} title="Télécharger en Word (.docx)" className="focus-ring inline-flex h-9 items-center gap-1 rounded-lg border border-line px-2.5 text-xs font-semibold text-primary-deep hover:bg-primary-muted"><FileText size={14} /> Word</a>
-                      <button onClick={() => setDel(r)} aria-label={`Supprimer ${r.title}`} className="focus-ring grid h-9 w-9 place-items-center rounded-lg border border-line text-ink-secondary hover:border-danger/40 hover:bg-danger/5 hover:text-danger"><Trash2 size={15} /></button>
+                      <a href={`/api/${kind === "lettres" ? "letters" : "emails"}/${r.id}/docx`} aria-label={`Télécharger ${r.title} en Word`} title="Télécharger en Word (.docx)" className="focus-ring inline-flex h-11 min-w-[44px] shrink-0 items-center justify-center gap-1 rounded-lg border border-line px-3 text-[14px] font-semibold sm:h-9 sm:px-2.5 sm:text-xs text-primary-deep hover:bg-primary-muted"><FileText size={14} /> <span className="hidden min-[400px]:inline sm:inline">Word</span></a>
+                      <button onClick={() => setDel(r)} aria-label={`Supprimer ${r.title}`} className="focus-ring grid h-11 w-11 shrink-0 place-items-center rounded-lg border border-line sm:h-9 sm:w-9 text-ink-secondary hover:border-danger/40 hover:bg-danger/5 hover:text-danger"><Trash2 size={15} /></button>
                     </div>
                   </li>
                 );

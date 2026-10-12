@@ -22,6 +22,7 @@ export function Tracker({ initial, cvs, letters }: { initial: AppItem[]; cvs: Op
   const [apps, setApps] = useState<AppItem[]>(initial);
   const [edit, setEdit] = useState<{ id: string | null; form: Form } | null>(null);
   const [drag, setDrag] = useState<string | null>(null);
+  const [tab, setTab] = useState<StatusId | "ALL">("ALL");
   const [over, setOver] = useState<{ status: StatusId; index: number } | null>(null);
 
   const columns = useMemo(() => Object.fromEntries(STATUSES.map((s) => [s.id, apps.filter((a) => a.status === s.id).sort((a, b) => a.rank - b.rank)])) as Record<StatusId, AppItem[]>, [apps]);
@@ -62,12 +63,12 @@ export function Tracker({ initial, cvs, letters }: { initial: AppItem[]; cvs: Op
   return (
     <main className="px-4 pb-10 pt-6 sm:px-8 lg:pl-8 lg:pr-9 lg:pt-7">
       <HubTopBar title="Tracker candidatures" subtitle="Glisse tes candidatures d'une colonne à l'autre et ne rate plus aucune relance." />
-      <div className="mt-6 flex flex-wrap items-center gap-3">
+      <div className="mt-5 grid grid-cols-2 gap-2.5 sm:mt-6 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
         <Stat label="Candidatures" value={apps.length} />
         <Stat label="Relances à faire" value={due} tone={due ? "warn" : undefined} testId="stat-relances" />
         <Stat label="Entretiens" value={columns.ENTRETIEN.length} />
         <Stat label="Offres" value={columns.OFFRE.length} tone={columns.OFFRE.length ? "ok" : undefined} />
-        <Btn className="ml-auto" onClick={() => setEdit({ id: null, form: emptyForm() })} data-testid="new-application"><Plus size={16} /> Nouvelle candidature</Btn>
+        <Btn className="col-span-2 h-12 sm:ml-auto sm:h-10" onClick={() => setEdit({ id: null, form: emptyForm() })} data-testid="new-application"><Plus size={16} /> Nouvelle candidature</Btn>
       </div>
 
       {apps.length === 0 && (
@@ -106,30 +107,46 @@ export function Tracker({ initial, cvs, letters }: { initial: AppItem[]; cvs: Op
         </div>
       )}
 
-      {/* Liste (mobile) */}
+      {/* Onglets de statut (mobile / tablette) */}
       {apps.length > 0 && (
-        <div className="mt-5 space-y-4 lg:hidden" data-testid="tracker-list">
-          {STATUSES.map((s) => columns[s.id].length > 0 && (
-            <section key={s.id}>
-              <h2 className="mb-2 flex items-center gap-2 text-[14px] font-semibold"><span className={cn("h-2.5 w-2.5 rounded-full", s.dot)} /> {s.label} <span className="text-ink-secondary">({columns[s.id].length})</span></h2>
-              <ul className="space-y-2">
-                {columns[s.id].map((a) => (
-                  <li key={a.id} className="rounded-xl border border-[#EEEBF3] bg-white p-3">
-                    <button onClick={() => openEdit(a)} className="focus-ring block w-full rounded text-left">
-                      <p className="font-semibold text-ink">{a.company}</p>
-                      <p className="text-[13px] text-ink-secondary">{a.position}</p>
-                    </button>
-                    <div className="mt-2 flex items-center justify-between gap-2">
-                      {isDue(a) ? <span className="inline-flex items-center gap-1 rounded-full bg-warning-bg px-2 py-0.5 text-[11px] font-semibold text-warning-text"><AlarmClock size={12} /> Relance à faire</span> : <span className="text-[12px] text-ink-secondary">{a.appliedAt ? `Envoyée le ${shortDay(a.appliedAt)}` : ""}</span>}
-                      <select aria-label={`Statut de ${a.company}`} value={a.status} onChange={(e) => move(a.id, e.target.value as StatusId, 999)} className="input h-8 w-auto py-0 text-[12.5px]">
-                        {STATUSES.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}
-                      </select>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
+        <div className="mt-5 lg:hidden" data-testid="tracker-list">
+          <div role="tablist" aria-label="Filtrer par statut" className="no-scrollbar -mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1 sm:-mx-8 sm:px-8">
+            {[{ id: "ALL" as const, label: "Toutes", dot: "bg-primary" }, ...STATUSES].map((s) => {
+              const n = s.id === "ALL" ? apps.length : columns[s.id as StatusId].length;
+              const on = tab === s.id;
+              return (
+                <button key={s.id} role="tab" aria-selected={on} data-testid={`status-tab-${s.id}`} onClick={() => setTab(s.id)} className={cn("focus-ring inline-flex h-11 shrink-0 snap-start items-center gap-2 rounded-full border px-4 text-[14px] font-semibold transition-colors", on ? "border-primary bg-primary text-white" : "border-[#EEEBF3] bg-white text-ink")}>
+                  <span className={cn("h-2.5 w-2.5 rounded-full", on ? "bg-white" : s.dot)} /> {s.label}
+                  <span className={cn("rounded-full px-1.5 text-[12.5px]", on ? "bg-white/20" : "bg-surface text-ink-secondary")}>{n}</span>
+                </button>
+              );
+            })}
+          </div>
+          <ul className="mt-3 space-y-2.5">
+            {(tab === "ALL" ? STATUSES.flatMap((s) => columns[s.id]) : columns[tab]).map((a) => {
+              const st = statusOf(a.status);
+              return (
+                <li key={a.id} className={cn("rounded-2xl border bg-white p-4 shadow-[0_1px_3px_rgba(15,18,56,0.05)]", isDue(a) ? "border-warning/40" : "border-[#EEEBF3]")}>
+                  <button onClick={() => openEdit(a)} className="focus-ring block min-h-[44px] w-full rounded text-left">
+                    <p className="text-[16px] font-semibold text-ink">{a.company}</p>
+                    <p className="text-[14px] text-ink-secondary">{a.position}</p>
+                  </button>
+                  <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-ink-secondary">
+                    {tab === "ALL" && <span className="inline-flex items-center gap-1.5 font-semibold text-ink"><span className={cn("h-2 w-2 rounded-full", st.dot)} />{st.label}</span>}
+                    {isDue(a) ? <span className="inline-flex items-center gap-1 rounded-full bg-warning-bg px-2 py-0.5 font-semibold text-warning-text"><AlarmClock size={13} /> Relance à faire</span> : a.appliedAt ? <span className="inline-flex items-center gap-1"><CalendarDays size={13} /> Envoyée le {shortDay(a.appliedAt)}</span> : null}
+                    {a.checklist && a.checklist.total > 0 && <span className="font-mono">{a.checklist.done}/{a.checklist.total} pièces</span>}
+                  </div>
+                  <label className="mt-3 flex items-center gap-2 text-[14px] font-medium text-ink-secondary">
+                    Statut
+                    <select aria-label={`Statut de ${a.company}`} value={a.status} onChange={(e) => move(a.id, e.target.value as StatusId, 999)} className="input h-11 flex-1 py-0 text-base">
+                      {STATUSES.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}
+                    </select>
+                  </label>
+                </li>
+              );
+            })}
+            {tab !== "ALL" && columns[tab].length === 0 && <li className="rounded-2xl border border-dashed border-line p-6 text-center text-[15px] text-ink-secondary">Aucune candidature dans « {statusOf(tab).label} ».</li>}
+          </ul>
         </div>
       )}
 
@@ -144,7 +161,7 @@ function Stat({ label, value, tone, testId }: { label: string; value: number; to
   return (
     <div data-testid={testId} className={cn("rounded-xl border px-4 py-2.5", tone === "warn" ? "border-warning/30 bg-warning-bg" : tone === "ok" ? "border-success/30 bg-success-bg" : "border-[#EEEBF3] bg-white")}>
       <p className={cn("font-mono text-[20px] font-semibold leading-none", tone === "warn" ? "text-warning-text" : tone === "ok" ? "text-success-text" : "text-ink")}>{value}</p>
-      <p className="mt-1 text-[11.5px] font-medium text-ink-secondary">{label}</p>
+      <p className="mt-1 text-[13px] font-medium text-ink-secondary sm:text-[11.5px]">{label}</p>
     </div>
   );
 }
@@ -221,26 +238,26 @@ function AppModal({ state, cvs, letters, onClose, onSaved }: { state: { id: stri
   };
 
   return (
-    <motion.div className="fixed inset-0 z-[60] grid place-items-center overflow-y-auto bg-dark/40 p-4 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-      <motion.form onSubmit={submit} role="dialog" aria-modal="true" aria-labelledby="app-title" initial={{ scale: 0.96, y: 10 }} animate={{ scale: 1, y: 0 }} className="w-full max-w-xl rounded-2xl bg-white p-6 shadow-card">
+    <motion.div className="fixed inset-0 z-[60] sheet-overlay" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+      <motion.form onSubmit={submit} role="dialog" aria-modal="true" aria-labelledby="app-title" initial={{ y: 30, opacity: 0.6 }} animate={{ y: 0, opacity: 1 }} className="sheet-panel p-5 sm:max-w-xl sm:p-6">
         <div className="flex items-center justify-between">
           <h2 id="app-title" className="text-xl font-bold text-ink">{state.id ? "Modifier la candidature" : "Nouvelle candidature"}</h2>
-          <button type="button" onClick={onClose} aria-label="Fermer" className="focus-ring grid h-9 w-9 place-items-center rounded-full text-ink-secondary hover:bg-surface"><X size={18} /></button>
+          <button type="button" onClick={onClose} aria-label="Fermer" className="focus-ring grid h-11 w-11 place-items-center rounded-full text-ink-secondary hover:bg-surface sm:h-9 sm:w-9"><X size={18} /></button>
         </div>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          <Field id="app-company" label="Entreprise *"><input id="app-company" required value={f.company} onChange={(e) => set("company", e.target.value)} className="input mt-1 h-[38px]" placeholder="Ex. : Orange Côte d'Ivoire" /></Field>
-          <Field id="app-position" label="Poste *"><input id="app-position" required value={f.position} onChange={(e) => set("position", e.target.value)} className="input mt-1 h-[38px]" placeholder="Ex. : Analyste data" /></Field>
-          <div className="sm:col-span-2"><Field id="app-link" label="Lien de l'offre"><input id="app-link" type="url" value={f.link} onChange={(e) => set("link", e.target.value)} className="input mt-1 h-[38px]" placeholder="https://…" /></Field></div>
+          <Field id="app-company" label="Entreprise *"><input id="app-company" required value={f.company} onChange={(e) => set("company", e.target.value)} className="input mt-1 h-12 sm:h-[38px]" placeholder="Ex. : Orange Côte d'Ivoire" /></Field>
+          <Field id="app-position" label="Poste *"><input id="app-position" required value={f.position} onChange={(e) => set("position", e.target.value)} className="input mt-1 h-12 sm:h-[38px]" placeholder="Ex. : Analyste data" /></Field>
+          <div className="sm:col-span-2"><Field id="app-link" label="Lien de l'offre"><input id="app-link" type="url" value={f.link} onChange={(e) => set("link", e.target.value)} className="input mt-1 h-12 sm:h-[38px]" placeholder="https://…" /></Field></div>
           <Field id="app-status" label="Statut">
-            <select id="app-status" value={f.status} onChange={(e) => set("status", e.target.value as StatusId)} className="input mt-1 h-[38px] py-0">{STATUSES.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select>
+            <select id="app-status" value={f.status} onChange={(e) => set("status", e.target.value as StatusId)} className="input mt-1 h-12 sm:h-[38px] py-0">{STATUSES.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}</select>
           </Field>
-          <Field id="app-applied" label="Date de candidature"><input id="app-applied" type="date" value={f.appliedAt} onChange={(e) => set("appliedAt", e.target.value)} className="input mt-1 h-[38px]" /></Field>
-          <Field id="app-followup" label="Date de relance"><input id="app-followup" type="date" value={f.followUpAt} onChange={(e) => set("followUpAt", e.target.value)} className="input mt-1 h-[38px]" /></Field>
+          <Field id="app-applied" label="Date de candidature"><input id="app-applied" type="date" value={f.appliedAt} onChange={(e) => set("appliedAt", e.target.value)} className="input mt-1 h-12 sm:h-[38px]" /></Field>
+          <Field id="app-followup" label="Date de relance"><input id="app-followup" type="date" value={f.followUpAt} onChange={(e) => set("followUpAt", e.target.value)} className="input mt-1 h-12 sm:h-[38px]" /></Field>
           <Field id="app-cv" label="CV envoyé">
-            <select id="app-cv" value={f.cvId} onChange={(e) => set("cvId", e.target.value)} className="input mt-1 h-[38px] py-0"><option value="">Aucun</option>{cvs.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}</select>
+            <select id="app-cv" value={f.cvId} onChange={(e) => set("cvId", e.target.value)} className="input mt-1 h-12 sm:h-[38px] py-0"><option value="">Aucun</option>{cvs.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}</select>
           </Field>
           <div className="sm:col-span-2"><Field id="app-letter" label="Lettre envoyée">
-            <select id="app-letter" value={f.letterId} onChange={(e) => set("letterId", e.target.value)} className="input mt-1 h-[38px] py-0"><option value="">Aucune</option>{letters.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}</select>
+            <select id="app-letter" value={f.letterId} onChange={(e) => set("letterId", e.target.value)} className="input mt-1 h-12 sm:h-[38px] py-0"><option value="">Aucune</option>{letters.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}</select>
           </Field></div>
           <div className="sm:col-span-2"><Field id="app-notes" label="Notes"><textarea id="app-notes" rows={3} value={f.notes} onChange={(e) => set("notes", e.target.value)} className="input mt-1 h-auto py-2.5" placeholder="Contact, salaire proposé, questions à poser…" /></Field></div>
         </div>

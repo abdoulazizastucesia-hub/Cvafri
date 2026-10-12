@@ -47,9 +47,9 @@ export default async function AbonnementPage() {
         <div data-testid="abo-plan" data-plan={ent.plan} className={cn("rounded-2xl border p-6", ent.paid ? "border-primary bg-[linear-gradient(135deg,#6542DC,#8A63F5)] text-white" : "border-[#EEEBF3] bg-white")}>
           <p className={cn("flex items-center gap-2 text-[13px] font-semibold uppercase tracking-wider", ent.paid ? "text-white/80" : "text-ink-secondary")}><Crown size={16} /> Offre actuelle</p>
           <p data-testid="abo-plan-label" className="mt-2 text-3xl font-bold">{ent.planLabel}</p>
-          <p data-testid="abo-expiry" className={cn("mt-2 flex items-center gap-2 text-[14.5px]", ent.paid ? "text-white/90" : "text-ink-body")}>
-            <CalendarClock size={16} />
-            {ent.expiresAt ? <>Active jusqu&apos;au <b>{d(ent.expiresAt)}</b> ({daysLeft} jour{daysLeft === 1 ? "" : "s"} restant{daysLeft === 1 ? "" : "s"})</> : ent.paid ? <>Sans expiration</> : <>Gratuit, pour toujours</>}
+          <p data-testid="abo-expiry" className={cn("mt-2 flex items-start gap-2 text-[15px] sm:items-center sm:text-[14.5px]", ent.paid ? "text-white/90" : "text-ink-body")}>
+            <CalendarClock size={16} className="shrink-0" />
+            <span>{ent.expiresAt ? <>Active jusqu&apos;au <b>{d(ent.expiresAt)}</b> ({daysLeft} jour{daysLeft === 1 ? "" : "s"} restant{daysLeft === 1 ? "" : "s"})</> : ent.paid ? <>Sans expiration</> : <>Gratuit, pour toujours</>}</span>
           </p>
           {ent.paid && ent.expiresAt && <p className="mt-2 text-[13px] text-white/80">À l&apos;expiration, ton compte repasse automatiquement en Gratuit. Tes documents restent accessibles.</p>}
           <Link href="/tarifs" data-testid="abo-cta" className={cn("mt-5 inline-flex h-11 items-center gap-2 rounded-xl px-5 text-[14px] font-semibold", ent.paid ? "bg-white text-primary hover:bg-primary-muted" : "btn-primary")}>
@@ -80,7 +80,26 @@ export default async function AbonnementPage() {
         {payments.length === 0 ? (
           <p data-testid="abo-no-payments" className="px-6 py-8 text-center text-sm text-ink-secondary">Aucun paiement pour l&apos;instant.</p>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+          <ul data-testid="abo-cards" className="divide-y divide-[#F1EEF6] sm:hidden">
+            {payments.map((p) => (
+              <li key={p.id} data-testid="abo-card" className="px-5 py-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-[16px] font-semibold text-ink">{isOfferId(p.offer) ? OFFERS[p.offer].label : p.offer}{p.provider === "mock" && <span className="ml-1.5 rounded bg-surface px-1 text-[12px] text-ink-secondary">test</span>}</p>
+                    <p className="mt-0.5 font-mono text-[13px] text-ink-secondary">{dt(p.createdAt)}</p>
+                  </div>
+                  <p className="shrink-0 font-mono text-[15px] font-semibold text-ink">{formatFcfa(p.amount)} FCFA</p>
+                </div>
+                <div className="mt-2 flex flex-wrap items-center gap-2 text-[14px] text-ink-body">
+                  <span className={cn("rounded-full px-2.5 py-0.5 text-[13px] font-semibold", STATUS[p.status].cls)}>{STATUS[p.status].label}</span>
+                  {p.periodStart && p.periodEnd && <span>{d(p.periodStart)} → {d(p.periodEnd)}</span>}
+                  {p.status === "PENDING" && <Link href={`/paiement/retour?p=${p.id}`} className="ml-auto inline-flex min-h-[44px] items-center font-semibold text-primary">Vérifier</Link>}
+                </div>
+              </li>
+            ))}
+          </ul>
+          <div className="hidden overflow-x-auto sm:block">
             <table data-testid="abo-history" className="w-full min-w-[620px] text-left text-sm">
               <thead><tr className="text-[12.5px] text-ink-secondary"><th className="px-6 py-3 font-semibold">Date</th><th className="px-3 py-3 font-semibold">Offre</th><th className="px-3 py-3 font-semibold">Montant</th><th className="px-3 py-3 font-semibold">Statut</th><th className="px-6 py-3 font-semibold">Période</th></tr></thead>
               <tbody>
@@ -99,6 +118,7 @@ export default async function AbonnementPage() {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </section>
     </main>

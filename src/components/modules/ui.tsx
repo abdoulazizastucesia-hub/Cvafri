@@ -20,11 +20,11 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <ToastCtx.Provider value={push}>
       {children}
-      <div className="pointer-events-none fixed bottom-24 left-1/2 z-[80] flex -translate-x-1/2 flex-col items-center gap-2 lg:bottom-6">
+      <div data-testid="toasts" className="pointer-events-none fixed bottom-[calc(96px+env(safe-area-inset-bottom))] left-1/2 z-[80] flex w-[calc(100vw-24px)] max-w-md -translate-x-1/2 flex-col items-center gap-2 lg:bottom-6">
         <AnimatePresence>
           {toasts.map((t) => (
             <motion.div key={t.id} role="status" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 14 }}
-              className={cn("pointer-events-auto flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-medium text-white shadow-card", t.kind === "ok" ? "bg-dark" : "bg-danger")}>
+              className={cn("pointer-events-auto flex items-center gap-2 rounded-xl px-4 py-3 text-[15px] font-medium text-white shadow-card sm:text-sm", t.kind === "ok" ? "bg-dark" : "bg-danger")}>
               {t.kind === "ok" ? <CheckCircle2 size={18} /> : <AlertCircle size={18} />} {t.msg}
             </motion.div>
           ))}
@@ -101,7 +101,7 @@ export const fileSafe = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036
 
 /* ---------- Briques visuelles ---------- */
 export function Card({ children, className, ...rest }: React.HTMLAttributes<HTMLElement>) {
-  return <section {...rest} className={cn("rounded-[14px] border border-[#EEEBF3] bg-white p-5 shadow-[0_2px_10px_rgba(15,18,56,0.04)] sm:p-6", className)}>{children}</section>;
+  return <section {...rest} className={cn("min-w-0 rounded-[14px] border border-[#EEEBF3] bg-white p-4 shadow-[0_2px_10px_rgba(15,18,56,0.04)] sm:p-6", className)}>{children}</section>;
 }
 
 export function EmptyState({ icon: Icon, title, text, action }: { icon: LucideIcon; title: string; text: string; action?: React.ReactNode }) {
@@ -109,7 +109,7 @@ export function EmptyState({ icon: Icon, title, text, action }: { icon: LucideIc
     <div className="flex flex-col items-center rounded-xl border border-dashed border-[#DCD3F7] bg-surface-2 px-6 py-10 text-center">
       <span className="grid h-14 w-14 place-items-center rounded-xl bg-primary-tile text-primary-deep"><Icon size={26} strokeWidth={1.5} /></span>
       <p className="mt-4 text-[15px] font-semibold text-ink">{title}</p>
-      <p className="mt-1 max-w-sm text-[13px] text-ink-body/80">{text}</p>
+      <p className="mt-1 max-w-sm text-[15px] text-ink-body/80 sm:text-[13px]">{text}</p>
       {action && <div className="mt-5">{action}</div>}
     </div>
   );
@@ -121,7 +121,7 @@ export function Btn({ children, variant = "primary", loading, className, ...rest
       {...rest}
       disabled={rest.disabled || loading}
       className={cn(
-        "focus-ring inline-flex h-10 items-center justify-center gap-2 rounded-lg px-4 text-[14px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60",
+        "focus-ring inline-flex h-11 items-center justify-center gap-2 rounded-lg px-4 text-[15px] font-medium transition-colors sm:h-10 sm:text-[14px] disabled:cursor-not-allowed disabled:opacity-60",
         variant === "primary" && "bg-primary text-white shadow-glow hover:bg-primary-hover",
         variant === "ghost" && "border border-primary/50 bg-white text-primary-deep hover:bg-primary-muted",
         variant === "soft" && "bg-primary-muted text-primary hover:bg-primary hover:text-white",
@@ -139,13 +139,13 @@ export function ConfirmDialog({ open, title, text, confirmLabel = "Supprimer", o
   return (
     <AnimatePresence>
       {open && (
-        <motion.div className="fixed inset-0 z-[70] grid place-items-center bg-dark/40 p-4 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-          <motion.div role="alertdialog" aria-modal="true" aria-labelledby="cfm-title" initial={{ scale: 0.95 }} animate={{ scale: 1 }} className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-card">
+        <motion.div className="fixed inset-0 z-[70] flex items-end justify-center bg-dark/40 backdrop-blur-sm sm:items-center sm:p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onCancel}>
+          <motion.div role="alertdialog" aria-modal="true" aria-labelledby="cfm-title" onClick={(e) => e.stopPropagation()} initial={{ y: 40, opacity: 0.6 }} animate={{ y: 0, opacity: 1 }} className="w-full rounded-t-[28px] bg-white p-6 pb-[max(24px,env(safe-area-inset-bottom))] shadow-card sm:max-w-sm sm:rounded-2xl sm:pb-6">
             <p id="cfm-title" className="text-lg font-bold text-ink">{title}</p>
-            <p className="mt-1 text-sm text-ink-body/80">{text}</p>
-            <div className="mt-6 flex justify-end gap-2">
-              <button onClick={onCancel} className="focus-ring h-10 rounded-lg border border-line px-4 text-sm font-medium hover:bg-surface">Annuler</button>
-              <Btn variant="danger" onClick={onConfirm} loading={busy}>{confirmLabel}</Btn>
+            <p className="mt-1 text-[15px] text-ink-body/80 sm:text-sm">{text}</p>
+            <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <button onClick={onCancel} className="focus-ring h-12 rounded-xl border border-line px-4 text-[15px] font-medium hover:bg-surface sm:h-10 sm:rounded-lg sm:text-sm">Annuler</button>
+              <Btn variant="danger" onClick={onConfirm} loading={busy} className="h-12 sm:h-10">{confirmLabel}</Btn>
             </div>
           </motion.div>
         </motion.div>
@@ -157,9 +157,9 @@ export function ConfirmDialog({ open, title, text, confirmLabel = "Supprimer", o
 export function Field({ id, label, children, hint }: { id: string; label: string; children: React.ReactNode; hint?: string }) {
   return (
     <div className="min-w-0">
-      <label htmlFor={id} className="text-[13px] font-semibold text-ink">{label}</label>
+      <label htmlFor={id} className="text-[14px] font-semibold text-ink sm:text-[13px]">{label}</label>
       {children}
-      {hint && <p className="mt-1 text-[11.5px] text-ink-secondary">{hint}</p>}
+      {hint && <p className="mt-1 text-[13px] text-ink-secondary sm:text-[11.5px]">{hint}</p>}
     </div>
   );
 }
@@ -168,7 +168,7 @@ export function Segmented<T extends string>({ value, onChange, options, label }:
   return (
     <div role="radiogroup" aria-label={label} className="inline-grid overflow-hidden rounded-lg border border-[#E2DEEA]" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
       {options.map((o) => (
-        <button key={o.id} role="radio" aria-checked={value === o.id} onClick={() => onChange(o.id)} className={cn("focus-ring h-9 px-3.5 text-[13px] font-medium transition-colors", value === o.id ? "bg-primary text-white" : "bg-white text-ink hover:bg-surface")}>
+        <button key={o.id} role="radio" aria-checked={value === o.id} onClick={() => onChange(o.id)} className={cn("focus-ring h-11 px-3.5 text-[14px] font-medium transition-colors sm:h-9 sm:text-[13px]", value === o.id ? "bg-primary text-white" : "bg-white text-ink hover:bg-surface")}>
           {o.label}
         </button>
       ))}
@@ -189,4 +189,16 @@ export function shortDay(iso: string) {
   if (!iso) return "";
   const [y, m, d] = iso.split("-").map(Number);
   return new Date(y, m - 1, d).toLocaleDateString("fr-FR", { day: "2-digit", month: "short" });
+}
+
+/** Barre d'actions fixée en bas sur mobile pour les éditeurs (lettres, e-mails). */
+export function MobileDocBar({ onSave, saving, onPreview }: { onSave: () => void; saving?: boolean; onPreview: () => void }) {
+  return (
+    <div data-testid="doc-actions" className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 px-4 pt-2.5 pb-[calc(10px+env(safe-area-inset-bottom))] shadow-[0_-6px_20px_rgba(15,18,56,0.06)] backdrop-blur lg:hidden">
+      <div className="mx-auto flex max-w-xl gap-2">
+        <button type="button" onClick={onPreview} data-testid="open-doc-preview" className="focus-ring inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-xl border border-primary/50 bg-white text-[15px] font-semibold text-primary-deep">Voir l&apos;aperçu</button>
+        <button type="button" onClick={onSave} disabled={saving} data-testid="save-doc-mobile" className="focus-ring inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-primary text-[15px] font-semibold text-white shadow-glow disabled:opacity-60">{saving ? "Enregistrement…" : "Enregistrer"}</button>
+      </div>
+    </div>
+  );
 }

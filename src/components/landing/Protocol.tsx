@@ -29,11 +29,11 @@ const steps = [
 
 export function Protocol() {
   return (
-    <section id="protocole" className="relative bg-surface py-24 md:py-32">
+    <section id="protocole" className="relative bg-surface py-16 sm:py-24 md:py-32">
       <div className="mx-auto max-w-6xl px-6">
         <div className="max-w-2xl">
           <p className="eyebrow">Comment ça marche</p>
-          <h2 className="mt-4 text-4xl font-extrabold tracking-[-0.03em] sm:text-5xl">
+          <h2 className="mt-4 text-[clamp(30px,8.4vw,36px)] font-extrabold leading-tight tracking-[-0.03em] sm:text-5xl">
             Le protocole <span className="font-serif font-normal italic text-primary-soft">CVafri.</span>
           </h2>
         </div>

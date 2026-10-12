@@ -10,9 +10,9 @@ const cols = [
 export function Footer() {
   return (
     <footer className="noise relative overflow-hidden bg-dark text-white">
-      <div className="relative mx-auto max-w-6xl px-6 pb-10 pt-20">
-        <div className="grid gap-12 md:grid-cols-[1.4fr_repeat(3,1fr)]">
-          <div>
+      <div className="relative mx-auto max-w-6xl px-6 pb-[calc(32px+env(safe-area-inset-bottom))] pt-16 sm:pb-10 sm:pt-20">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-[1.4fr_repeat(3,1fr)]">
+          <div className="col-span-2 md:col-span-1">
             <Logo dark />
             <p className="mt-4 max-w-xs text-sm text-white/60">Le dossier de candidature complet, conçu pour l&apos;Afrique francophone.</p>
             <Link href="/inscription" className="focus-ring mt-6 inline-flex rounded-2xl bg-white px-5 py-3 text-sm font-semibold text-primary hover:bg-primary-muted">
@@ -22,15 +22,15 @@ export function Footer() {
           {cols.map((c) => (
             <div key={c.t}>
               <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#C9B2FA]">{c.t}</p>
-              <ul className="mt-4 space-y-3 text-sm text-white/70">
+              <ul className="mt-3 space-y-0 text-[15px] text-white/70 sm:mt-4 sm:space-y-3 sm:text-sm">
                 {c.l.map((x) => (
-                  <li key={x}><a href={x === "Connexion" ? "/connexion" : "#"} className="focus-ring rounded hover:text-white">{x}</a></li>
+                  <li key={x}><a href={x === "Connexion" ? "/connexion" : "#"} className="focus-ring inline-flex min-h-[44px] items-center rounded hover:text-white sm:min-h-0">{x}</a></li>
                 ))}
               </ul>
             </div>
           ))}
         </div>
-        <div className="mt-16 border-t border-white/10 pt-6 text-xs text-white/50">
+        <div className="mt-16 border-t border-white/10 pt-6 text-[13px] text-white/50 sm:text-xs">
           <p data-testid="footer-copyright">© 2026 CVafri. Tous droits réservés.</p>
         </div>
       </div>

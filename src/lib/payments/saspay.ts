@@ -47,6 +47,8 @@ export const saspayProvider: PaymentProvider = {
         description: i.description,
         return_url: i.returnUrl,
         metadata: i.metadata,
+        // Frais SasPay ajoutés au montant payé par le client (choix produit : à la charge du client).
+        fee_charge_mode: "ADD_ON",
       }),
     });
     const id = str(d.id);

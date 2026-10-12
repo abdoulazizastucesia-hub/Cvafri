@@ -41,7 +41,7 @@ function TextField({ id, label, value, onChange, placeholder, list, required, er
   return (
     <div className="min-w-0">
       <Label htmlFor={id} required={required}>{label}</Label>
-      <input id={id} list={list} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} aria-required={required || undefined} aria-invalid={!!error || undefined} aria-describedby={error ? `${id}-err` : undefined} className={cn("input mt-1 h-[38px]", error && errCls)} />
+      <input id={id} list={list} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} aria-required={required || undefined} aria-invalid={!!error || undefined} aria-describedby={error ? `${id}-err` : undefined} className={cn("input mt-1 h-12 sm:h-[38px]", error && errCls)} />
       <FieldError id={id} msg={error} />
     </div>
   );
@@ -99,21 +99,21 @@ function EntryCard({ index, total, open, title, subtitle, icon: Icon, onToggle, 
   const [confirm, setConfirm] = useState(false);
   return (
     <motion.li layout transition={{ duration: 0.25 }} data-testid={`${kind}-card`} data-invalid={invalid || undefined} className={cn("rounded-xl border bg-white transition-shadow", invalid ? "border-danger/60" : open ? "border-primary/50 shadow-[0_6px_24px_-12px_rgba(98,54,232,0.45)]" : "border-[#E8E5EF]")}>
-      <div className="flex items-center gap-3 p-3">
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-primary-tile text-primary-deep"><Icon size={19} strokeWidth={1.6} /></span>
-        <button type="button" onClick={onToggle} className="focus-ring min-w-0 flex-1 rounded text-left" aria-expanded={open}>
-          <span className="block truncate text-[14px] font-semibold text-ink">{title}</span>
-          <span className={cn("block truncate text-[12px]", invalid ? "font-medium text-danger" : "text-ink-secondary")}>{invalid ? "Champs obligatoires à compléter" : subtitle}</span>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 p-3 sm:flex-nowrap">
+        <span className="hidden h-10 w-10 shrink-0 sm:grid place-items-center rounded-lg bg-primary-tile text-primary-deep"><Icon size={19} strokeWidth={1.6} /></span>
+        <button type="button" onClick={onToggle} className="focus-ring min-h-[44px] min-w-0 flex-1 basis-[60%] rounded text-left sm:min-h-0 sm:basis-auto" aria-expanded={open}>
+          <span className="block truncate text-[15px] font-semibold text-ink sm:text-[14px]">{title}</span>
+          <span className={cn("block truncate text-[13px] sm:text-[12px]", invalid ? "font-medium text-danger" : "text-ink-secondary")}>{invalid ? "Champs obligatoires à compléter" : subtitle}</span>
         </button>
-        <div className="flex shrink-0 items-center gap-1">
+        <div className="flex w-full shrink-0 items-center justify-end gap-1.5 sm:w-auto sm:gap-1">
           <IconBtn label="Monter" onClick={onUp} disabled={index === 0}><ArrowUp size={15} /></IconBtn>
           <IconBtn label="Descendre" onClick={onDown} disabled={index === total - 1}><ArrowDown size={15} /></IconBtn>
           <IconBtn label={open ? "Replier" : "Modifier"} onClick={onToggle}>{open ? <ChevronDown size={15} className="rotate-180" /> : <Pencil size={14} />}</IconBtn>
           {confirm ? (
-            <span className="ml-1 inline-flex items-center gap-1 rounded-lg bg-danger/5 px-1.5 py-1 text-[11.5px] font-semibold text-danger">
+            <span className="ml-1 inline-flex items-center gap-1 rounded-lg bg-danger/5 px-1.5 py-1 text-[14px] font-semibold text-danger sm:text-[11.5px]">
               Supprimer ?
-              <button type="button" onClick={onDelete} className="focus-ring rounded bg-danger px-1.5 py-0.5 text-white">Oui</button>
-              <button type="button" onClick={() => setConfirm(false)} className="focus-ring rounded px-1.5 py-0.5 text-ink-secondary hover:bg-white">Non</button>
+              <button type="button" onClick={onDelete} className="focus-ring min-h-[40px] rounded bg-danger px-3 py-0.5 text-white sm:min-h-0 sm:px-1.5">Oui</button>
+              <button type="button" onClick={() => setConfirm(false)} className="focus-ring min-h-[40px] rounded px-3 py-0.5 text-ink-secondary hover:bg-white sm:min-h-0 sm:px-1.5">Non</button>
             </span>
           ) : (
             <IconBtn label="Supprimer" onClick={() => setConfirm(true)} danger><Trash2 size={14} /></IconBtn>
@@ -133,7 +133,7 @@ function EntryCard({ index, total, open, title, subtitle, icon: Icon, onToggle, 
 
 function IconBtn({ label, onClick, disabled, danger, children }: { label: string; onClick: () => void; disabled?: boolean; danger?: boolean; children: React.ReactNode }) {
   return (
-    <button type="button" aria-label={label} title={label} onClick={onClick} disabled={disabled} className={cn("focus-ring grid h-8 w-8 place-items-center rounded-lg border border-[#E6E2EF] text-ink-secondary transition-colors disabled:cursor-not-allowed disabled:opacity-35", danger ? "hover:border-danger/40 hover:bg-danger/5 hover:text-danger" : "hover:bg-primary-muted hover:text-primary")}>
+    <button type="button" aria-label={label} title={label} onClick={onClick} disabled={disabled} className={cn("focus-ring grid h-11 w-11 place-items-center rounded-lg border sm:h-8 sm:w-8 border-[#E6E2EF] text-ink-secondary transition-colors disabled:cursor-not-allowed disabled:opacity-35", danger ? "hover:border-danger/40 hover:bg-danger/5 hover:text-danger" : "hover:bg-primary-muted hover:text-primary")}>
       {children}
     </button>
   );
@@ -224,7 +224,7 @@ export function FormationsEditor({ value, onChange, errors }: { value: Formation
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
                 <Label htmlFor={`form-${i}-niveau`} required>Niveau</Label>
-                <select id={`form-${i}-niveau`} value={f.niveau} onChange={(e) => patch(i, { niveau: e.target.value as Formation["niveau"] })} aria-required="true" aria-invalid={!!errors?.[`form-${i}-niveau`] || undefined} aria-describedby={errors?.[`form-${i}-niveau`] ? `form-${i}-niveau-err` : undefined} className={cn("input mt-1 h-[38px] py-0", errors?.[`form-${i}-niveau`] && errCls)}>
+                <select id={`form-${i}-niveau`} value={f.niveau} onChange={(e) => patch(i, { niveau: e.target.value as Formation["niveau"] })} aria-required="true" aria-invalid={!!errors?.[`form-${i}-niveau`] || undefined} aria-describedby={errors?.[`form-${i}-niveau`] ? `form-${i}-niveau-err` : undefined} className={cn("input mt-1 h-12 sm:h-[38px] py-0", errors?.[`form-${i}-niveau`] && errCls)}>
                   <option value="">Choisir…</option>
                   {NIVEAUX_FORMATION.map((n) => <option key={n} value={n}>{n === "BAC" ? "BAC (série)" : n}</option>)}
                 </select>
@@ -300,13 +300,13 @@ export function LanguesEditor({ value, onChange, errors }: { value: Langue[]; on
               <div className="mt-2.5 grid grid-cols-[1fr_110px] gap-2">
                 <div>
                   <Label htmlFor={`lang-${i}-niveau`} required>Niveau</Label>
-                  <select id={`lang-${i}-niveau`} aria-required="true" value={l.niveau} onChange={(e) => patch(i, { niveau: e.target.value as Langue["niveau"] })} className="input mt-1 h-[38px] py-0">
+                  <select id={`lang-${i}-niveau`} aria-required="true" value={l.niveau} onChange={(e) => patch(i, { niveau: e.target.value as Langue["niveau"] })} className="input mt-1 h-12 sm:h-[38px] py-0">
                     {NIVEAUX_LANGUE.map((n) => <option key={n} value={n}>{n}</option>)}
                   </select>
                 </div>
                 <div>
                   <Label htmlFor={`lang-${i}-cecr`}>CECR <span className="font-normal text-ink-secondary">(option)</span></Label>
-                  <select id={`lang-${i}-cecr`} value={l.cecr} onChange={(e) => patch(i, { cecr: e.target.value as Langue["cecr"] })} className="input mt-1 h-[38px] py-0">
+                  <select id={`lang-${i}-cecr`} value={l.cecr} onChange={(e) => patch(i, { cecr: e.target.value as Langue["cecr"] })} className="input mt-1 h-12 sm:h-[38px] py-0">
                     <option value="">—</option>
                     {CECR.map((c) => <option key={c} value={c}>{c}</option>)}
                   </select>

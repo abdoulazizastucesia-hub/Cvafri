@@ -49,7 +49,7 @@ export function RegisterForm() {
         <Icon size={18} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-primary-deep" />
         <input id={id} name={id} type={type} autoComplete={autoComplete} value={form[id]} onChange={set(id)} placeholder={placeholder} aria-invalid={!!errors[id]} className={cn("input h-12 pl-11", (id === "password") && "pr-11", errors[id] && "border-danger")} />
         {id === "password" && (
-          <button type="button" onClick={() => setShow((s) => !s)} aria-label={show ? "Masquer le mot de passe" : "Afficher le mot de passe"} className="focus-ring absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-md text-ink-secondary hover:text-primary">
+          <button type="button" onClick={() => setShow((s) => !s)} aria-label={show ? "Masquer le mot de passe" : "Afficher le mot de passe"} className="focus-ring absolute right-0.5 top-1/2 grid h-11 w-11 -translate-y-1/2 sm:right-2 sm:h-8 sm:w-8 place-items-center rounded-md text-ink-secondary hover:text-primary">
             {show ? <EyeOff size={18} /> : <Eye size={18} />}
           </button>
         )}

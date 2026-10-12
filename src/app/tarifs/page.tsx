@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Check, Minus } from "lucide-react";
+import { Check, ChevronDown, Minus } from "lucide-react";
 import { Navbar } from "@/components/landing/Navbar";
 import { Footer } from "@/components/landing/Footer";
 import { PricingPlans } from "@/components/pricing/PricingPlans";
@@ -42,17 +42,17 @@ export default async function TarifsPage() {
   return (
     <>
       <Navbar loggedIn={!!user} />
-      <main className="bg-[#FAF9FE] pb-24 pt-32 md:pt-40">
-        <div className="mx-auto max-w-7xl px-6">
+      <main className="bg-[#FAF9FE] pb-20 pt-24 sm:pb-24 sm:pt-32 md:pt-40">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="mx-auto max-w-2xl text-center">
             <p className="eyebrow">Tarifs</p>
-            <h1 className="mt-4 text-4xl font-extrabold tracking-[-0.03em] sm:text-5xl">Choisis l&apos;offre qui suit <span className="font-serif font-normal italic text-primary-soft">ton rythme.</span></h1>
-            <p className="mt-4 text-ink-secondary">Prix en FCFA, sans engagement. Commence gratuitement, débloque tout pour une candidature urgente, ou passe à Pro.</p>
+            <h1 className="mt-4 text-[clamp(30px,8.6vw,36px)] font-extrabold leading-tight sm:text-4xl tracking-[-0.03em] sm:text-5xl">Choisis l&apos;offre qui suit <span className="font-serif font-normal italic text-primary-soft">ton rythme.</span></h1>
+            <p className="mt-4 text-[16px] text-ink-secondary">Prix en FCFA, sans engagement. Commence gratuitement, débloque tout pour une candidature urgente, ou passe à Pro.</p>
             {user && plan && (
-              <p data-testid="tarifs-current" className="mt-5 inline-flex items-center gap-2 rounded-full border border-[#E6DDFB] bg-white px-4 py-1.5 text-[13.5px] text-ink-body">
+              <p data-testid="tarifs-current" className="mt-5 inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-2xl sm:rounded-full border border-[#E6DDFB] bg-white px-4 py-1.5 text-[13.5px] text-ink-body">
                 Ton offre actuelle : <b className="text-primary">{PLAN_LABEL[plan.plan]}</b>
                 {plan.expiresAt && <span>· jusqu&apos;au {plan.expiresAt.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}</span>}
-                <Link href="/dashboard/abonnement" className="font-semibold text-primary hover:underline">Gérer</Link>
+                <Link href="/dashboard/abonnement" className="inline-flex min-h-[44px] items-center font-semibold text-primary hover:underline sm:min-h-0">Gérer</Link>
               </p>
             )}
           </div>
@@ -60,9 +60,29 @@ export default async function TarifsPage() {
             <PricingPlans variant="tarifs" account={account} paymentsEnabled={paymentsEnabled()} />
           </div>
 
-          <section aria-labelledby="compare" className="mx-auto mt-20 max-w-5xl">
+          <section aria-labelledby="compare" className="mx-auto mt-14 max-w-5xl sm:mt-20">
             <h2 id="compare" className="text-center text-2xl font-bold text-ink">Comparatif détaillé</h2>
-            <div className="mt-6 overflow-x-auto rounded-2xl border border-line bg-white">
+            <ul data-testid="compare-cards" className="mt-6 space-y-2.5 md:hidden">
+              {ROWS.map((r) => (
+                <li key={r.label} className="rounded-2xl border border-line bg-white p-4">
+                  <p className="text-[15px] font-semibold text-ink">{r.label}</p>
+                  <dl className="mt-3 grid grid-cols-4 gap-1.5 text-center">
+                    {["Gratuit", "Pass", "Pro", "Premium"].map((h, i) => {
+                      const v = r.v[i];
+                      return (
+                        <div key={h} className={`rounded-xl px-1 py-2 ${h === "Pro" ? "bg-primary-muted" : "bg-surface"}`}>
+                          <dt className={`text-[12px] font-semibold ${h === "Pro" ? "text-primary" : "text-ink-secondary"}`}>{h}</dt>
+                          <dd className="mt-1 flex min-h-[20px] items-center justify-center text-[13px] font-medium leading-tight text-ink">
+                            {v === true ? <Check size={18} className="text-success-text" aria-label="Inclus" /> : v === false ? <Minus size={18} className="text-ink-secondary/50" aria-label="Non inclus" /> : v}
+                          </dd>
+                        </div>
+                      );
+                    })}
+                  </dl>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-6 hidden overflow-x-auto rounded-2xl border border-line bg-white md:block">
               <table className="w-full min-w-[640px] text-left text-sm">
                 <thead>
                   <tr className="border-b border-line bg-surface text-[13px] text-ink-secondary">
@@ -90,9 +110,9 @@ export default async function TarifsPage() {
             <h2 id="faq" className="text-center text-2xl font-bold text-ink">Questions fréquentes</h2>
             <div className="mt-6 space-y-3">
               {FAQ.map((f) => (
-                <details key={f.q} className="group rounded-2xl border border-line bg-white p-5">
-                  <summary className="cursor-pointer list-none font-semibold text-ink marker:hidden">{f.q}</summary>
-                  <p className="mt-2 text-sm leading-relaxed text-ink-body">{f.a}</p>
+                <details key={f.q} className="group rounded-2xl border border-line bg-white px-5 py-2">
+                  <summary className="flex min-h-[48px] cursor-pointer list-none items-center justify-between gap-3 text-[16px] font-semibold text-ink marker:hidden [&::-webkit-details-marker]:hidden">{f.q}<ChevronDown size={18} className="shrink-0 text-primary transition-transform group-open:rotate-180" /></summary>
+                  <p className="pb-3 text-[15px] leading-relaxed text-ink-body sm:text-sm">{f.a}</p>
                 </details>
               ))}
             </div>

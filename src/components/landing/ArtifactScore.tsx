@@ -41,7 +41,7 @@ export function ArtifactScore() {
               onClick={() => toggle(k)}
               aria-pressed={on}
               className={cn(
-                "focus-ring inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-all",
+                "focus-ring inline-flex min-h-[44px] items-center gap-1 rounded-full border px-3.5 py-1 text-[13px] sm:min-h-0 sm:px-2.5 sm:text-[11px] font-semibold transition-all",
                 on ? "border-primary bg-primary text-white" : "border-dashed border-primary/40 bg-white text-primary hover:bg-primary-muted"
               )}
             >

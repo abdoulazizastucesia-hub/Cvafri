@@ -11,12 +11,12 @@ export function Manifesto() {
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.8", "end 0.4"] });
 
   return (
-    <section className="noise relative overflow-hidden bg-dark py-28 text-white md:py-40">
+    <section className="noise relative overflow-hidden bg-dark py-20 text-white sm:py-28 md:py-40">
       <div aria-hidden className="absolute -left-32 top-0 h-[480px] w-[480px] rounded-full bg-[radial-gradient(circle,rgba(122,82,239,0.35),transparent_65%)]" />
       <div aria-hidden className="absolute -bottom-40 right-0 h-[520px] w-[520px] rounded-full bg-[radial-gradient(circle,rgba(98,54,232,0.45),transparent_65%)]" />
       <div ref={ref} className="relative mx-auto max-w-5xl px-6">
         <p className="eyebrow text-[#C9B2FA]">Manifeste</p>
-        <p className="mt-8 text-3xl font-semibold leading-[1.2] tracking-[-0.02em] sm:text-5xl">
+        <p className="mt-8 text-[clamp(24px,7vw,30px)] font-semibold sm:text-3xl leading-[1.2] tracking-[-0.02em] sm:text-5xl">
           {words.map((w, i) => (
             <Word key={i} progress={scrollYProgress} range={[i / words.length, (i + 1) / words.length]} italic={["filtré", "lue.", "mains."].includes(w)}>
               {w}

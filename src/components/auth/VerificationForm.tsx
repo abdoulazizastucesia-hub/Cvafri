@@ -103,7 +103,7 @@ export function VerificationForm({ email: initialEmail, initialWait }: { email: 
           <p className="text-ink-secondary">Code envoyé à</p>
           <p className="truncate font-semibold text-ink" data-testid="verify-email">{email}</p>
         </div>
-        <button type="button" onClick={() => { setEditing((v) => !v); setError(""); }} data-testid="change-email" className="focus-ring ml-auto inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-[12.5px] font-semibold text-primary hover:bg-primary-muted">
+        <button type="button" onClick={() => { setEditing((v) => !v); setError(""); }} data-testid="change-email" className="focus-ring ml-auto inline-flex min-h-[44px] shrink-0 items-center gap-1 rounded-md px-2 py-1 text-[14px] sm:min-h-0 sm:text-[12.5px] font-semibold text-primary hover:bg-primary-muted">
           <Pencil size={13} /> Modifier
         </button>
       </div>
@@ -170,7 +170,7 @@ export function VerificationForm({ email: initialEmail, initialWait }: { email: 
           <RefreshCw size={14} /> {wait > 0 ? <span data-testid="otp-countdown">Renvoyer le code dans {wait} s</span> : "Renvoyer le code"}
         </button>
       </div>
-      <p className="text-[12.5px] text-ink-secondary">Le code est valable 10 minutes. <button type="button" onClick={logout} className="focus-ring inline-flex items-center gap-1 rounded font-medium text-ink-body underline-offset-2 hover:underline"><LogOut size={12} /> Se déconnecter</button></p>
+      <p className="text-[14px] text-ink-secondary sm:text-[12.5px]">Le code est valable 10 minutes. <button type="button" onClick={logout} className="focus-ring inline-flex min-h-[44px] items-center gap-1 rounded font-medium sm:min-h-0 text-ink-body underline-offset-2 hover:underline"><LogOut size={12} /> Se déconnecter</button></p>
     </div>
   );
 }

@@ -27,7 +27,7 @@ export function CvPrefill({ cvs, cvId, onCvId, onFill, keys }: { cvs: CvOption[]
     <div className="flex flex-wrap items-end gap-2 rounded-xl border border-[#E6E0F7] bg-primary-tile/60 p-3">
       <div className="min-w-[200px] flex-1">
         <label htmlFor="prefill-cv" className="text-[12.5px] font-semibold text-primary-deep">Pré-remplir depuis un CV</label>
-        <select id="prefill-cv" value={cvId} onChange={(e) => onCvId(e.target.value)} className="input mt-1 h-[38px] py-0">
+        <select id="prefill-cv" value={cvId} onChange={(e) => onCvId(e.target.value)} className="input mt-1 h-12 sm:h-[38px] py-0">
           <option value="">{cvs.length ? "Choisir un CV…" : "Aucun CV enregistré"}</option>
           {cvs.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
         </select>

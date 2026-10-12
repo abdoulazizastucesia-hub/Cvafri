@@ -22,6 +22,7 @@ export function MockCheckout({ reference, label, amount, email }: { reference: s
         <p className="mt-5 text-sm text-ink-secondary">Payer à CVafri</p>
         <p className="mt-1 text-lg font-bold text-ink">{label}</p>
         <p className="mt-2 font-mono text-3xl font-semibold text-ink">{formatFcfa(amount)} <span className="text-base">FCFA</span></p>
+        <p data-testid="mock-fee-note" className="mt-1 text-[13px] text-ink-secondary">+ frais de paiement Mobile Money à la charge du client</p>
         <p className="mt-2 text-[13px] text-ink-secondary">{email}</p>
         <button data-testid="mock-pay" disabled={!!busy} onClick={() => go("PAID")} className="btn-primary mt-6 h-12 w-full justify-center rounded-xl text-[15px] font-semibold">
           {busy === "PAID" && <Loader2 size={16} className="animate-spin" />} Payer (succès simulé)

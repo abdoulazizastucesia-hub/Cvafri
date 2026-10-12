@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   description: "CV guidé, scores ATS duals, lettres, e-mails et suivi des candidatures. Pensé pour l'Afrique francophone.",
 };
 
-export const viewport: Viewport = { themeColor: "#6236E8" };
+export const viewport: Viewport = { themeColor: "#6236E8", width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

@@ -42,7 +42,7 @@ export function Checklists({ initial, applications, initialId }: { initial: Chec
         <Card className="h-fit p-4 sm:p-4">
           <div className="flex items-center justify-between">
             <h2 className="text-[15px] font-semibold">Mes dossiers</h2>
-            <Btn variant="soft" className="h-8 px-3 text-[12.5px]" onClick={() => setCreating(true)} data-testid="new-checklist"><Plus size={14} /> Nouveau</Btn>
+            <Btn variant="soft" className="h-11 px-3 text-[14px] sm:h-8 sm:text-[12.5px]" onClick={() => setCreating(true)} data-testid="new-checklist"><Plus size={14} /> Nouveau</Btn>
           </div>
           <ul className="mt-3 space-y-2" data-testid="checklist-list">
             {lists.map((c) => {
@@ -86,7 +86,7 @@ function NewChecklist({ applications, onCreate, onCancel }: { applications: AppO
     <Card>
       <h2 className="text-[18px] font-semibold">Nouvelle checklist</h2>
       <form className="mt-4 space-y-4" onSubmit={async (e) => { e.preventDefault(); setBusy(true); await onCreate(title.trim() || "Mon dossier de candidature", preset, app); setBusy(false); }}>
-        <Field id="cl-title" label="Titre"><input id="cl-title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ex. : Dossier concours ENAREF" className="input mt-1 h-[38px]" /></Field>
+        <Field id="cl-title" label="Titre"><input id="cl-title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ex. : Dossier concours ENAREF" className="input mt-1 h-12 sm:h-[38px]" /></Field>
         <div>
           <p className="text-[13px] font-semibold">Modèle de départ</p>
           <div className="mt-2 grid gap-2 sm:grid-cols-2">
@@ -100,7 +100,7 @@ function NewChecklist({ applications, onCreate, onCancel }: { applications: AppO
           </div>
         </div>
         <Field id="cl-app" label="Lier à une candidature (facultatif)">
-          <select id="cl-app" value={app} onChange={(e) => setApp(e.target.value)} className="input mt-1 h-[38px] py-0">
+          <select id="cl-app" value={app} onChange={(e) => setApp(e.target.value)} className="input mt-1 h-12 sm:h-[38px] py-0">
             <option value="">Aucune</option>
             {applications.map((a) => <option key={a.id} value={a.id}>{a.company} — {a.position}</option>)}
           </select>
@@ -148,11 +148,11 @@ function ChecklistEditor({ list, applications, lists, onChange, onDeleted }: { l
   return (
     <Card>
       <div className="flex flex-wrap items-start gap-4">
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 basis-full sm:basis-0">
           <label htmlFor="cl-edit-title" className="sr-only">Titre</label>
-          <input id="cl-edit-title" value={state.title} onChange={(e) => setState((s) => ({ ...s, title: e.target.value }))} className="w-full rounded-lg border border-transparent bg-transparent px-1 text-[20px] font-bold text-ink hover:border-line focus:border-primary focus:outline-none" />
+          <input id="cl-edit-title" value={state.title} onChange={(e) => setState((s) => ({ ...s, title: e.target.value }))} className="min-h-[44px] w-full rounded-lg border border-transparent bg-transparent px-1 text-[20px] font-bold text-ink hover:border-line focus:border-primary focus:outline-none" />
           <div className="mt-1 flex flex-wrap items-center gap-2 px-1 text-[12.5px] text-ink-secondary">
-            <select aria-label="Candidature liée" value={state.applicationId ?? ""} onChange={(e) => { const a = applications.find((x) => x.id === e.target.value); setState((s) => ({ ...s, applicationId: e.target.value || null, application: a ? { company: a.company, position: a.position } : null })); }} className="input h-8 w-auto max-w-[260px] py-0 text-[12.5px]">
+            <select aria-label="Candidature liée" value={state.applicationId ?? ""} onChange={(e) => { const a = applications.find((x) => x.id === e.target.value); setState((s) => ({ ...s, applicationId: e.target.value || null, application: a ? { company: a.company, position: a.position } : null })); }} className="input h-11 w-full py-0 text-base sm:h-8 sm:w-auto sm:max-w-[260px] sm:text-[12.5px]">
               <option value="">Aucune candidature liée</option>
               {appOptions.map((a) => <option key={a.id} value={a.id}>{a.company} — {a.position}</option>)}
             </select>
@@ -166,7 +166,7 @@ function ChecklistEditor({ list, applications, lists, onChange, onDeleted }: { l
           </svg>
           <div>
             <p className="font-mono text-[24px] font-semibold leading-none text-ink" data-testid="cl-progress">{p} %</p>
-            <p className="mt-1 text-[12px] text-ink-secondary">{state.items.filter((i) => i.done).length}/{state.items.length} pièces prêtes</p>
+            <p className="mt-1 text-[14px] text-ink-secondary sm:text-[12px]">{state.items.filter((i) => i.done).length}/{state.items.length} pièces prêtes</p>
           </div>
         </div>
       </div>
@@ -174,26 +174,26 @@ function ChecklistEditor({ list, applications, lists, onChange, onDeleted }: { l
       <ul className="mt-5 divide-y divide-line rounded-xl border border-[#EEEBF3]" data-testid="cl-items">
         {state.items.map((it) => (
           <li key={it.id} className="group flex items-center gap-3 px-3 py-2.5">
-            <button role="checkbox" aria-checked={it.done} aria-label={it.label} onClick={() => setItems(state.items.map((x) => (x.id === it.id ? { ...x, done: !x.done } : x)))} className={cn("focus-ring grid h-6 w-6 shrink-0 place-items-center rounded-md border-2 transition-colors", it.done ? "border-primary bg-primary text-white" : "border-[#D5CEEA] bg-white hover:border-primary")}>
-              {it.done && <Check size={14} strokeWidth={3} />}
+            <button role="checkbox" aria-checked={it.done} aria-label={it.label} onClick={() => setItems(state.items.map((x) => (x.id === it.id ? { ...x, done: !x.done } : x)))} className="focus-ring group/cb -my-2 -ml-2.5 grid h-11 w-11 shrink-0 place-items-center rounded-lg">
+              <span className={cn("grid h-6 w-6 place-items-center rounded-md border-2 transition-colors", it.done ? "border-primary bg-primary text-white" : "border-[#D5CEEA] bg-white group-hover/cb:border-primary")}>{it.done && <Check size={14} strokeWidth={3} />}</span>
             </button>
-            <input aria-label="Libellé" value={it.label} onChange={(e) => setItems(state.items.map((x) => (x.id === it.id ? { ...x, label: e.target.value } : x)))} onBlur={(e) => !e.target.value.trim() && setItems(state.items.filter((x) => x.id !== it.id))} className={cn("min-w-0 flex-1 rounded bg-transparent px-1 py-1 text-[14px] focus:bg-surface-2 focus:outline-none", it.done && "text-ink-secondary line-through")} />
-            <button onClick={() => setItems(state.items.filter((x) => x.id !== it.id))} aria-label={`Retirer ${it.label}`} className="focus-ring grid h-8 w-8 place-items-center rounded-lg text-ink-secondary opacity-60 hover:bg-danger/5 hover:text-danger group-hover:opacity-100"><Trash2 size={14} /></button>
+            <input aria-label="Libellé" value={it.label} onChange={(e) => setItems(state.items.map((x) => (x.id === it.id ? { ...x, label: e.target.value } : x)))} onBlur={(e) => !e.target.value.trim() && setItems(state.items.filter((x) => x.id !== it.id))} className={cn("min-h-[44px] min-w-0 flex-1 rounded bg-transparent px-1 py-1 text-base sm:min-h-0 sm:text-[14px] focus:bg-surface-2 focus:outline-none", it.done && "text-ink-secondary line-through")} />
+            <button onClick={() => setItems(state.items.filter((x) => x.id !== it.id))} aria-label={`Retirer ${it.label}`} className="focus-ring grid h-11 w-11 place-items-center rounded-lg text-ink-secondary opacity-60 sm:h-8 sm:w-8 hover:bg-danger/5 hover:text-danger group-hover:opacity-100"><Trash2 size={14} /></button>
           </li>
         ))}
       </ul>
       <form className="mt-3 flex gap-2" onSubmit={(e) => { e.preventDefault(); if (!newItem.trim()) return; setItems([...state.items, { id: uid(), label: newItem.trim().slice(0, 160), done: false }]); setNewItem(""); }}>
         <label htmlFor="cl-new" className="sr-only">Nouvelle pièce</label>
-        <input id="cl-new" value={newItem} onChange={(e) => setNewItem(e.target.value)} placeholder="Ajouter une pièce (ex. : Certificat de résidence)" className="input h-10" />
-        <Btn type="submit" variant="soft" data-testid="cl-add"><Plus size={16} /> Ajouter</Btn>
+        <input id="cl-new" value={newItem} onChange={(e) => setNewItem(e.target.value)} placeholder="Ajouter une pièce (ex. : Certificat de résidence)" className="input h-12 min-w-0 sm:h-10" />
+        <Btn type="submit" className="h-12 shrink-0 sm:h-10" variant="soft" data-testid="cl-add"><Plus size={16} /> Ajouter</Btn>
       </form>
       <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-line pt-4">
-        <label htmlFor="cl-preset" className="text-[12.5px] font-semibold text-ink-secondary">Compléter avec un modèle :</label>
-        <select id="cl-preset" defaultValue="" onChange={(e) => { addPreset(e.target.value); e.target.value = ""; }} className="input h-9 w-auto py-0 text-[13px]">
+        <label htmlFor="cl-preset" className="text-[14px] font-semibold sm:text-[12.5px] text-ink-secondary">Compléter avec un modèle :</label>
+        <select id="cl-preset" defaultValue="" onChange={(e) => { addPreset(e.target.value); e.target.value = ""; }} className="input h-11 w-full py-0 text-base sm:h-9 sm:w-auto sm:text-[13px]">
           <option value="" disabled>Choisir…</option>
           {CHECKLIST_PRESETS.map((x) => <option key={x.id} value={x.id}>{x.label}</option>)}
         </select>
-        <Btn variant="ghost" className="ml-auto text-danger" onClick={() => setDel(true)}><Trash2 size={15} /> Supprimer la checklist</Btn>
+        <Btn variant="ghost" className="w-full text-danger sm:ml-auto sm:w-auto" onClick={() => setDel(true)}><Trash2 size={15} /> Supprimer la checklist</Btn>
       </div>
       <ConfirmDialog open={del} title="Supprimer cette checklist ?" text="Cette action est définitive." onCancel={() => setDel(false)} onConfirm={async () => { const r = await api(`/api/checklists/${state.id}`, { method: "DELETE" }); setDel(false); if (!r.ok) return toast("err", r.error); toast("ok", "Checklist supprimée."); onDeleted(); }} />
     </Card>

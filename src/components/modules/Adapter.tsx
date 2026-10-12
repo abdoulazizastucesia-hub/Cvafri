@@ -89,16 +89,16 @@ export function Adapter({ cvs, initialCv }: { cvs: CvOpt[]; initialCv: string | 
             </select>
           </Field>
           <Field id="ad-title" label="Intitulé de l'offre">
-            <input id="ad-title" value={offerTitle} onChange={(e) => setOfferTitle(e.target.value)} placeholder="Ex. : Comptable confirmé(e) — Ouagadougou" className="input mt-1 h-[40px]" />
+            <input id="ad-title" value={offerTitle} onChange={(e) => setOfferTitle(e.target.value)} placeholder="Ex. : Comptable confirmé(e) — Ouagadougou" className="input mt-1 h-12 sm:h-[40px]" />
           </Field>
         </div>
         <div className="mt-4">
           <div className="flex items-end justify-between gap-2">
             <label htmlFor="ad-offer" className="text-[13px] font-semibold text-ink">Texte de l&apos;offre</label>
-            <button type="button" onClick={() => { setOffer(SAMPLE_OFFER); setOfferTitle(SAMPLE_OFFER_TITLE); }} className="focus-ring inline-flex items-center gap-1 rounded text-[12.5px] font-medium text-primary hover:underline"><ClipboardPaste size={14} /> Coller un exemple</button>
+            <button type="button" onClick={() => { setOffer(SAMPLE_OFFER); setOfferTitle(SAMPLE_OFFER_TITLE); }} className="focus-ring inline-flex min-h-[44px] items-center gap-1 rounded text-[14px] font-medium text-primary sm:min-h-0 sm:text-[12.5px] hover:underline"><ClipboardPaste size={14} /> Coller un exemple</button>
           </div>
           <textarea id="ad-offer" value={offer} onChange={(e) => setOffer(e.target.value)} rows={7} maxLength={20000} placeholder="Colle ici l'annonce complète : missions, profil recherché, compétences…" className="input mt-1 min-h-[150px] py-2.5 leading-relaxed" />
-          <p className="mt-1 text-right text-[11.5px] text-ink-secondary">{offer.length.toLocaleString("fr-FR")} / 20 000</p>
+          <p className="mt-1 text-right text-[13px] sm:text-[11.5px] text-ink-secondary">{offer.length.toLocaleString("fr-FR")} / 20 000</p>
         </div>
         <div className="mt-2 flex flex-wrap gap-2">
           <Btn onClick={analyse} loading={busy} data-testid="analyze-offer"><Search size={16} /> Analyser l&apos;offre</Btn>
@@ -111,7 +111,7 @@ export function Adapter({ cvs, initialCv }: { cvs: CvOpt[]; initialCv: string | 
           <Card>
             <div className="flex items-center justify-between gap-3">
               <h2 className="text-[17px] font-semibold">Mots-clés dans l&apos;offre</h2>
-              <div className="flex gap-3 text-[11.5px] text-ink-secondary">
+              <div className="flex gap-3 text-[13px] sm:text-[11.5px] text-ink-secondary">
                 <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm bg-success-bg ring-1 ring-success/40" /> dans ton CV</span>
                 <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-sm bg-warning-bg ring-1 ring-warning/50" /> manquant</span>
               </div>
@@ -165,8 +165,8 @@ export function Adapter({ cvs, initialCv }: { cvs: CvOpt[]; initialCv: string | 
               <h2 className="text-[17px] font-semibold">Créer une version adaptée</h2>
               <p className="mt-1 text-[12.5px] text-ink-body/80">Une copie de ton CV est créée avec le poste visé de l&apos;offre et les {picked.size} compétence{picked.size > 1 ? "s" : ""} sélectionnée{picked.size > 1 ? "s" : ""}. Ton CV d&apos;origine n&apos;est pas modifié.</p>
               <div className="mt-3 grid gap-3">
-                <Field id="ad-copy-title" label="Nom de la copie"><input id="ad-copy-title" value={copyTitle} onChange={(e) => setCopyTitle(e.target.value)} maxLength={120} className="input mt-1 h-[38px]" /></Field>
-                <Field id="ad-poste" label="Poste visé"><input id="ad-poste" value={poste} onChange={(e) => setPoste(e.target.value)} maxLength={200} className="input mt-1 h-[38px]" /></Field>
+                <Field id="ad-copy-title" label="Nom de la copie"><input id="ad-copy-title" value={copyTitle} onChange={(e) => setCopyTitle(e.target.value)} maxLength={120} className="input mt-1 h-12 sm:h-[38px]" /></Field>
+                <Field id="ad-poste" label="Poste visé"><input id="ad-poste" value={poste} onChange={(e) => setPoste(e.target.value)} maxLength={200} className="input mt-1 h-12 sm:h-[38px]" /></Field>
               </div>
               <Btn className="mt-4 w-full" onClick={duplicate} loading={dup} data-testid="duplicate-cv"><Copy size={16} /> Dupliquer et modifier</Btn>
             </Card>

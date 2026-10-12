@@ -79,12 +79,12 @@ export function LoginForm({ next }: { next?: string }) {
       <div>
         <div className="flex items-center justify-between">
           <label htmlFor="password" className="text-[13px] font-semibold text-ink">Mot de passe</label>
-          <span className="text-[12.5px] text-ink-secondary">Mot de passe oublié ? Contacte le support.</span>
+          <span className="text-[14px] text-ink-secondary sm:text-[12.5px]">Mot de passe oublié ? Contacte le support.</span>
         </div>
         <div className="relative mt-1.5">
           <Lock size={18} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-primary-deep" />
           <input id="password" name="password" type={show ? "text" : "password"} autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" aria-invalid={!!errors.password} className={cn("input h-12 pl-11 pr-11", errors.password && "border-danger")} />
-          <button type="button" onClick={() => setShow((s) => !s)} aria-label={show ? "Masquer le mot de passe" : "Afficher le mot de passe"} className="focus-ring absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-md text-ink-secondary hover:text-primary">
+          <button type="button" onClick={() => setShow((s) => !s)} aria-label={show ? "Masquer le mot de passe" : "Afficher le mot de passe"} className="focus-ring absolute right-0.5 top-1/2 grid h-11 w-11 -translate-y-1/2 sm:right-2 sm:h-8 sm:w-8 place-items-center rounded-md text-ink-secondary hover:text-primary">
             {show ? <EyeOff size={18} /> : <Eye size={18} />}
           </button>
         </div>

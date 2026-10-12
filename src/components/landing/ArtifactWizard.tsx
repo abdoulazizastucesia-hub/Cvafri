@@ -27,7 +27,7 @@ export function ArtifactWizard() {
               role="tab"
               aria-selected={mode === m}
               onClick={() => setMode(m)}
-              className={cn("focus-ring relative rounded-full px-3 py-1.5 transition-colors", mode === m ? "text-white" : "text-primary")}
+              className={cn("focus-ring relative min-h-[44px] rounded-full px-4 py-1.5 text-[13px] transition-colors sm:min-h-0 sm:px-3 sm:text-[11px]", mode === m ? "text-white" : "text-primary")}
             >
               {mode === m && <motion.span layoutId="mode-pill" className="absolute inset-0 rounded-full bg-primary" />}
               <span className="relative">{m === "local" ? "Local Afrique" : "International"}</span>
@@ -39,11 +39,11 @@ export function ArtifactWizard() {
 
       <div className="mt-4 grid grid-cols-4 gap-1.5">
         {steps.map((s, i) => (
-          <button key={s.key} onClick={() => setStep(i)} className="focus-ring group rounded-xl text-left" aria-label={`Aller à l'étape ${s.label}`}>
+          <button key={s.key} onClick={() => setStep(i)} className="focus-ring group min-h-[44px] rounded-xl pt-1 text-left" aria-label={`Aller à l'étape ${s.label}`}>
             <div className="h-1.5 overflow-hidden rounded-full bg-primary-muted">
               <motion.div className="h-full bg-primary" initial={false} animate={{ width: i <= step ? "100%" : "0%" }} transition={{ duration: 0.4 }} />
             </div>
-            <span className={cn("mt-1.5 flex items-center gap-1 text-[10px] font-semibold", i === step ? "text-primary" : "text-ink-secondary")}>
+            <span className={cn("mt-1.5 flex items-center gap-1 text-[11.5px] font-semibold sm:text-[10px]", i === step ? "text-primary" : "text-ink-secondary")}>
               <s.icon size={11} /> <span className="truncate">{s.label}</span>
             </span>
           </button>
@@ -97,8 +97,8 @@ export function ArtifactWizard() {
         </AnimatePresence>
       </div>
       <div className="mt-3 flex justify-end gap-2">
-        <button onClick={() => setStep((s) => Math.max(0, s - 1))} disabled={step === 0} className="focus-ring rounded-xl px-3 py-2 text-xs font-semibold text-primary disabled:opacity-40">Retour</button>
-        <button onClick={() => setStep((s) => (s + 1) % 4)} className="focus-ring rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-white hover:bg-primary-soft">
+        <button onClick={() => setStep((s) => Math.max(0, s - 1))} disabled={step === 0} className="focus-ring min-h-[44px] rounded-xl px-4 py-2 text-[14px] font-semibold text-primary disabled:opacity-40 sm:min-h-0 sm:text-xs">Retour</button>
+        <button onClick={() => setStep((s) => (s + 1) % 4)} className="focus-ring min-h-[44px] rounded-xl bg-primary px-5 py-2 text-[14px] font-semibold text-white hover:bg-primary-soft sm:min-h-0 sm:text-xs">
           {step === 3 ? "Recommencer" : "Suivant"}
         </button>
       </div>

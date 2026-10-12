@@ -29,12 +29,12 @@ export function ColorPicker({ value, onChange: rawOnChange, compact, idPrefix = 
 
   return (
     <div data-testid="color-picker" className={cn(compact ? "" : "rounded-xl border border-[#E8E5EF] bg-white p-3.5")}>
-      <p id={labelId} className="flex items-center gap-1.5 text-[13px] font-semibold text-ink">
+      <p id={labelId} className="flex flex-wrap items-center gap-1.5 text-[14px] font-semibold text-ink sm:text-[13px]">
         <Palette size={15} className="text-primary" /> Couleur du CV
         {!paid && <span data-testid="color-pro-badge" className="inline-flex items-center gap-1 rounded-full bg-primary-muted px-2 py-0.5 text-[10.5px] font-semibold text-primary"><Lock size={10} /> Pro</span>}
         <span className="ml-1 truncate text-[12px] font-normal text-ink-secondary" data-testid="color-current">{colorLabel(current)}</span>
       </p>
-      <div role="radiogroup" aria-labelledby={labelId} className="mt-2.5 flex flex-wrap gap-2">
+      <div role="radiogroup" aria-labelledby={labelId} className="mt-2.5 flex flex-wrap gap-2.5 sm:gap-2">
         {CV_COLORS.map((c) => {
           const on = c.hex.toUpperCase() === current;
           return (
@@ -47,7 +47,7 @@ export function ColorPicker({ value, onChange: rawOnChange, compact, idPrefix = 
               title={c.label}
               data-testid={`swatch-${c.id}`}
               onClick={() => onChange(c.hex.toUpperCase())}
-              className={cn("focus-ring grid h-8 w-8 place-items-center rounded-full ring-offset-2 transition-transform hover:scale-110", on ? "ring-2 ring-ink" : "ring-1 ring-black/10")}
+              className={cn("focus-ring grid h-11 w-11 place-items-center rounded-full ring-offset-2 sm:h-8 sm:w-8 transition-transform hover:scale-110", on ? "ring-2 ring-ink" : "ring-1 ring-black/10")}
               style={{ backgroundColor: c.hex }}
             >
               {on ? <Check size={15} strokeWidth={3} style={{ color: cvPalette(c.hex).headerText }} /> : !allowed(c.hex.toUpperCase()) && <Lock size={11} strokeWidth={2.5} style={{ color: cvPalette(c.hex).headerText, opacity: 0.85 }} />}
@@ -64,7 +64,7 @@ export function ColorPicker({ value, onChange: rawOnChange, compact, idPrefix = 
           onChange={(e) => onChange(e.target.value.toUpperCase())}
           onClick={(e) => { if (!paid) { e.preventDefault(); openUpsell("color"); } }}
           data-testid="color-native"
-          className={cn("h-9 w-11 cursor-pointer rounded-lg border bg-white p-0.5", !isPreset ? "border-ink ring-2 ring-ink/20" : "border-[#E2DEEA]")}
+          className={cn("h-11 w-12 cursor-pointer rounded-lg border bg-white p-0.5 sm:h-9 sm:w-11", !isPreset ? "border-ink ring-2 ring-ink/20" : "border-[#E2DEEA]")}
         />
         <label htmlFor={`${idPrefix}-hex`} className="text-[12.5px] font-medium text-ink-secondary">Personnalisée</label>
         <input
@@ -80,7 +80,7 @@ export function ColorPicker({ value, onChange: rawOnChange, compact, idPrefix = 
           aria-invalid={!!err || undefined}
           aria-describedby={err ? `${idPrefix}-hex-err` : undefined}
           data-testid="color-hex"
-          className={cn("input h-9 w-[104px] font-mono text-[13px] uppercase", err && "border-danger")}
+          className={cn("input h-11 w-[116px] font-mono text-[13px] uppercase sm:h-9 sm:w-[104px]", err && "border-danger")}
         />
       </div>
       {err && <p id={`${idPrefix}-hex-err`} className="mt-1 text-xs font-medium text-danger">{err}</p>}

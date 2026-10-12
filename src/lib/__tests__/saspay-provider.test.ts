@@ -19,7 +19,7 @@ describe("SasPay provider", () => {
     const [url, init] = f.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe("https://api.saspay.me/api/v1/checkout-sessions/");
     expect((init.headers as Record<string, string>).Authorization).toBe("Bearer sk_test_dummy");
-    expect(JSON.parse(String(init.body))).toMatchObject({ amount: "3500.00", currency: "XOF", return_url: "https://x/paiement/retour?p=p1" });
+    expect(JSON.parse(String(init.body))).toMatchObject({ amount: "3500.00", currency: "XOF", return_url: "https://x/paiement/retour?p=p1", fee_charge_mode: "ADD_ON" });
   });
 
   it("statut : session PAID + transaction vérifiée SUCCESS -> SUCCEEDED avec montant", async () => {

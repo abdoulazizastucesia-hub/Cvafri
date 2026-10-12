@@ -12,6 +12,8 @@ import { downloadFile } from "@/components/modules/ui";
 import { LogoMark } from "@/components/ui/Logo";
 import { cn } from "@/lib/cn";
 import { ColorPicker } from "./ColorPicker";
+import { ScaledA4 } from "./ScaledA4";
+import { Sheet } from "@/components/ui/Sheet";
 import { CvPreview } from "./CvPreview";
 import { ExperiencesEditor, FieldError, FormationsEditor, LanguesEditor, ReqMark } from "./CvEntryEditors";
 import { firstInvalidStep, validateStep, type CvErrors } from "./validate";
@@ -146,6 +148,7 @@ export function CvWizard({ initial = null }: { initial?: WizardInitial }) {
   };
 
   const [exportingDocx, setExportingDocx] = useState(false);
+  const [sheet, setSheet] = useState(false);
   const exportDocx = async () => {
     setExportingDocx(true);
     try {
@@ -298,25 +301,25 @@ export function CvWizard({ initial = null }: { initial?: WizardInitial }) {
   return (
     <div className="flex min-h-[100dvh] flex-col bg-white text-ink">
       {/* Barre supérieure */}
-      <header className="flex h-[62px] shrink-0 items-center justify-between border-b border-[#ECE9F2] px-4 sm:px-6">
-        <Link href="/dashboard" className="focus-ring flex items-center gap-2 rounded-lg" aria-label="Retour au dashboard">
+      <header className="sticky top-0 z-30 flex h-[60px] shrink-0 items-center justify-between gap-2 border-b border-[#ECE9F2] bg-white/95 px-3 backdrop-blur sm:h-[62px] sm:px-6 lg:static">
+        <Link href="/dashboard" className="focus-ring flex min-h-[44px] min-w-[44px] items-center gap-2 rounded-lg" aria-label="Retour au dashboard">
           <LogoMark className="h-9 w-9" />
-          <span className="text-[26px] font-bold tracking-[-0.02em] text-primary">CVafri</span>
+          <span className="hidden text-[26px] font-bold tracking-[-0.02em] text-primary min-[400px]:inline">CVafri</span>
         </Link>
-        <div className="flex items-center gap-3">
-          <button onClick={() => save()} disabled={saving} data-testid="save-cv" className="focus-ring inline-flex h-[46px] items-center gap-2.5 rounded-lg border border-primary/60 px-4 text-[15px] font-medium text-primary-deep hover:bg-primary-muted disabled:opacity-60">
+        <div className="flex items-center gap-2 sm:gap-3">
+          <button onClick={() => save()} disabled={saving} data-testid="save-cv" aria-label="Enregistrer" className="focus-ring inline-flex h-11 min-w-[44px] items-center justify-center gap-2.5 rounded-lg border border-primary/60 px-3 text-[15px] font-medium text-primary-deep hover:bg-primary-muted disabled:opacity-60 sm:h-[46px] sm:px-4">
             {saving ? <Loader2 size={20} className="animate-spin" /> : <Save size={20} />} <span className="hidden sm:inline">Enregistrer</span>
           </button>
-          <a href="#apercu" className="focus-ring inline-flex h-[46px] items-center gap-2.5 rounded-lg border border-primary/60 px-4 text-[15px] font-medium text-primary-deep hover:bg-primary-muted xl:hidden">
+          <a href="#apercu" className="focus-ring hidden h-[46px] items-center gap-2.5 rounded-lg border border-primary/60 px-4 text-[15px] font-medium text-primary-deep hover:bg-primary-muted lg:inline-flex xl:hidden">
             <Eye size={20} /> Aperçu
           </a>
           <button className="focus-ring hidden h-[46px] items-center gap-2.5 rounded-lg border border-primary/60 px-4 text-[15px] font-medium text-primary-deep hover:bg-primary-muted xl:inline-flex">
             <Eye size={20} /> Aperçu
           </button>
-          <button onClick={exportDocx} disabled={exportingDocx} data-testid="export-docx" title="Télécharger en Word (.docx)" className="focus-ring inline-flex h-[46px] items-center gap-2 rounded-lg border border-primary/60 bg-white px-3.5 text-[15px] font-medium text-primary-deep hover:bg-primary-muted disabled:opacity-70">
+          <button onClick={exportDocx} disabled={exportingDocx} data-testid="export-docx" title="Télécharger en Word (.docx)" aria-label="Télécharger en Word" className="focus-ring inline-flex h-11 min-w-[44px] items-center justify-center gap-2 rounded-lg border border-primary/60 bg-white px-3 sm:h-[46px] sm:px-3.5 text-[15px] font-medium text-primary-deep hover:bg-primary-muted disabled:opacity-70">
             {exportingDocx ? <Loader2 size={19} className="animate-spin" /> : <FileText size={19} />} <span className="hidden sm:inline">Word</span>
           </button>
-          <button onClick={exportPdf} disabled={exporting} data-testid="export-pdf" className="focus-ring inline-flex h-[46px] items-center gap-2.5 rounded-lg bg-primary px-4 text-[15px] font-medium text-white shadow-glow hover:bg-primary-hover disabled:opacity-70 sm:px-5">
+          <button onClick={exportPdf} disabled={exporting} data-testid="export-pdf" className="focus-ring inline-flex h-11 items-center gap-2 rounded-lg bg-primary px-4 sm:h-[46px] sm:gap-2.5 text-[15px] font-medium text-white shadow-glow hover:bg-primary-hover disabled:opacity-70 sm:px-5">
             {exporting ? <Loader2 size={20} className="animate-spin" /> : <Download size={20} />} <span className="hidden sm:inline">Exporter PDF</span><span className="sm:hidden">PDF</span>
           </button>
         </div>
@@ -324,9 +327,13 @@ export function CvWizard({ initial = null }: { initial?: WizardInitial }) {
 
       <div className="grid flex-1 lg:grid-cols-[272px_1fr] xl:grid-cols-[272px_minmax(0,528px)_1fr]">
         {/* Stepper */}
-        <aside className="border-b border-[#ECE9F2] bg-[#FCFBFF] px-4 py-5 lg:border-b-0 lg:border-r">
-          <p className="text-[13px] font-bold uppercase tracking-wide text-primary-deep">Étapes du CV</p>
-          <div className="mt-3 h-[6px] rounded-full bg-[#E4DEFA]">
+        <aside className="border-b border-[#ECE9F2] bg-[#FCFBFF] px-4 py-3 lg:border-b-0 lg:border-r lg:py-5">
+          <p className="hidden text-[13px] font-bold uppercase tracking-wide text-primary-deep lg:block">Étapes du CV</p>
+          <p data-testid="mobile-step" className="flex items-baseline justify-between gap-3 lg:hidden">
+            <span className="text-[13px] font-bold uppercase tracking-wide text-primary-deep">Étape {step + 1}/{steps.length}</span>
+            <span className="truncate text-[15px] font-semibold text-ink">{current.title}</span>
+          </p>
+          <div className="mt-2.5 h-[6px] rounded-full bg-[#E4DEFA] lg:mt-3">
             <motion.div className="h-full rounded-full bg-primary" animate={{ width: `${((step + 1) / steps.length) * 100}%` }} transition={{ duration: 0.5 }} />
           </div>
           <ol className="mt-5 hidden lg:block">
@@ -369,7 +376,7 @@ export function CvWizard({ initial = null }: { initial?: WizardInitial }) {
         </aside>
 
         {/* Formulaire */}
-        <main id="wizard-form" className="px-4 py-5 sm:px-6">
+        <main id="wizard-form" className="px-4 pb-32 pt-4 sm:px-6 sm:py-5 sm:pb-32 lg:pb-5">
           {done ? (
             <CompletionPanel
               name={[data.prenom, data.nom].filter(Boolean).join(" ")}
@@ -379,14 +386,14 @@ export function CvWizard({ initial = null }: { initial?: WizardInitial }) {
             />
           ) : (
           <>
-          <h1 className="text-[30px] font-bold tracking-[-0.02em]">{current.heading}</h1>
-          <p className="mt-1 text-[14.5px] text-ink-body/80">{current.intro}</p>
-          <div className="mt-4 rounded-xl border border-[#E8E5EF] bg-white p-5 shadow-[0_2px_10px_rgba(15,18,56,0.03)]">
+          <h1 className="text-[clamp(24px,7vw,30px)] font-bold leading-tight tracking-[-0.02em]">{current.heading}</h1>
+          <p className="mt-1 text-[15px] text-ink-body/80">{current.intro}</p>
+          <div className="-mx-4 mt-4 border-y border-[#E8E5EF] bg-white px-4 py-5 sm:mx-0 sm:rounded-xl sm:border sm:p-5 sm:shadow-[0_2px_10px_rgba(15,18,56,0.03)]">
             {/* Animation d'entrée uniquement : une sortie animée bloquait le changement d'étape avec les listes animées. */}
             <motion.div key={step} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.22 }}>
                 <div className="flex items-baseline justify-between gap-3">
                   <p className="text-[13px] font-bold uppercase tracking-wide text-primary-deep">{current.section}</p>
-                  <p className="shrink-0 text-[11.5px] text-ink-secondary" data-testid="required-legend"><span aria-hidden="true" className="font-bold text-danger">*</span> Champs obligatoires</p>
+                  <p className="shrink-0 text-[12.5px] text-ink-secondary" data-testid="required-legend"><span aria-hidden="true" className="font-bold text-danger">*</span> Champs obligatoires</p>
                 </div>
                 <div className="mt-3 space-y-3">
                   {current.kind === "experiences" && <ExperiencesEditor value={data.experiences} onChange={(v) => update("experiences", v)} errors={errors} sansExperience={data.sansExperience} onSansExperience={(v) => update("sansExperience", v)} />}
@@ -394,9 +401,9 @@ export function CvWizard({ initial = null }: { initial?: WizardInitial }) {
                   {current.kind === "langues" && <LanguesEditor value={data.langues} onChange={(v) => update("langues", v)} errors={errors} />}
                   {current.fields.filter((f) => !(f.localOnly && mode === "intl")).map((f) => (
                     <div key={f.key} className="flex gap-4">
-                      <f.icon size={24} strokeWidth={1.4} className="mt-[22px] shrink-0 text-primary-deep" />
-                      <div className="flex-1">
-                        <label htmlFor={f.key} className="text-[13px] font-semibold">{f.label}{f.required && <ReqMark />}</label>
+                      <f.icon size={24} strokeWidth={1.4} className="mt-[22px] hidden shrink-0 text-primary-deep sm:block" />
+                      <div className="min-w-0 flex-1">
+                        <label htmlFor={f.key} className="text-[14px] font-semibold sm:text-[13px]">{f.label}{f.required && <ReqMark />}</label>
                         {f.textarea ? (
                           <textarea
                             id={f.key} rows={3} value={data[f.key]} onChange={(e) => update(f.key, e.target.value)} placeholder={f.placeholder}
@@ -415,7 +422,7 @@ export function CvWizard({ initial = null }: { initial?: WizardInitial }) {
                             aria-required={f.required || undefined}
                             aria-invalid={!!errors[f.key] || undefined}
                             aria-describedby={errors[f.key] ? `${f.key}-err` : undefined}
-                            className={cn("input mt-1 h-[38px]", errors[f.key] && "border-danger focus:border-danger focus:ring-danger/15")}
+                            className={cn("input mt-1 h-12 sm:h-[38px]", errors[f.key] && "border-danger focus:border-danger focus:ring-danger/15")}
                           />
                         )}
                         <FieldError id={f.key} msg={errors[f.key]} />
@@ -425,7 +432,7 @@ export function CvWizard({ initial = null }: { initial?: WizardInitial }) {
                   ))}
                   {step === 0 && mode === "local" && (
                     <div className="flex gap-4">
-                      <Camera size={24} strokeWidth={1.4} className="mt-[22px] shrink-0 text-primary-deep" />
+                      <Camera size={24} strokeWidth={1.4} className="mt-[22px] hidden shrink-0 text-primary-deep sm:block" />
                       <div className="flex-1">
                         <p className="text-[13px] font-semibold">Photo <span className="font-normal text-ink-secondary">(mode Local — JPG/PNG, 2 Mo max)</span></p>
                         <div className="mt-1 flex items-center gap-3">
@@ -433,12 +440,12 @@ export function CvWizard({ initial = null }: { initial?: WizardInitial }) {
                             // eslint-disable-next-line @next/next/no-img-element
                             <img src={data.photo} alt="Photo du CV" className="h-[38px] w-[38px] rounded-full object-cover ring-2 ring-primary-muted" />
                           ) : null}
-                          <label className="focus-within:ring-4 focus-within:ring-primary/15 inline-flex h-[38px] cursor-pointer items-center gap-2 rounded-lg border border-[#DCD8E6] px-3.5 text-sm font-medium text-primary-deep hover:bg-primary-muted">
+                          <label className="focus-within:ring-4 focus-within:ring-primary/15 inline-flex h-12 cursor-pointer items-center gap-2 rounded-lg sm:h-[38px] border border-[#DCD8E6] px-3.5 text-sm font-medium text-primary-deep hover:bg-primary-muted">
                             <Camera size={16} /> {data.photo ? "Changer la photo" : "Ajouter une photo"}
                             <input ref={fileRef} id="photo" type="file" accept="image/jpeg,image/png" className="sr-only" onChange={(e) => { onPhoto(e.target.files?.[0]); e.target.value = ""; }} />
                           </label>
                           {data.photo && (
-                            <button type="button" onClick={() => update("photo", "")} aria-label="Retirer la photo" className="focus-ring grid h-[38px] w-[38px] place-items-center rounded-lg border border-[#DCD8E6] text-ink-secondary hover:text-danger"><Trash2 size={16} /></button>
+                            <button type="button" onClick={() => update("photo", "")} aria-label="Retirer la photo" className="focus-ring grid h-12 w-12 sm:h-[38px] sm:w-[38px] place-items-center rounded-lg border border-[#DCD8E6] text-ink-secondary hover:text-danger"><Trash2 size={16} /></button>
                           )}
                         </div>
                         {errors.photo && <p className="mt-1 text-xs font-medium text-danger">{errors.photo}</p>}
@@ -460,13 +467,13 @@ export function CvWizard({ initial = null }: { initial?: WizardInitial }) {
                   role="radio"
                   aria-checked={mode === m.id}
                   onClick={() => setMode(m.id)}
-                  className={cn("focus-ring flex h-10 items-center justify-center gap-2.5 text-[14px] font-medium transition-colors", mode === m.id ? "bg-primary text-white" : "bg-white text-ink hover:bg-surface")}
+                  className={cn("focus-ring flex h-12 items-center justify-center gap-2 px-2 text-[14px] font-medium leading-tight transition-colors sm:h-10 sm:gap-2.5", mode === m.id ? "bg-primary text-white" : "bg-white text-ink hover:bg-surface")}
                 >
                   <m.icon size={18} className={mode === m.id && m.id === "local" ? "fill-white text-primary" : ""} /> {m.label}
                 </button>
               ))}
             </div>
-            <div className="mt-3 grid grid-cols-2 gap-4 text-[12px]">
+            <div className="mt-3 grid grid-cols-2 gap-3 text-[13px] sm:gap-4 sm:text-[12px]">
               <div className="flex gap-2.5">
                 <MapPin size={18} className="shrink-0 fill-primary-deep text-white" />
                 <div><p className="text-[13px] font-semibold">Mode Local Afrique</p><p className="mt-0.5 leading-relaxed text-ink-body/80">CV adapté au marché africain avec photo et format local.</p></div>
@@ -483,17 +490,20 @@ export function CvWizard({ initial = null }: { initial?: WizardInitial }) {
                 <AlertCircle size={17} className="shrink-0" /> {blockMsg}
               </p>
             )}
-            <div className="mt-5 flex items-center justify-between">
-              <button onClick={() => goTo(Math.max(0, step - 1))} disabled={step === 0} className="focus-ring inline-flex h-[40px] items-center gap-2 rounded-lg border border-[#DCD8E6] px-4 text-[15px] font-medium hover:bg-surface disabled:cursor-not-allowed disabled:opacity-50">
-                <ChevronLeft size={18} /> Précédent
+            <div data-testid="wizard-actions" className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-2 border-t border-[#ECE9F2] bg-white/95 px-3 pb-[max(10px,env(safe-area-inset-bottom))] pt-2.5 shadow-[0_-8px_24px_-16px_rgba(15,18,56,0.3)] backdrop-blur lg:static lg:mt-5 lg:justify-between lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none">
+              <button onClick={() => goTo(Math.max(0, step - 1))} disabled={step === 0} aria-label="Étape précédente" className="focus-ring inline-flex h-12 min-w-[48px] items-center justify-center gap-2 rounded-xl border border-[#DCD8E6] px-3 text-[15px] font-medium hover:bg-surface disabled:cursor-not-allowed disabled:opacity-50 lg:h-[40px] lg:rounded-lg lg:px-4">
+                <ChevronLeft size={18} /> <span className="hidden min-[400px]:inline">Précédent</span>
               </button>
-              <span className="text-[13px] text-ink-body/80">Étape {step + 1} sur {steps.length}</span>
+              <button type="button" onClick={() => setSheet(true)} data-testid="open-preview" className="focus-ring inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-xl border border-primary/50 px-3 text-[15px] font-semibold text-primary-deep hover:bg-primary-muted lg:hidden">
+                <Eye size={18} /> <span className="min-[375px]:hidden">Aperçu</span><span className="hidden min-[375px]:inline">Voir l&apos;aperçu</span>
+              </button>
+              <span className="hidden text-[13px] text-ink-body/80 lg:inline">Étape {step + 1} sur {steps.length}</span>
               {isLast ? (
-                <button onClick={finish} disabled={finishing} data-testid="finish-cv" className="focus-ring inline-flex h-[40px] items-center gap-2 rounded-lg bg-primary px-5 text-[15px] font-medium text-white shadow-glow hover:bg-primary-hover disabled:cursor-wait disabled:opacity-70">
+                <button onClick={finish} disabled={finishing} data-testid="finish-cv" className="focus-ring inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-4 lg:h-[40px] lg:flex-none lg:rounded-lg lg:px-5 text-[15px] font-medium text-white shadow-glow hover:bg-primary-hover disabled:cursor-wait disabled:opacity-70">
                   {finishing ? <Loader2 size={18} className="animate-spin" /> : <Check size={18} />} Terminé
                 </button>
               ) : (
-                <button onClick={next} data-testid="next-step" className="focus-ring inline-flex h-[40px] items-center gap-2 rounded-lg bg-primary px-5 text-[15px] font-medium text-white hover:bg-primary-hover">
+                <button onClick={next} data-testid="next-step" className="focus-ring inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-4 lg:h-[40px] lg:flex-none lg:rounded-lg lg:px-5 text-[15px] font-medium text-white hover:bg-primary-hover">
                   Continuer <ChevronRight size={18} />
                 </button>
               )}
@@ -504,7 +514,7 @@ export function CvWizard({ initial = null }: { initial?: WizardInitial }) {
         </main>
 
         {/* Aperçu */}
-        <section id="apercu" aria-label="Aperçu en direct" className="border-t border-[#ECE9F2] bg-white px-4 py-5 sm:px-5 lg:col-span-2 xl:col-span-1 xl:border-l xl:border-t-0">
+        <section id="apercu" aria-label="Aperçu en direct" className="hidden border-t border-[#ECE9F2] bg-white px-4 py-5 sm:px-5 lg:col-span-2 lg:block xl:col-span-1 xl:border-l xl:border-t-0">
           <div className="flex items-center gap-3">
             <h2 className="text-[16px] font-semibold">Aperçu en direct</h2>
             <RefreshCw size={17} className="text-primary-deep" />
@@ -516,6 +526,12 @@ export function CvWizard({ initial = null }: { initial?: WizardInitial }) {
           </div>
         </section>
       </div>
+      <Sheet open={sheet} onClose={() => setSheet(false)} full title="Aperçu de ton CV" testid="preview-sheet"
+        footer={<div className="flex gap-2"><button onClick={exportDocx} disabled={exportingDocx} className="focus-ring inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-xl border border-primary/50 text-[15px] font-semibold text-primary-deep">{exportingDocx ? <Loader2 size={18} className="animate-spin" /> : <FileText size={18} />} Word</button><button onClick={exportPdf} disabled={exporting} className="focus-ring inline-flex h-12 flex-[2] items-center justify-center gap-2 rounded-xl bg-primary text-[15px] font-semibold text-white shadow-glow">{exporting ? <Loader2 size={18} className="animate-spin" /> : <Download size={18} />} Télécharger PDF</button></div>}>
+        <p className="mb-3 inline-flex rounded-md border border-[#E8E5EF] px-2 py-1 text-[12.5px] font-medium">{mode === "local" ? "Mode Local Afrique" : "International ATS"}</p>
+        <div className="mb-4"><ColorPicker value={data.couleur} onChange={setColor} idPrefix="sheet-color" /></div>
+        <ScaledA4><CvPreview data={data} mode={mode} /></ScaledA4>
+      </Sheet>
       <AnimatePresence>
         {toast && (
           <motion.div
@@ -523,7 +539,7 @@ export function CvWizard({ initial = null }: { initial?: WizardInitial }) {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 16 }}
-            className={cn("fixed bottom-5 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-xl px-4 py-3 text-sm font-medium shadow-card", toast.kind === "ok" ? "bg-dark text-white" : "bg-danger text-white")}
+            className={cn("fixed bottom-[calc(84px+env(safe-area-inset-bottom))] left-1/2 z-[80] flex w-max max-w-[calc(100vw-24px)] -translate-x-1/2 items-center gap-2 rounded-xl px-4 py-3 lg:bottom-5 text-sm font-medium shadow-card", toast.kind === "ok" ? "bg-dark text-white" : "bg-danger text-white")}
           >
             {toast.kind === "ok" ? <CheckCircle2 size={18} /> : <AlertCircle size={18} />} {toast.msg}
           </motion.div>
@@ -537,7 +553,7 @@ function CompletionPanel({ name, onPdf, onDocx, onScores, onEdit, exporting, exp
   name: string; onPdf: () => void; onDocx: () => void; onScores: () => void; onEdit: () => void; exporting: boolean; exportingDocx: boolean;
   color: string; onColor: (hex: string) => void;
 }) {
-  const btn = "focus-ring flex h-[52px] w-full items-center gap-3 rounded-xl border px-4 text-left text-[15px] font-semibold transition-colors disabled:opacity-60";
+  const btn = "focus-ring flex h-[54px] w-full items-center gap-3 rounded-xl border px-4 text-left text-[15px] font-semibold transition-colors disabled:opacity-60";
   return (
     <motion.section data-testid="cv-complete" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }} className="rounded-2xl border border-[#E8E5EF] bg-white p-6 shadow-[0_10px_40px_-18px_rgba(76,47,175,0.45)] sm:p-8">
       <span className="grid h-16 w-16 place-items-center rounded-2xl bg-success-bg text-success-text"><PartyPopper size={32} strokeWidth={1.6} /></span>
@@ -558,7 +574,7 @@ function CompletionPanel({ name, onPdf, onDocx, onScores, onEdit, exporting, exp
           <LayoutDashboard size={20} /> Retour au dashboard
         </Link>
       </div>
-      <button onClick={onEdit} className="focus-ring mt-4 inline-flex items-center gap-1.5 rounded text-[13px] font-medium text-primary hover:underline"><Pencil size={14} /> Continuer à modifier mon CV</button>
+      <button onClick={onEdit} className="focus-ring mt-4 inline-flex min-h-[44px] items-center gap-1.5 rounded text-[14px] font-medium text-primary hover:underline"><Pencil size={15} /> Continuer à modifier mon CV</button>
     </motion.section>
   );
 }

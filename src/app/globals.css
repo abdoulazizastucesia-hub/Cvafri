@@ -17,8 +17,9 @@
   --dark: #14133d;
 }
 
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body {
+  overflow-x: clip;
   background: var(--background);
   color: var(--text);
   -webkit-font-smoothing: antialiased;
@@ -56,6 +57,40 @@ body {
 
 @layer components {
   .input {
-    @apply h-11 w-full rounded-lg border border-[#DCD8E6] bg-white px-3.5 text-sm text-ink placeholder:text-[#8A8D9B] transition-colors focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15;
+    @apply h-12 w-full rounded-lg border border-[#DCD8E6] bg-white px-3.5 text-base text-ink sm:h-11 sm:text-sm placeholder:text-[#8A8D9B] transition-colors focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15;
   }
+}
+
+/* ---------- Mobile-first : champs à 16 px (pas de zoom iOS), cibles tactiles, zones sûres ---------- */
+@media (max-width: 639px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]):not([type="file"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+  select { min-height: 44px; }
+}
+@layer utilities {
+  .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .mb-safe { margin-bottom: env(safe-area-inset-bottom, 0px); }
+  .bottom-safe { bottom: env(safe-area-inset-bottom, 0px); }
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .tap { min-height: 44px; min-width: 44px; }
+}
+
+/* Fenêtres modales : feuille glissée depuis le bas sur mobile, boîte centrée dès 640 px. */
+@layer components {
+  .sheet-overlay {
+    @apply flex items-end justify-center bg-dark/40 backdrop-blur-sm sm:items-center sm:p-4;
+  }
+  .sheet-panel {
+    @apply max-h-[92dvh] w-full overflow-y-auto overscroll-contain rounded-t-[28px] bg-white shadow-card sm:max-h-[90dvh] sm:rounded-2xl;
+  }
+  @media (max-width: 639px) {
+    .sheet-panel { padding-bottom: max(24px, env(safe-area-inset-bottom)) !important; }
+  }
+}
+@media (max-width: 639px) {
+  .sheet-panel :is(button, a):not([role="radio"]):not(.no-tap) { min-height: 44px; min-width: 44px; }
 }

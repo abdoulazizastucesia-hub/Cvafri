@@ -13,10 +13,10 @@ export function Hero() {
   return (
     <section className="relative isolate overflow-hidden lg:h-[100dvh] lg:min-h-[760px]">
       <HeroArt />
-      <div className="relative mx-auto h-full max-w-[1280px] px-6 pb-16 pt-28 sm:px-10 lg:px-[94px] lg:pb-0 lg:pt-[122px]">
+      <div className="relative mx-auto h-full max-w-[1280px] px-5 pb-14 pt-[104px] sm:px-10 sm:pb-16 sm:pt-28 lg:px-[94px] lg:pb-0 lg:pt-[122px]">
         <h1 className="text-ink">
           <motion.span
-            className="block text-[38px] font-extrabold leading-[1.02] tracking-[-0.025em] sm:text-6xl lg:text-[79px]"
+            className="relative block max-w-[68vw] text-[clamp(34px,10.4vw,46px)] font-extrabold sm:max-w-none leading-[1.02] tracking-[-0.025em] sm:text-6xl lg:text-[79px]"
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.9, delay: 0.05, ease }}
@@ -24,7 +24,7 @@ export function Hero() {
             CVafri transforme
           </motion.span>
           <motion.span
-            className="-mt-1 block font-serif text-[54px] font-normal italic leading-[1] tracking-[-0.01em] text-primary sm:text-7xl lg:text-[106px]"
+            className="relative -mt-1 block font-serif text-[clamp(46px,14.5vw,64px)] font-normal italic leading-[1] tracking-[-0.01em] text-primary sm:text-7xl lg:text-[106px]"
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.9, delay: 0.2, ease }}
@@ -36,7 +36,7 @@ export function Hero() {
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.35, ease }}
-          className="mt-4 max-w-[480px] text-[17px] leading-[1.6] text-ink-body sm:text-[19px] lg:max-w-[500px]"
+          className="relative mt-4 max-w-[480px] text-[17px] leading-[1.6] text-ink-body sm:text-[19px] lg:max-w-[500px]"
         >
           Le générateur de CV pensé pour passer les ATS et décrocher plus d&apos;entretiens en Afrique francophone.
         </motion.p>
@@ -44,15 +44,15 @@ export function Hero() {
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.5, ease }}
-          className="mt-6 flex flex-wrap items-center gap-5"
+          className="relative mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-5"
         >
-          <Magnetic>
-            <Link href="/inscription" className="btn-primary h-[47px] gap-3 px-[22px] text-[16px] font-medium">
+          <Magnetic className="flex w-full sm:inline-flex sm:w-auto">
+            <Link href="/inscription" className="btn-primary h-[52px] w-full justify-center gap-3 px-[22px] text-[16px] font-medium sm:h-[47px] sm:w-auto">
               Commencer gratuitement <ArrowRight size={20} strokeWidth={2} />
             </Link>
           </Magnetic>
-          <Magnetic>
-            <a href="#fonctionnalites" className="btn-ghost h-[47px] gap-3 px-[22px] text-[16px] font-medium">
+          <Magnetic className="flex w-full sm:inline-flex sm:w-auto">
+            <a href="#fonctionnalites" className="btn-ghost h-[52px] w-full justify-center gap-3 bg-white/80 px-[22px] text-[16px] font-medium sm:h-[47px] sm:w-auto">
               Voir la démo
               <span className="grid h-6 w-6 place-items-center rounded-full border-[1.5px] border-primary">
                 <Play size={10} className="ml-0.5 fill-primary text-primary" />
@@ -62,7 +62,7 @@ export function Hero() {
         </motion.div>
 
         {/* Cartes flottantes : empilées sur mobile, positionnées comme la maquette sur desktop */}
-        <div className="relative mt-12 grid gap-4 sm:grid-cols-2 lg:absolute lg:inset-0 lg:mt-0 lg:block">
+        <div className="relative mt-10 grid gap-4 sm:mt-12 sm:grid-cols-2 lg:absolute lg:inset-0 lg:mt-0 lg:block">
           <FloatCard delay={0.6} className="lg:absolute lg:left-[335px] lg:top-[458px] lg:w-[350px]" tilt="lg:-rotate-[2deg]">
             <CvCard />
           </FloatCard>
@@ -154,7 +154,7 @@ function ScoreCard() {
 function FloatCard({ children, delay, className = "", tilt = "" }: { children: React.ReactNode; delay: number; className?: string; tilt?: string }) {
   return (
     <motion.div initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, delay, ease }} className={className}>
-      <div className={`rounded-[20px] border border-white bg-white p-5 shadow-[0_24px_60px_-20px_rgba(76,47,175,0.35),0_2px_6px_rgba(15,18,56,0.05)] transition-transform duration-500 hover:-translate-y-1.5 ${tilt}`}>
+      <div className={`rounded-[20px] border border-white bg-white p-4 shadow sm:p-5-[0_24px_60px_-20px_rgba(76,47,175,0.35),0_2px_6px_rgba(15,18,56,0.05)] transition-transform duration-500 hover:-translate-y-1.5 ${tilt}`}>
         {children}
       </div>
     </motion.div>

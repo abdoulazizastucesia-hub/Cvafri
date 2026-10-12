@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Check, Loader2, Lock, Sparkles } from "lucide-react";
 import { OFFERS, PLAN_RANK, PREMIUM_ANNUAL_SAVING, PRICING_CARDS, formatFcfa, type OfferId, type PlanId } from "@/lib/plans";
 import { cn } from "@/lib/cn";
@@ -22,6 +22,31 @@ export function PricingPlans({ variant, account = null, paymentsEnabled = false 
   const [annual, setAnnual] = useState(false);
   const [busy, setBusy] = useState<OfferId | null>(null);
   const [err, setErr] = useState("");
+  const track = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(2);
+  const goTo = (i: number, smooth = true) => {
+    const el = track.current?.children[i] as HTMLElement | undefined;
+    if (!el || !track.current) return;
+    const t = track.current;
+    const left = el.getBoundingClientRect().left - t.getBoundingClientRect().left + t.scrollLeft;
+    t.scrollTo({ left: left - (t.clientWidth - el.clientWidth) / 2, behavior: smooth ? "smooth" : "auto" });
+  };
+  useEffect(() => {
+    const t = track.current;
+    if (!t || t.scrollWidth <= t.clientWidth) return;
+    goTo(PRICING_CARDS.findIndex((c) => c.plan === "PRO"), false);
+    const onScroll = () => {
+      const tr = t.getBoundingClientRect();
+      const mid = tr.left + tr.width / 2;
+      let best = 0, d = Infinity;
+      Array.from(t.children).forEach((c, i) => { const r = (c as HTMLElement).getBoundingClientRect(); const dd = Math.abs(r.left + r.width / 2 - mid); if (dd < d) { d = dd; best = i; } });
+      setActive(best);
+    };
+    onScroll();
+    t.addEventListener("scroll", onScroll, { passive: true });
+    return () => t.removeEventListener("scroll", onScroll);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const pay = async (offer: OfferId) => {
     setBusy(offer);
@@ -48,18 +73,23 @@ export function PricingPlans({ variant, account = null, paymentsEnabled = false 
               aria-pressed={annual === a}
               data-testid={a ? "billing-annual" : "billing-monthly"}
               onClick={() => setAnnual(a)}
-              className={cn("focus-ring h-9 rounded-full px-4 text-[13.5px] font-semibold transition-colors", annual === a ? "bg-primary text-white" : "text-ink-secondary hover:text-ink")}
+              className={cn("focus-ring h-11 rounded-full px-5 text-[15px] sm:h-9 sm:px-4 sm:text-[13.5px] font-semibold transition-colors", annual === a ? "bg-primary text-white" : "text-ink-secondary hover:text-ink")}
             >
               {a ? "Annuel" : "Mensuel"}
             </button>
           ))}
         </div>
-        <p className="text-[12.5px] text-ink-secondary">
+        <p className="px-2 text-center text-[14px] text-ink-secondary sm:text-[12.5px]">
           L&apos;annuel concerne Premium : <b className="text-success-text">{formatFcfa(PREMIUM_ANNUAL_SAVING.amount)} FCFA économisés (−{PREMIUM_ANNUAL_SAVING.percent} %)</b>
         </p>
       </div>
 
-      <div className="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
+      <div role="tablist" aria-label="Choisir une offre" className="mt-7 flex justify-center gap-1.5 md:hidden" data-testid="offer-chips">
+        {PRICING_CARDS.map((c, i) => (
+          <button key={c.plan} type="button" role="tab" aria-selected={active === i} onClick={() => goTo(i)} className={cn("focus-ring h-11 whitespace-nowrap rounded-full px-3.5 text-[14px] font-semibold transition-colors", active === i ? "bg-primary text-white" : "bg-white text-ink-secondary ring-1 ring-line")}>{c.plan === "PASS" ? "Pass" : c.name}</button>
+        ))}
+      </div>
+      <div ref={track} data-testid="plans-track" className="no-scrollbar -mx-4 mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-3 pt-1 md:mx-0 md:mt-10 md:grid md:snap-none md:gap-5 md:overflow-visible md:p-0 md:grid-cols-2 xl:grid-cols-4">
         {PRICING_CARDS.map((card) => {
           const featured = card.plan === "PRO";
           const offerId = offerFor(card.plan, annual);
@@ -73,25 +103,25 @@ export function PricingPlans({ variant, account = null, paymentsEnabled = false 
               key={card.plan}
               data-testid={`plan-${card.plan}`}
               className={cn(
-                "relative flex h-full flex-col rounded-3xl border p-7",
+                "relative flex w-[86%] max-w-[360px] shrink-0 snap-center flex-col rounded-3xl border p-6 md:h-full md:w-auto md:max-w-none md:p-7",
                 featured ? "noise overflow-hidden border-primary bg-primary text-white shadow-glow" : "border-line bg-surface"
               )}
             >
-              {featured && <span data-testid="badge-popular" className="absolute right-5 top-5 rounded-full bg-white/15 px-3 py-1 font-mono text-[10px] uppercase tracking-wider">Le plus choisi</span>}
+              {featured && <span data-testid="badge-popular" className="absolute right-5 top-5 rounded-full bg-white/15 px-3 py-1 font-mono text-[11px] uppercase tracking-wider">Le plus choisi</span>}
               <h3 className="text-lg font-bold">{card.name}</h3>
-              <p className={cn("mt-1 min-h-[40px] text-sm", featured ? "text-white/75" : "text-ink-secondary")}>{card.desc}</p>
+              <p className={cn("mt-1 min-h-[40px] text-[15px] sm:text-sm", featured ? "text-white/75" : "text-ink-secondary")}>{card.desc}</p>
               <p className="mt-5 flex flex-wrap items-baseline gap-x-2">
-                <span data-testid={`price-${card.plan}`} className="font-mono text-[42px] font-semibold leading-none tracking-tight">{price}</span>
+                <span data-testid={`price-${card.plan}`} className="font-mono text-[40px] font-semibold leading-none tracking-tight sm:text-[42px]">{price.split(/(\s)/).map((g, i) => (/\s/.test(g) ? <span key={i} className="inline-block w-[0.22em] overflow-hidden align-baseline">{g}</span> : g))}</span>
                 <span className={cn("text-sm", featured ? "text-white/75" : "text-ink-secondary")}>{period}</span>
               </p>
               {card.plan === "PREMIUM" && (
-                <p data-testid="premium-saving" className="mt-2 h-5 text-[12.5px] font-semibold text-success-text">
+                <p data-testid="premium-saving" className="mt-2 h-5 text-[13.5px] font-semibold text-success-text sm:text-[12.5px]">
                   {annual ? `Soit ${formatFcfa(Math.round(OFFERS["premium-annuel"].amount / 12))} FCFA / mois · −${PREMIUM_ANNUAL_SAVING.percent} %` : `${formatFcfa(OFFERS["premium-annuel"].amount)} FCFA / an en annuel`}
                 </p>
               )}
-              {card.plan === "PASS" && <p className={cn("mt-2 h-5 text-[12.5px]", "text-ink-secondary")}>Sans abonnement, sans renouvellement</p>}
+              {card.plan === "PASS" && <p className={cn("mt-2 h-5 text-[13.5px] sm:text-[12.5px]", "text-ink-secondary")}>Sans abonnement, sans renouvellement</p>}
               {card.plan !== "PREMIUM" && card.plan !== "PASS" && <p className="mt-2 h-5" />}
-              <ul className="mt-6 flex-1 space-y-3 text-sm">
+              <ul className="mt-6 flex-1 space-y-3 text-[15px] sm:text-sm">
                 {card.features.map((f) => {
                   const soon = f.includes("(à venir)");
                   return (
@@ -101,7 +131,7 @@ export function PricingPlans({ variant, account = null, paymentsEnabled = false 
                       </span>
                       <span>
                         {f.replace(" (à venir)", "")}
-                        {soon && <span className="ml-1.5 rounded-full bg-warning-bg px-1.5 py-[1px] text-[10.5px] font-semibold text-warning-text">à venir</span>}
+                        {soon && <span className="ml-1.5 rounded-full bg-warning-bg px-1.5 py-[1px] text-[12px] font-semibold text-warning-text">à venir</span>}
                       </span>
                     </li>
                   );
@@ -120,13 +150,14 @@ export function PricingPlans({ variant, account = null, paymentsEnabled = false 
                   busy={busy === offerId}
                   onPay={pay}
                 />
+                {variant === "tarifs" && card.plan !== "FREE" && <p className={cn("mt-2 text-center text-[13px]", featured ? "text-white/80" : "text-ink-secondary")}>+ frais Mobile Money à la charge du client</p>}
               </div>
             </div>
           );
         })}
       </div>
       {err && <p role="alert" data-testid="pricing-error" className="mt-5 text-center text-sm font-medium text-danger">{err}</p>}
-      <p className="mt-6 text-center text-[12.5px] text-ink-secondary">Prix en FCFA (XOF), TTC. Paiement Mobile Money et carte via SasPay. Le Pass et les mois achetés ne se renouvellent pas automatiquement.</p>
+      <p data-testid="fee-note" className="mx-auto mt-6 max-w-2xl text-center text-[14px] text-ink-secondary sm:text-[12.5px]">Prix en FCFA (XOF), TTC. Paiement Mobile Money et carte via SasPay. <b className="font-semibold text-ink">Frais de paiement Mobile Money à la charge du client</b> (ajoutés au montant par l&apos;opérateur lors du paiement). Le Pass et les mois achetés ne se renouvellent pas automatiquement.</p>
     </div>
   );
 }
