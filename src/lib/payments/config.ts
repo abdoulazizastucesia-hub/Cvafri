@@ -25,3 +25,12 @@ export function appUrl(req?: Request) {
   if (fromEnv) return fromEnv;
   return req ? new URL(req.url).origin : "http://localhost:3000";
 }
+
+/** Seul compte autorisé à payer tant que PAYMENTS_PUBLIC !== "true" (phase de test réel). */
+export const PAYMENT_TEST_ADMIN_EMAIL = "admin@cvafri.app";
+export const paymentsPublic = () => process.env.PAYMENTS_PUBLIC === "true";
+export const isPaymentTester = (u: { email: string; role: string } | null | undefined) =>
+  !!u && u.role === "ADMIN" && u.email.trim().toLowerCase() === PAYMENT_TEST_ADMIN_EMAIL;
+/** Paiement ouvert pour CET utilisateur : public, ou seulement l'admin testeur. */
+export const paymentsEnabledFor = (u: { email: string; role: string } | null | undefined) =>
+  paymentsEnabled() && (paymentsPublic() || isPaymentTester(u));

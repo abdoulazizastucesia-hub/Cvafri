@@ -3,7 +3,7 @@ import type { Payment, Prisma } from "@prisma/client";
 import { prisma } from "../db";
 import { canBuy, effectivePlan, nextPeriod } from "../entitlements-core";
 import { OFFERS, PLAN_RANK, addDuration, isOfferId, type OfferId } from "../plans";
-import { activeProviderId } from "./config";
+import { activeProviderId, isPaymentTester, paymentsPublic } from "./config";
 import { mockProvider } from "./mock";
 import { saspayProvider } from "./saspay";
 import type { PaymentProvider, ProviderId, ProviderStatus } from "./types";
@@ -24,11 +24,17 @@ export async function startCheckout(user: { id: string; name: string; email: str
   const provider = activeProvider();
   if (!provider) return { ok: false, status: 503, error: "Paiement bientôt disponible." };
   const offer = OFFERS[offerId];
-  const u = await prisma.user.findUnique({ where: { id: user.id }, select: { plan: true, planExpiresAt: true, role: true } });
+  const u = await prisma.user.findUnique({ where: { id: user.id }, select: { plan: true, planExpiresAt: true, role: true, email: true } });
   if (!u) return { ok: false, status: 401, error: "Non authentifié." };
+  const tester = isPaymentTester(u);
+  // Phase de test : seul l'admin testeur peut payer ; le public voit « bientôt disponible ».
+  if (!paymentsPublic() && !tester) return { ok: false, status: 503, error: "Paiement bientôt disponible." };
+  if (offer.adminOnly && !tester) return { ok: false, status: 400, error: "Offre inconnue." };
   const cur = effectivePlan({ plan: u.plan, planExpiresAt: u.planExpiresAt, role: u.role === "ADMIN" ? "ADMIN" : "USER" });
-  if (u.role === "ADMIN") return { ok: false, status: 409, error: "Le compte administrateur est déjà Premium." };
-  if (!canBuy(cur.plan, offer.plan)) return { ok: false, status: 409, error: "Tu as déjà une offre supérieure active." };
+  if (offer.adminOnly) {
+    // offre de test : pas de contrôle de plan (l'admin est déjà Premium, son plan n'est pas modifié à l'activation)
+  } else if (u.role === "ADMIN") return { ok: false, status: 409, error: "Le compte administrateur est déjà Premium." };
+  else if (!canBuy(cur.plan, offer.plan)) return { ok: false, status: 409, error: "Tu as déjà une offre supérieure active." };
   const recent = await prisma.payment.count({ where: { userId: user.id, createdAt: { gte: new Date(Date.now() - 3600_000) } } });
   if (recent >= 10) return { ok: false, status: 429, error: "Trop de tentatives de paiement. Réessaie dans une heure." };
 
