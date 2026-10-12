@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Check, Loader2, Lock, Sparkles } from "lucide-react";
-import { OFFERS, PLAN_RANK, PREMIUM_ANNUAL_SAVING, PRICING_CARDS, formatFcfa, type OfferId, type PlanId } from "@/lib/plans";
+import { ANNUAL_DISCOUNT_PERCENT, OFFERS, PLAN_RANK, PRICING_CARDS, annualInfo, formatFcfa, type OfferId, type PlanId } from "@/lib/plans";
 import { cn } from "@/lib/cn";
 
 export type PricingAccount = { loggedIn: boolean; plan: PlanId; isAdmin?: boolean } | null;
@@ -16,7 +16,7 @@ type Props = {
 };
 
 const offerFor = (plan: PlanId, annual: boolean): OfferId | null =>
-  plan === "PASS" ? "pass-7j" : plan === "PRO" ? "pro-mensuel" : plan === "PREMIUM" ? (annual ? "premium-annuel" : "premium-mensuel") : null;
+  plan === "PASS" ? "pass-7j" : plan === "PRO" ? (annual ? "pro-annuel" : "pro-mensuel") : plan === "PREMIUM" ? (annual ? "premium-annuel" : "premium-mensuel") : null;
 
 export function PricingPlans({ variant, account = null, paymentsEnabled = false }: Props) {
   const [annual, setAnnual] = useState(false);
@@ -24,6 +24,8 @@ export function PricingPlans({ variant, account = null, paymentsEnabled = false 
   const [err, setErr] = useState("");
   const track = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(2);
+  // En annuel, le Pass (7 jours) n'a pas de sens : on ne montre que Gratuit, Pro et Premium.
+  const cards = annual ? PRICING_CARDS.filter((c) => c.plan !== "PASS") : PRICING_CARDS;
   const goTo = (i: number, smooth = true) => {
     const el = track.current?.children[i] as HTMLElement | undefined;
     if (!el || !track.current) return;
@@ -47,6 +49,13 @@ export function PricingPlans({ variant, account = null, paymentsEnabled = false 
     return () => t.removeEventListener("scroll", onScroll);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  // Changement mensuel/annuel : le nombre de cartes change, on recentre sur Pro.
+  useEffect(() => {
+    const i = cards.findIndex((c) => c.plan === "PRO");
+    setActive(i);
+    requestAnimationFrame(() => goTo(i, false));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [annual]);
 
   const pay = async (offer: OfferId) => {
     setBusy(offer);
@@ -65,7 +74,7 @@ export function PricingPlans({ variant, account = null, paymentsEnabled = false 
   return (
     <div>
       <div className="flex flex-col items-center gap-2">
-        <div role="group" aria-label="Période de facturation Premium" className="inline-flex rounded-full border border-line bg-white p-1 shadow-[0_2px_8px_rgba(15,18,56,0.05)]">
+        <div role="group" aria-label="Période de facturation Pro et Premium" className="inline-flex rounded-full border border-line bg-white p-1 shadow-[0_2px_8px_rgba(15,18,56,0.05)]">
           {[false, true].map((a) => (
             <button
               key={String(a)}
@@ -80,22 +89,24 @@ export function PricingPlans({ variant, account = null, paymentsEnabled = false 
           ))}
         </div>
         <p className="px-2 text-center text-[14px] text-ink-secondary sm:text-[12.5px]">
-          L&apos;annuel concerne Premium : <b className="text-success-text">{formatFcfa(PREMIUM_ANNUAL_SAVING.amount)} FCFA économisés (−{PREMIUM_ANNUAL_SAVING.percent} %)</b>
+          Annuel : <b className="text-success-text">−{ANNUAL_DISCOUNT_PERCENT} % sur Pro et Premium</b> · Pass 7 jours dans « Mensuel »
         </p>
       </div>
 
       <div role="tablist" aria-label="Choisir une offre" className="mt-7 flex justify-center gap-1.5 md:hidden" data-testid="offer-chips">
-        {PRICING_CARDS.map((c, i) => (
+        {cards.map((c, i) => (
           <button key={c.plan} type="button" role="tab" aria-selected={active === i} onClick={() => goTo(i)} className={cn("focus-ring h-11 whitespace-nowrap rounded-full px-3.5 text-[14px] font-semibold transition-colors", active === i ? "bg-primary text-white" : "bg-white text-ink-secondary ring-1 ring-line")}>{c.plan === "PASS" ? "Pass" : c.name}</button>
         ))}
       </div>
-      <div ref={track} data-testid="plans-track" className="no-scrollbar -mx-4 mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-3 pt-1 md:mx-0 md:mt-10 md:grid md:snap-none md:gap-5 md:overflow-visible md:p-0 md:grid-cols-2 xl:grid-cols-4">
-        {PRICING_CARDS.map((card) => {
+      <div ref={track} data-testid="plans-track" className={cn("no-scrollbar -mx-4 mt-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-3 pt-1 md:mt-10 md:grid md:snap-none md:gap-5 md:overflow-visible md:p-0", annual ? "md:mx-auto md:max-w-5xl md:grid-cols-3" : "md:mx-0 md:grid-cols-2 xl:grid-cols-4")}>
+        {cards.map((card) => {
           const featured = card.plan === "PRO";
           const offerId = offerFor(card.plan, annual);
           const offer = offerId ? OFFERS[offerId] : null;
           const price = offer ? formatFcfa(offer.amount) : "0";
           const period = card.plan === "FREE" ? "FCFA · pour toujours" : card.plan === "PASS" ? "FCFA · 7 jours" : `FCFA ${offer!.recurringLabel}`;
+          const ai = card.plan === "PRO" || card.plan === "PREMIUM" ? annualInfo(card.plan) : null;
+          const yearly = annual && !!ai;
           const current = account?.loggedIn && account.plan === card.plan;
           const lower = account?.loggedIn && PLAN_RANK[card.plan] < PLAN_RANK[account.plan];
           return (
@@ -110,17 +121,27 @@ export function PricingPlans({ variant, account = null, paymentsEnabled = false 
               {featured && <span data-testid="badge-popular" className="absolute right-5 top-5 rounded-full bg-white/15 px-3 py-1 font-mono text-[11px] uppercase tracking-wider">Le plus choisi</span>}
               <h3 className="text-lg font-bold">{card.name}</h3>
               <p className={cn("mt-1 min-h-[40px] text-[15px] sm:text-sm", featured ? "text-white/75" : "text-ink-secondary")}>{card.desc}</p>
-              <p className="mt-5 flex flex-wrap items-baseline gap-x-2">
+{yearly && ai ? (
+                <p data-testid={`annual-full-${card.plan}`} className="mt-5 flex flex-wrap items-center gap-2">
+                  <s className={cn("font-mono text-[15px]", featured ? "text-white/60" : "text-ink-secondary")}>{formatFcfa(ai.full)} FCFA</s>
+                  <span data-testid={`annual-badge-${card.plan}`} className={cn("rounded-full px-2 py-0.5 text-[12px] font-bold", featured ? "bg-white text-primary" : "bg-success-bg text-success-text")}>−{ai.percent} %</span>
+                </p>
+              ) : (
+                <p className="mt-5 h-[26px] max-md:hidden" aria-hidden />
+              )}
+              <p className={cn("flex flex-wrap items-baseline gap-x-2", yearly ? "mt-1.5" : "mt-1.5 max-md:mt-5")}>
                 <span data-testid={`price-${card.plan}`} className="font-mono text-[40px] font-semibold leading-none tracking-tight sm:text-[42px]">{price.split(/(\s)/).map((g, i) => (/\s/.test(g) ? <span key={i} className="inline-block w-[0.22em] overflow-hidden align-baseline">{g}</span> : g))}</span>
                 <span className={cn("text-sm", featured ? "text-white/75" : "text-ink-secondary")}>{period}</span>
               </p>
-              {card.plan === "PREMIUM" && (
-                <p data-testid="premium-saving" className="mt-2 h-5 text-[13.5px] font-semibold text-success-text sm:text-[12.5px]">
-                  {annual ? `Soit ${formatFcfa(Math.round(OFFERS["premium-annuel"].amount / 12))} FCFA / mois · −${PREMIUM_ANNUAL_SAVING.percent} %` : `${formatFcfa(OFFERS["premium-annuel"].amount)} FCFA / an en annuel`}
+              {ai ? (
+                <p data-testid={card.plan === "PREMIUM" ? "premium-saving" : `saving-${card.plan}`} className={cn("mt-2 min-h-5 text-[13.5px] font-semibold sm:text-[12.5px]", featured ? "text-white" : "text-success-text")}>
+                  {yearly ? `Soit ${formatFcfa(ai.perMonth)} FCFA / mois` : `ou ${formatFcfa(ai.amount)} FCFA / an (−${ai.percent} %)`}
                 </p>
+              ) : card.plan === "PASS" ? (
+                <p className="mt-2 min-h-5 text-[13.5px] text-ink-secondary sm:text-[12.5px]">Sans abonnement, sans renouvellement</p>
+              ) : (
+                <p className="mt-2 min-h-5" />
               )}
-              {card.plan === "PASS" && <p className={cn("mt-2 h-5 text-[13.5px] sm:text-[12.5px]", "text-ink-secondary")}>Sans abonnement, sans renouvellement</p>}
-              {card.plan !== "PREMIUM" && card.plan !== "PASS" && <p className="mt-2 h-5" />}
               <ul className="mt-6 flex-1 space-y-3 text-[15px] sm:text-sm">
                 {card.features.map((f) => {
                   const soon = f.includes("(à venir)");

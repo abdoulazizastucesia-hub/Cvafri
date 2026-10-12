@@ -25,14 +25,14 @@ const ROWS: { label: string; v: [string | boolean, string | boolean, string | bo
   { label: "Checklist dossier", v: [false, true, true, true] },
   { label: "Futures fonctions IA", v: [false, false, false, "À venir"] },
   { label: "Support prioritaire", v: [false, false, false, true] },
-  { label: "Durée", v: ["Pour toujours", "7 jours", "1 mois", "1 mois ou 1 an"] },
+  { label: "Durée", v: ["Pour toujours", "7 jours", "1 mois ou 1 an", "1 mois ou 1 an"] },
 ];
 
 const FAQ = [
   { q: "Le Pass Candidature se renouvelle-t-il ?", a: "Non. C'est un paiement unique de 2 000 FCFA : tout est débloqué pendant 7 jours, puis ton compte repasse en Gratuit." },
   { q: "Que deviennent mes documents si mon offre expire ?", a: "Ils restent dans ton espace : tu peux toujours les consulter et les télécharger en PDF. Seules les nouvelles créations au-delà des limites gratuites sont bloquées." },
   { q: "Comment payer ?", a: "Par Mobile Money ou carte, sur la page de paiement sécurisée de notre partenaire SasPay. Ton offre est activée dès que le paiement est confirmé." },
-  { q: "Pro ou Premium se renouvellent-ils automatiquement ?", a: "Non : chaque paiement couvre une période (1 mois, ou 1 an pour Premium annuel). Tu prolonges quand tu veux ; le temps restant est conservé." },
+  { q: "Pro ou Premium se renouvellent-ils automatiquement ?", a: "Non : chaque paiement couvre une période (1 mois, ou 1 an en annuel avec −30 % pour Pro et Premium). Tu prolonges quand tu veux ; le temps restant est conservé." },
 ];
 
 export default async function TarifsPage() {

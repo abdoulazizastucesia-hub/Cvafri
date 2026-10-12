@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { can, canBuy, effectivePlan, monthStart, nextPeriod } from "../entitlements-core";
-import { OFFERS, PREMIUM_ANNUAL_SAVING, addDuration } from "../plans";
+import { OFFERS, PREMIUM_ANNUAL_SAVING, addDuration, annualInfo, isOfferId } from "../plans";
 
 const now = new Date("2026-10-11T12:00:00Z");
 const inDays = (n: number) => new Date(now.getTime() + n * 86400_000);
@@ -49,7 +49,7 @@ describe("périodes", () => {
   it("Pass = 7 jours, Pro = 1 mois, Premium annuel = 12 mois", () => {
     expect(addDuration(now, OFFERS["pass-7j"].duration).toISOString()).toBe("2026-10-18T12:00:00.000Z");
     expect(addDuration(now, OFFERS["pro-mensuel"].duration).toISOString()).toBe("2026-11-11T12:00:00.000Z");
-    expect(addDuration(now, OFFERS["premium-annuel"].duration).toISOString()).toBe("2027-10-11T12:00:00.000Z");
+    expect(addDuration(now, OFFERS["premium-annuel"].duration).toISOString()).toBe(new Date(now.getTime() + 365 * 86400_000).toISOString());
   });
   it("31 janvier + 1 mois = fin février", () => expect(addDuration(new Date("2027-01-31T10:00:00Z"), { months: 1 }).toISOString()).toBe("2027-02-28T10:00:00.000Z"));
   it("même offre active : prolongation depuis l'expiration", () => {
@@ -66,5 +66,16 @@ describe("périodes", () => {
     expect(canBuy("PRO", "PRO")).toBe(true);
     expect(canBuy("FREE", "PASS")).toBe(true);
   });
-  it("économie Premium annuel affichée", () => expect(PREMIUM_ANNUAL_SAVING).toEqual({ amount: 30000, percent: 33 }));
+  it("économie Premium annuel affichée", () => expect(PREMIUM_ANNUAL_SAVING).toEqual({ amount: 27000, percent: 30 }));
+});
+
+describe("annuel = 12 mensualités −30 %", () => {
+  it("Pro 42 000 → 29 400, 2 450 / mois", () => expect(annualInfo("PRO")).toEqual({ full: 42000, amount: 29400, perMonth: 2450, saving: 12600, percent: 30 }));
+  it("Premium 90 000 → 63 000, 5 250 / mois", () => expect(annualInfo("PREMIUM")).toEqual({ full: 90000, amount: 63000, perMonth: 5250, saving: 27000, percent: 30 }));
+  it("offres annuelles de 365 jours, Pass inchangé", () => {
+    expect(isOfferId("pro-annuel")).toBe(true);
+    expect(OFFERS["pro-annuel"]).toMatchObject({ plan: "PRO", amount: 29400, duration: { days: 365 } });
+    expect(OFFERS["premium-annuel"]).toMatchObject({ plan: "PREMIUM", amount: 63000, duration: { days: 365 } });
+    expect(OFFERS["pass-7j"]).toMatchObject({ amount: 2000, duration: { days: 7 } });
+  });
 });

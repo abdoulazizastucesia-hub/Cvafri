@@ -1,6 +1,6 @@
 // Catalogue des offres CVafri — module pur (client + serveur).
 export type PlanId = "FREE" | "PASS" | "PRO" | "PREMIUM";
-export type OfferId = "pass-7j" | "pro-mensuel" | "premium-mensuel" | "premium-annuel";
+export type OfferId = "pass-7j" | "pro-mensuel" | "pro-annuel" | "premium-mensuel" | "premium-annuel";
 
 export type Offer = {
   id: OfferId;
@@ -16,7 +16,9 @@ export const OFFERS: Record<OfferId, Offer> = {
   "pass-7j": { id: "pass-7j", plan: "PASS", amount: 2000, label: "Pass Candidature (7 jours)", duration: { days: 7 }, recurringLabel: "paiement unique · 7 jours" },
   "pro-mensuel": { id: "pro-mensuel", plan: "PRO", amount: 3500, label: "CVafri Pro (1 mois)", duration: { months: 1 }, recurringLabel: "/ mois" },
   "premium-mensuel": { id: "premium-mensuel", plan: "PREMIUM", amount: 7500, label: "CVafri Premium (1 mois)", duration: { months: 1 }, recurringLabel: "/ mois" },
-  "premium-annuel": { id: "premium-annuel", plan: "PREMIUM", amount: 60000, label: "CVafri Premium (1 an)", duration: { months: 12 }, recurringLabel: "/ an" },
+  // Annuel = 12 mensualités −30 % (arrondi à la centaine) : Pro 42 000 → 29 400, Premium 90 000 → 63 000.
+  "pro-annuel": { id: "pro-annuel", plan: "PRO", amount: 29400, label: "CVafri Pro (1 an)", duration: { days: 365 }, recurringLabel: "/ an" },
+  "premium-annuel": { id: "premium-annuel", plan: "PREMIUM", amount: 63000, label: "CVafri Premium (1 an)", duration: { days: 365 }, recurringLabel: "/ an" },
 };
 
 export const isOfferId = (v: unknown): v is OfferId => typeof v === "string" && v in OFFERS;
@@ -24,6 +26,14 @@ export const isOfferId = (v: unknown): v is OfferId => typeof v === "string" && 
 export const PLAN_LABEL: Record<PlanId, string> = { FREE: "Gratuit", PASS: "Pass Candidature", PRO: "Pro", PREMIUM: "Premium" };
 export const PLAN_RANK: Record<PlanId, number> = { FREE: 0, PASS: 1, PRO: 2, PREMIUM: 3 };
 
+export const ANNUAL_DISCOUNT_PERCENT = 30;
+/** Détail de l'offre annuelle d'un plan (Pro/Premium) : total barré, montant payé, équivalent mensuel, remise. */
+export function annualInfo(plan: "PRO" | "PREMIUM") {
+  const monthly = OFFERS[plan === "PRO" ? "pro-mensuel" : "premium-mensuel"].amount;
+  const amount = OFFERS[plan === "PRO" ? "pro-annuel" : "premium-annuel"].amount;
+  const full = monthly * 12;
+  return { full, amount, perMonth: Math.round(amount / 12), saving: full - amount, percent: Math.round((1 - amount / full) * 100) };
+}
 /** Économie de l'annuel Premium par rapport à 12 mensualités. */
 export const PREMIUM_ANNUAL_SAVING = {
   amount: OFFERS["premium-mensuel"].amount * 12 - OFFERS["premium-annuel"].amount,
