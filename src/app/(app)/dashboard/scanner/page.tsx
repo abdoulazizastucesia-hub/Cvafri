@@ -46,7 +46,7 @@ function ScannerUpsell() {
           <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1"><FileText size={13} /> PDF</span>
           <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1"><Sparkles size={13} /> Sans IA, résultats instantanés</span>
         </div>
-        <Link href="/tarifs" data-testid="scanner-upsell-cta" className="focus-ring mt-6 inline-flex h-12 w-full items-center justify-center rounded-xl bg-white px-5 text-[15px] font-semibold text-primary hover:bg-primary-muted sm:w-auto">Passer à Premium — 7 500 FCFA / mois</Link>
+        <Link href="/tarifs" data-testid="scanner-upsell-cta" className="focus-ring mt-6 inline-flex h-12 w-full items-center justify-center whitespace-nowrap rounded-xl bg-white px-4 text-[14.5px] font-semibold text-primary hover:bg-primary-muted sm:w-auto">Passer à Premium · 7 500 FCFA/mois</Link>
       </section>
     </main>
   );
