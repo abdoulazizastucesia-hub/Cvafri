@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 import { isPaymentTester, paymentsEnabledFor } from "../payments/config";
-import { OFFERS } from "../plans";
+import { isOfferId } from "../plans";
 
 const admin = { email: "admin@cvafri.app", role: "ADMIN" };
 const user = { email: "a@b.com", role: "USER" };
@@ -29,7 +29,7 @@ describe("phase de test : paiement réservé à l'admin", () => {
     vi.stubEnv("PAYMENTS_ENABLED", "false");
     expect(paymentsEnabledFor(admin)).toBe(false);
   });
-  it("offre de test à 200 XOF marquée adminOnly", () => {
-    expect(OFFERS["test-admin"]).toMatchObject({ amount: 200, adminOnly: true, plan: "PASS" });
+  it("l'offre de test temporaire a été retirée", () => {
+    expect(isOfferId("test-admin")).toBe(false);
   });
 });

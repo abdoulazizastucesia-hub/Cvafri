@@ -1,6 +1,6 @@
 // Catalogue des offres CVafri — module pur (client + serveur).
 export type PlanId = "FREE" | "PASS" | "PRO" | "PREMIUM";
-export type OfferId = "pass-7j" | "pro-mensuel" | "premium-mensuel" | "premium-annuel" | "test-admin";
+export type OfferId = "pass-7j" | "pro-mensuel" | "premium-mensuel" | "premium-annuel";
 
 export type Offer = {
   id: OfferId;
@@ -10,8 +10,6 @@ export type Offer = {
   /** Durée de la période achetée. */
   duration: { days?: number; months?: number };
   recurringLabel: string;
-  /** Offre de test TEMPORAIRE : réservée au compte administrateur (contrôlé côté serveur). */
-  adminOnly?: boolean;
 };
 
 export const OFFERS: Record<OfferId, Offer> = {
@@ -19,8 +17,6 @@ export const OFFERS: Record<OfferId, Offer> = {
   "pro-mensuel": { id: "pro-mensuel", plan: "PRO", amount: 3500, label: "CVafri Pro (1 mois)", duration: { months: 1 }, recurringLabel: "/ mois" },
   "premium-mensuel": { id: "premium-mensuel", plan: "PREMIUM", amount: 7500, label: "CVafri Premium (1 mois)", duration: { months: 1 }, recurringLabel: "/ mois" },
   "premium-annuel": { id: "premium-annuel", plan: "PREMIUM", amount: 60000, label: "CVafri Premium (1 an)", duration: { months: 12 }, recurringLabel: "/ an" },
-  // TEMPORAIRE — paiement réel de test à 200 XOF (minimum SasPay BF), réservé à admin@cvafri.app. À retirer après le test.
-  "test-admin": { id: "test-admin", plan: "PASS", amount: 200, label: "Test paiement CVafri (admin)", duration: { days: 7 }, recurringLabel: "test administrateur", adminOnly: true },
 };
 
 export const isOfferId = (v: unknown): v is OfferId => typeof v === "string" && v in OFFERS;

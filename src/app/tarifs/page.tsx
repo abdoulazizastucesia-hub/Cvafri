@@ -6,8 +6,7 @@ import { Footer } from "@/components/landing/Footer";
 import { PricingPlans } from "@/components/pricing/PricingPlans";
 import { getCurrentUser } from "@/lib/auth";
 import { planOf } from "@/lib/entitlements";
-import { isPaymentTester, paymentsEnabled, paymentsEnabledFor } from "@/lib/payments/config";
-import { AdminTestPay } from "@/components/pricing/AdminTestPay";
+import { paymentsEnabledFor } from "@/lib/payments/config";
 import { PLAN_LABEL } from "@/lib/plans";
 
 export const metadata: Metadata = { title: "Tarifs — CVafri", description: "Gratuit, Pass Candidature 7 jours, Pro et Premium : des offres en FCFA pensées pour les candidats d'Afrique francophone." };
@@ -59,7 +58,6 @@ export default async function TarifsPage() {
           </div>
           <div className="mt-10">
             <PricingPlans variant="tarifs" account={account} paymentsEnabled={paymentsEnabledFor(user)} />
-            {isPaymentTester(user) && paymentsEnabled() && <AdminTestPay />}
           </div>
 
           <section aria-labelledby="compare" className="mx-auto mt-14 max-w-5xl sm:mt-20">
