@@ -252,11 +252,18 @@ function reference(text: string) {
 
 const LEVEL_NAME = (r: number | null) => (r === null ? "" : r >= 8 ? "Doctorat" : r >= 5 ? `Bac+${r}` : r >= 2 ? `Bac+${r}` : r === 0 ? "BAC" : "");
 
+/** Retire une étiquette courte en tête (« Profil : », « Prof1l : »…) si elle ne contient pas elle-même le diplôme. */
+function stripLabel(s: string) {
+  const m = /^([^:\n]{1,30}):\s*(.+)$/.exec(s);
+  if (!m || /bac|licence|master|doctorat|bts|dut|ing[ée]nieur|dipl[oô]me|niveau/i.test(m[1])) return s;
+  return m[2];
+}
+
 /** Extraction complète d'une offre. */
 export function extractOffer(raw: string): OfferFields {
   const text = cleanOcr(raw).slice(0, 20000);
   const n = ` ${nz(skillsText(text))} `;
-  const diplome = cap(diploma(text).replace(/^(?:profil(?:\s+recherch[ée])?|qualifications?(?:\s+requises?)?|exigences)\s*:\s*/i, "").replace(/^[-•*·]\s*/, ""));
+  const diplome = cap(stripLabel(diploma(text)).replace(/^[-•*·]\s*/, ""));
   const niveau = requiredLevel(diplome || text);
   return {
     poste: title(text),

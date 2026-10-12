@@ -79,8 +79,17 @@ export function UpsellModal({ feature, onClose }: { feature: Feature; onClose: (
         <div className="px-6 pb-6 pt-5">
           <p className="text-[15px] leading-relaxed text-ink-body">{copy.text}</p>
           <ul className="mt-4 space-y-2 text-[14px] text-ink">
-            <li className="flex items-start gap-2"><Sparkles size={15} className="mt-1 shrink-0 text-primary" /><span><b>Pass Candidature</b> — 2 000 FCFA, tout débloqué 7 jours</span></li>
-            <li className="flex items-start gap-2"><Sparkles size={15} className="mt-1 shrink-0 text-primary" /><span><b>Pro</b> — 3 500 FCFA / mois, tout illimité</span></li>
+            {feature === "scanner" ? (
+              <>
+                <li className="flex items-start gap-2"><Sparkles size={15} className="mt-1 shrink-0 text-primary" /><span><b>Premium</b> — 7 500 FCFA / mois</span></li>
+                <li className="flex items-start gap-2"><Sparkles size={15} className="mt-1 shrink-0 text-primary" /><span><b>Premium annuel</b> — 63 000 FCFA / an (−30 %)</span></li>
+              </>
+            ) : (
+              <>
+                <li className="flex items-start gap-2"><Sparkles size={15} className="mt-1 shrink-0 text-primary" /><span><b>Pass Candidature</b> — 2 000 FCFA, tout débloqué 7 jours</span></li>
+                <li className="flex items-start gap-2"><Sparkles size={15} className="mt-1 shrink-0 text-primary" /><span><b>Pro</b> — 3 500 FCFA / mois, tout illimité</span></li>
+              </>
+            )}
           </ul>
           <div className="mt-6 flex flex-col gap-2 sm:flex-row-reverse">
             <Link href="/tarifs" data-testid="upsell-cta" className="btn-primary h-11 flex-1 justify-center rounded-xl text-[15px] font-semibold">
