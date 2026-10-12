@@ -43,3 +43,20 @@ describe("signature webhook SasPay", () => {
     expect(verifyWebhookSignature(body, sig.slice(0, 63), ts, secret, now).ok).toBe(false);
   });
 });
+
+describe("conformité doc SasPay (vérifiée le 2026-10-12)", () => {
+  it("accepte une signature calculée exactement comme l'exemple Node de la doc", async () => {
+    const crypto = await import("node:crypto");
+    const secret = "doc-secret-0123456789abcdef0123456789";
+    const body = '{"event":"transaction.success","data":{"id":"7c1a","status":"SUCCESS","amount":"200.00"}}';
+    const ts = "1760290000";
+    const docSig = crypto.createHmac("sha256", secret).update(`${ts}.${body}`).digest("hex");
+    expect(verifyWebhookSignature(body, docSig, ts, secret, 1760290000)).toEqual({ ok: true });
+    // corps re-sérialisé (espaces) => rejet : la signature porte sur le corps brut
+    expect(verifyWebhookSignature(JSON.stringify(JSON.parse(body), null, 1), docSig, ts, secret, 1760290000).ok).toBe(false);
+    // timestamp modifié (rajeuni) => rejet
+    expect(verifyWebhookSignature(body, docSig, "1760290100", secret, 1760290100)).toEqual({ ok: false, reason: "mismatch" });
+    // hors tolérance 300 s
+    expect(verifyWebhookSignature(body, docSig, ts, secret, 1760290301)).toEqual({ ok: false, reason: "stale" });
+  });
+});
