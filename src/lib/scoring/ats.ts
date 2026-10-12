@@ -1,5 +1,6 @@
 import { isPartialDate, missionsList, type CvData, type CvMode } from "@/components/cv/types";
 import { missionsCount, skillsCount, wordCount } from "./corpus";
+import { PROFIL_MAX, PROFIL_MIN, templateInfo } from "@/lib/cv-templates";
 
 export type CheckStatus = "pass" | "warn" | "fail";
 export type AtsCheck = { id: string; title: string; status: CheckStatus; detail: string; weight: number };
@@ -25,6 +26,14 @@ export function computeAts(cv: CvData, mode: CvMode, now = new Date()): AtsResul
     emailOk && phoneOk ? "E-mail et téléphone valides." : !emailOk && !phoneOk ? "Ajoute un e-mail professionnel valide et un numéro de téléphone." : !emailOk ? "Ajoute un e-mail valide (prenom.nom@…)." : "Ajoute un numéro de téléphone complet (avec indicatif).");
   add("identite", "Nom complet", 5, cv.nom.trim() && cv.prenom.trim() ? "pass" : "fail", cv.nom.trim() && cv.prenom.trim() ? "Nom et prénom renseignés." : "Renseigne ton nom et ton prénom.");
   add("titre", "Titre / poste visé", 6, cv.posteVise.trim() ? "pass" : "fail", cv.posteVise.trim() ? `Titre affiché : « ${cv.posteVise.trim()} ».` : "Ajoute un poste visé : c'est le premier élément lu par les ATS.");
+
+  // 1 bis. Présentation / profil (accroche lue en premier par les recruteurs et les ATS)
+  const prof = (cv.profil ?? "").trim().length;
+  add("profil", "Présentation / profil", 6, prof >= PROFIL_MIN && prof <= PROFIL_MAX ? "pass" : prof > 0 ? "warn" : "fail",
+    !prof ? `Ajoute une courte présentation (${PROFIL_MIN} à ${PROFIL_MAX} caractères) : métier, expérience, points forts, poste visé.`
+      : prof < PROFIL_MIN ? `Présentation de ${prof} caractères : développe-la (${PROFIL_MIN} à ${PROFIL_MAX} caractères), avec tes points forts et un résultat chiffré.`
+      : prof > PROFIL_MAX ? `Présentation de ${prof} caractères : resserre-la sous ${PROFIL_MAX} caractères (3 à 4 phrases).`
+      : `Présentation de ${prof} caractères : longueur idéale.`);
 
   // 2. Sections
   const hasExp = cv.experiences.some((e) => e.poste.trim() || e.entreprise.trim());
@@ -81,8 +90,15 @@ export function computeAts(cv: CvData, mode: CvMode, now = new Date()): AtsResul
     add("photo", "Photo professionnelle", 4, cv.photo ? "pass" : "warn", cv.photo ? "Photo présente (attendue sur le marché local)." : "En mode Local Afrique, une photo professionnelle est souvent attendue.");
   }
 
-  // 10. Titres standards (garantis par le modèle CVafri)
-  add("format", "Format ATS", 4, "pass", "Titres de sections standards, texte sélectionnable, sans tableau.");
+  // 9 bis. Centres d'intérêt : facultatifs, valorisés s'ils restent courts (jamais pénalisants s'ils sont absents).
+  const nInt = (cv.interets ?? []).filter((x) => x.trim()).length;
+  if (nInt > 0) add("interets", "Centres d'intérêt", 2, nInt <= 6 ? "pass" : "warn",
+    nInt <= 6 ? `${nInt} centre(s) d'intérêt : touche personnelle appréciée des recruteurs.` : `${nInt} centres d'intérêt : garde les 4 à 6 plus parlants pour le poste.`);
+
+  // 10. Titres standards (garantis par les modèles CVafri) ; mise en page à colonnes moins sûre pour les ATS.
+  const layout = templateInfo(cv.template ?? "moderne").layout;
+  add("format", "Format ATS", 4, layout === "single" ? "pass" : "warn",
+    layout === "single" ? "Titres de sections standards, texte sélectionnable, une seule colonne." : `Le modèle « ${templateInfo(cv.template).label} » utilise des colonnes : pour les candidatures en ligne, préfère le modèle « Minimal ATS ».`);
 
   const total = checks.reduce((s, c) => s + c.weight, 0);
   const score = Math.round((checks.reduce((s, c) => s + c.weight * FACTOR[c.status], 0) / total) * 100);

@@ -7,7 +7,7 @@ export function cvCorpus(cv: CvData) {
   const formations = cv.formations.map((f) => [formationTitle(f), f.specialite, f.etablissement].join(" ")).join("\n");
   const skills = [cv.competences, cv.langues.map((l) => l.nom).join(", ")].join(", ");
   const titles = [cv.posteVise, ...cv.experiences.map((e) => e.poste)].join("\n");
-  const all = [cv.posteVise, experiences, formations, skills].join("\n");
+  const all = [cv.posteVise, cv.profil ?? "", experiences, formations, skills].join("\n");
   return {
     all, experiences, formations, skills, titles,
     stems: { all: stems(all), experiences: stems(experiences), titles: stems(titles), skills: stems(skills) },
@@ -16,7 +16,7 @@ export function cvCorpus(cv: CvData) {
 
 export function wordCount(cv: CvData) {
   const parts = [
-    cv.prenom, cv.nom, cv.posteVise, cv.ville, cv.competences,
+    cv.prenom, cv.nom, cv.posteVise, cv.ville, cv.competences, cv.profil ?? "", (cv.interets ?? []).join(" "),
     ...cv.experiences.flatMap((e) => [e.poste, e.entreprise, e.lieu, e.missions]),
     ...cv.formations.flatMap((f) => [formationTitle(f), f.etablissement, f.specialite, f.mention, f.ville]),
     ...cv.langues.map((l) => `${l.nom} ${l.niveau}`),

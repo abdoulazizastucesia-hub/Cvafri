@@ -2,6 +2,7 @@ import "server-only";
 import { NextResponse } from "next/server";
 import { prisma } from "./db";
 import { can, effectivePlan, monthStart, type Usage } from "./entitlements-core";
+import { isFreeTemplate, type TemplateId } from "./cv-templates";
 import { DEFAULT_CV_COLOR, normalizeColor } from "./cv-colors";
 import { FEATURE_COPY, PLAN_LABEL, type Feature, type PlanId } from "./plans";
 
@@ -81,6 +82,21 @@ export async function colorAllowed(userId: string, couleur: string | undefined |
   if (plan !== "FREE") return true;
   const rows = await prisma.$queryRaw<{ n: bigint }[]>`SELECT COUNT(*)::bigint AS n FROM "Cv" WHERE "userId" = ${userId} AND UPPER("data"->>'couleur') = ${c}`;
   return Number(rows[0]?.n ?? 0) > 0;
+}
+
+/** Modèle Pro : réservé aux offres payantes (Moderne et Minimal ATS restent gratuits). */
+export async function templateAllowed(userId: string, template: string | undefined | null): Promise<boolean> {
+  if (!template || isFreeTemplate(template as TemplateId)) return true;
+  const { plan } = await planOf(userId);
+  return plan !== "FREE";
+}
+
+/** Export d'un compte gratuit (ou expiré) : modèle Pro -> Moderne, couleur non autorisée -> violet. */
+export async function exportableCv<T extends { template: string; couleur: string }>(userId: string, data: T): Promise<T> {
+  let out = data;
+  if (!(await templateAllowed(userId, data.template))) out = { ...out, template: "moderne" };
+  if (!(await colorAllowed(userId, data.couleur))) out = { ...out, couleur: DEFAULT_CV_COLOR };
+  return out;
 }
 
 /** Offre active, sérialisable pour le client (sidebar, sélecteur de couleur, fenêtre « Passe à Pro »). */

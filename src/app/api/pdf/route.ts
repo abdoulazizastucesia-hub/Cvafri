@@ -3,8 +3,7 @@ import { cvSaveSchema, firstError } from "@/lib/validation";
 import { renderCvPdf, pdfFileName } from "@/lib/pdf/render";
 import { rateLimit } from "@/lib/rate-limit";
 import { jsonError, readJson, safe } from "@/lib/api";
-import { colorAllowed } from "@/lib/entitlements";
-import { DEFAULT_CV_COLOR } from "@/lib/cv-colors";
+import { exportableCv } from "@/lib/entitlements";
 
 export const runtime = "nodejs";
 
@@ -16,8 +15,8 @@ export async function POST(req: Request) {
     if (!rateLimit(`pdf:${user.id}`, 30, 60_000).ok) return jsonError("Trop d'exports, patiente une minute.", 429);
     const parsed = cvSaveSchema.safeParse(await readJson(req));
     if (!parsed.success) return jsonError(firstError(parsed.error));
-    // Compte gratuit : couleur personnalisée non enregistrée -> violet CVafri.
-    const data = (await colorAllowed(user.id, parsed.data.data.couleur)) ? parsed.data.data : { ...parsed.data.data, couleur: DEFAULT_CV_COLOR };
+    // Compte gratuit : modèle Pro -> Moderne, couleur non autorisée -> violet CVafri.
+    const data = await exportableCv(user.id, parsed.data.data);
     const buf = await renderCvPdf(data, parsed.data.mode);
     return new Response(new Uint8Array(buf), {
       headers: {

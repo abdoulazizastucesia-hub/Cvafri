@@ -4,12 +4,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Clock, Download, FilePlus2, FileText, Loader2, Palette, Pencil, Trash2, X } from "lucide-react";
+import { Clock, Download, FilePlus2, FileText, LayoutTemplate, Loader2, Palette, Pencil, Trash2, X } from "lucide-react";
 import { ColorPicker } from "@/components/cv/ColorPicker";
+import { TemplateGallery } from "@/components/cv/CvDesign";
+import { templateInfo, type TemplateId } from "@/lib/cv-templates";
 import { colorLabel, cvPalette, normalizeColor } from "@/lib/cv-colors";
 import { cn } from "@/lib/cn";
 
-export type CvSummary = { id: string; title: string; mode: "local" | "intl"; updatedAt: string; ats?: number | null; match?: number | null; couleur?: string };
+export type CvSummary = { id: string; title: string; mode: "local" | "intl"; updatedAt: string; ats?: number | null; match?: number | null; couleur?: string; template?: TemplateId };
 
 function ago(iso: string) {
   const diff = (Date.now() - new Date(iso).getTime()) / 1000;
@@ -27,6 +29,15 @@ export function CvList({ cvs, limit }: { cvs: CvSummary[]; limit?: number }) {
   const [error, setError] = useState("");
   const [colors, setColors] = useState<Record<string, string>>({});
   const [colorFor, setColorFor] = useState<string | null>(null);
+  const [tplFor, setTplFor] = useState<string | null>(null);
+  const [tpls, setTpls] = useState<Record<string, TemplateId>>({});
+  const tplOf = (cv: CvSummary): TemplateId => tpls[cv.id] ?? cv.template ?? "moderne";
+  const pickTemplate = async (cv: CvSummary, t: TemplateId) => {
+    setError("");
+    const r = await fetch(`/api/cvs/${cv.id}/couleur`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ template: t }) });
+    if (r.ok) setTpls((m) => ({ ...m, [cv.id]: t }));
+    else if (r.status !== 402) setError("Impossible de changer le modèle. Réessaie.");
+  };
   const items = limit ? cvs.slice(0, limit) : cvs;
   const colorOf = (cv: CvSummary) => colors[cv.id] ?? normalizeColor(cv.couleur);
 
@@ -62,21 +73,25 @@ export function CvList({ cvs, limit }: { cvs: CvSummary[]; limit?: number }) {
               <Link href={`/dashboard/cv?id=${cv.id}`} className="focus-ring block truncate rounded py-[11px] text-[15px] leading-[22px] sm:leading-normal font-semibold text-ink hover:text-primary sm:py-0 sm:text-sm">{cv.title}</Link>
               <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-ink-secondary sm:text-xs">
                 <span className="rounded-md bg-primary-muted px-1.5 py-0.5 text-primary">{cv.mode === "intl" ? "International ATS" : "Local Afrique"}</span>
+                <span className="rounded-md bg-surface px-1.5 py-0.5 text-ink-body" data-testid="cv-template-label">{templateInfo(tplOf(cv)).label}</span>
                 <Clock size={11} /> {ago(cv.updatedAt)}
                 {cv.ats != null && <span className="rounded-md bg-surface px-1.5 py-0.5 font-mono text-[11px] text-ink-body" title="Dernier score ATS technique">ATS {cv.ats}</span>}
                 {cv.match != null && <span className="rounded-md bg-success-bg px-1.5 py-0.5 font-mono text-[11px] text-success-text" title="Dernier score de matching">Match {cv.match}</span>}
               </p>
             </div>
             <div className="flex w-full items-center gap-2 sm:w-auto sm:gap-1.5">
-              <Link href={`/dashboard/cv?id=${cv.id}`} aria-label={`Modifier ${cv.title}`} className="focus-ring inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-lg bg-primary px-3 text-[14px] font-semibold sm:h-9 sm:flex-none sm:text-xs text-white hover:bg-primary-hover">
-                <Pencil size={14} /> Ouvrir
+              <Link href={`/dashboard/cv?id=${cv.id}`} aria-label={`Modifier ${cv.title}`} className="focus-ring inline-flex h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-lg bg-primary px-2 text-[14px] font-semibold sm:h-9 sm:flex-none sm:text-xs text-white hover:bg-primary-hover">
+                <Pencil size={14} className="hidden shrink-0 min-[420px]:block sm:block" /> Ouvrir
               </Link>
               <a href={`/api/cvs/${cv.id}/pdf`} aria-label={`Télécharger ${cv.title} en PDF`} className="focus-ring grid h-11 w-11 shrink-0 place-items-center rounded-lg border border-line sm:h-9 sm:w-9 text-primary-deep hover:bg-primary-muted">
                 <Download size={15} />
               </a>
-              <a href={`/api/cvs/${cv.id}/docx`} aria-label={`Télécharger ${cv.title} en Word`} title="Télécharger en Word (.docx)" className="focus-ring inline-flex h-11 min-w-[44px] shrink-0 items-center justify-center gap-1 rounded-lg border border-line px-3 text-[14px] font-semibold sm:h-9 sm:px-2.5 sm:text-xs text-primary-deep hover:bg-primary-muted"><FileText size={14} /> <span className="hidden min-[400px]:inline sm:inline">Word</span></a>
+              <a href={`/api/cvs/${cv.id}/docx`} aria-label={`Télécharger ${cv.title} en Word`} title="Télécharger en Word (.docx)" className="focus-ring inline-flex h-11 min-w-[44px] shrink-0 items-center justify-center gap-1 rounded-lg border border-line px-3 text-[14px] font-semibold sm:h-9 sm:px-2.5 sm:text-xs text-primary-deep hover:bg-primary-muted"><FileText size={14} /> <span className="hidden min-[480px]:inline sm:inline">Word</span></a>
               <button onClick={() => setColorFor(cv.id)} aria-label={`Changer la couleur de ${cv.title}`} title="Couleur du CV" data-testid="cv-color-btn" className="focus-ring grid h-11 w-11 shrink-0 place-items-center rounded-lg border border-line sm:h-9 sm:w-9 text-primary-deep hover:bg-primary-muted">
                 <Palette size={15} />
+              </button>
+              <button onClick={() => setTplFor(cv.id)} aria-label={`Changer le modèle de ${cv.title}`} title="Modèle du CV" data-testid="cv-template-btn" className="focus-ring grid h-11 w-11 shrink-0 place-items-center rounded-lg border border-line sm:h-9 sm:w-9 text-primary-deep hover:bg-primary-muted">
+                <LayoutTemplate size={15} />
               </button>
               <button onClick={() => setConfirmId(cv.id)} aria-label={`Supprimer ${cv.title}`} className="focus-ring grid h-11 w-11 shrink-0 place-items-center rounded-lg border border-line sm:h-9 sm:w-9 text-ink-secondary hover:border-danger/40 hover:bg-danger/5 hover:text-danger">
                 <Trash2 size={15} />
@@ -96,6 +111,9 @@ export function CvList({ cvs, limit }: { cvs: CvSummary[]; limit?: number }) {
           />
         )}
       </AnimatePresence>
+      {tplFor && (() => { const cv = items.find((c) => c.id === tplFor)!; return (
+        <TemplateGallery open onClose={() => setTplFor(null)} value={tplOf(cv)} onChange={(t) => void pickTemplate(cv, t)} mode={cv.mode} couleur={colorOf(cv)} />
+      ); })()}
       <AnimatePresence>
         {confirmId && (
           <motion.div className="fixed inset-0 z-[60] sheet-overlay" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>

@@ -1,4 +1,5 @@
 import { DEFAULT_CV_COLOR, normalizeColor } from "@/lib/cv-colors";
+import { DEFAULT_ORDER, MAX_INTERETS, PROFIL_MAX, isFontId, isTemplateId, normalizeHidden, normalizeOrder, type FontId, type HideableId, type SectionId, type TemplateId } from "@/lib/cv-templates";
 // Modèle de données du CV (v2 : entrées multiples) — module pur, partagé client/serveur.
 
 export type CvMode = "local" | "intl";
@@ -74,6 +75,18 @@ export type CvData = {
   sansExperience: boolean;
   /** Couleur principale du CV (#RRGGBB), violet CVafri par défaut. */
   couleur: string;
+  /** Présentation / profil professionnel (300-600 caractères conseillés). */
+  profil: string;
+  /** Centres d'intérêt (8 maximum). */
+  interets: string[];
+  /** Modèle de mise en page. */
+  template: TemplateId;
+  police: FontId;
+  /** Ordre des sections et sections masquées. */
+  ordre: SectionId[];
+  masquees: HideableId[];
+  /** Forme de la photo (mode Local). */
+  photoForme: "rond" | "carre";
 };
 
 export const emptyCv: CvData = {
@@ -91,6 +104,13 @@ export const emptyCv: CvData = {
   ville: "",
   sansExperience: false,
   couleur: DEFAULT_CV_COLOR,
+  profil: "",
+  interets: [],
+  template: "moderne",
+  police: "jakarta",
+  ordre: [...DEFAULT_ORDER],
+  masquees: [],
+  photoForme: "rond",
 };
 
 export const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
@@ -266,5 +286,18 @@ export function normalizeCvData(input: unknown): Omit<CvData, "photo"> & { photo
       }))
     : [];
 
-  return { ...base, experiences, formations, langues, sansExperience: r.sansExperience === true && experiences.length === 0, couleur: normalizeColor(r.couleur) };
+  const interets = Array.isArray(r.interets)
+    ? (r.interets as unknown[]).map((x) => str(x).trim().replace(/\s+/g, " ").slice(0, 40)).filter((x, i, a) => x && a.findIndex((y) => y.toLowerCase() === x.toLowerCase()) === i).slice(0, MAX_INTERETS)
+    : [];
+  return {
+    ...base, experiences, formations, langues, sansExperience: r.sansExperience === true && experiences.length === 0, couleur: normalizeColor(r.couleur),
+    profil: str(r.profil).slice(0, PROFIL_MAX + 200),
+    interets,
+    // Les CV existants (sans modèle enregistré) restent en « Moderne ».
+    template: isTemplateId(r.template) ? r.template : "moderne",
+    police: isFontId(r.police) ? r.police : "jakarta",
+    ordre: normalizeOrder(r.ordre),
+    masquees: normalizeHidden(r.masquees),
+    photoForme: r.photoForme === "carre" ? "carre" : "rond",
+  };
 }

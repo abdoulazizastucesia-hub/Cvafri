@@ -54,6 +54,7 @@ export type Feature =
   | "email"
   | "word"
   | "color"
+  | "template"
   | "tracker"
   | "checklist"
   | "adapter";
@@ -65,6 +66,7 @@ export const FEATURE_COPY: Record<Feature, { title: string; text: string }> = {
   email: { title: "Les mails de candidature sont inclus dans Pro", text: "Rédige des mails de candidature illimités avec Pro ou le Pass Candidature." },
   word: { title: "L'export Word est inclus dans Pro", text: "Ton export PDF reste gratuit. Pour télécharger en Word (.docx), passe à Pro ou prends le Pass Candidature." },
   color: { title: "Les couleurs personnalisées sont incluses dans Pro", text: "L'offre Gratuite utilise le violet CVafri. Choisis ta couleur avec Pro ou le Pass Candidature." },
+  template: { title: "Ce modèle de CV est inclus dans Pro", text: "L'offre Gratuite inclut les modèles Moderne et Minimal ATS. Débloque Classique, Élégant, Créatif et Exécutif avec Pro ou le Pass Candidature." },
   tracker: { title: "Le tracker est inclus dans Pro", text: "Suis toutes tes candidatures avec Pro ou le Pass Candidature." },
   checklist: { title: "La checklist est incluse dans Pro", text: "Prépare tes dossiers avec la checklist, incluse dans Pro et le Pass Candidature." },
   adapter: { title: "Adapter ton CV est inclus dans Pro", text: "Adapte ton CV à chaque offre avec Pro ou le Pass Candidature." },

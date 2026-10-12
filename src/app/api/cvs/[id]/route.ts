@@ -4,7 +4,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { parseCvSave } from "@/lib/validation";
 import { fromDbMode, getOwnedCv, toCvData, toDbFields } from "@/lib/cvs";
 import { jsonError, readJson, safe } from "@/lib/api";
-import { colorAllowed, upsellResponse } from "@/lib/entitlements";
+import { colorAllowed, templateAllowed, upsellResponse } from "@/lib/entitlements";
 
 type Ctx = { params: { id: string } };
 
@@ -27,6 +27,7 @@ export async function PUT(req: Request, { params }: Ctx) {
     const existing = await prisma.cv.findFirst({ where: { id: params.id, userId: user.id }, select: { titleLocked: true } });
     if (!existing) return jsonError("CV introuvable.", 404);
     if (!(await colorAllowed(user.id, parsed.data.data.couleur))) return upsellResponse("color");
+    if (!(await templateAllowed(user.id, parsed.data.data.template))) return upsellResponse("template");
     const { title, ...rest } = toDbFields(parsed.data);
     // Titre fixé (ex. version adaptée) : conservé sauf si un nouveau titre est explicitement envoyé.
     await prisma.cv.updateMany({

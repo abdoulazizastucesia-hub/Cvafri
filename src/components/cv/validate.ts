@@ -17,7 +17,7 @@ function checkDates(e: CvErrors, prefix: string, x: { debut: string; fin: string
   if (!x.enCours && isPartialDate(x.debut) && isPartialDate(x.fin) && dateKey(x.fin).slice(0, 7) < dateKey(x.debut).slice(0, 7)) e[`${prefix}-fin`] = "La date de fin doit être après la date de début.";
 }
 
-/** Erreurs d'une étape (0 Identité, 1 Formation, 2 Expériences, 3 Compétences, 4 Langues, 5 Poste visé). */
+/** Erreurs d'une étape (0 Identité, 1 Formation, 2 Expériences, 3 Compétences, 4 Langues & intérêts, 5 Profil (poste visé + présentation)). */
 export function validateStep(step: number, d: CvData): CvErrors {
   const e: CvErrors = {};
   switch (step) {
@@ -74,7 +74,7 @@ export function firstInvalidStep(d: CvData, upTo = STEP_COUNT): { step: number; 
   return null;
 }
 
-export const STEP_NAMES = ["Identité", "Formation", "Expériences", "Compétences", "Langues", "Poste visé"];
+export const STEP_NAMES = ["Identité", "Formation", "Expériences", "Compétences", "Langues & intérêts", "Profil"];
 
 /** Toutes les erreurs du CV (validation finale). */
 export function validateCv(d: CvData): { step: number; field: string; message: string }[] {

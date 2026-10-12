@@ -1,9 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans, Instrument_Serif, IBM_Plex_Mono } from "next/font/google";
+import { Plus_Jakarta_Sans, Instrument_Serif, IBM_Plex_Mono, Inter, Lora, Roboto } from "next/font/google";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
 const instrument = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--font-instrument", display: "swap" });
+// Polices des modèles de CV (chargées à la demande, pas de préchargement global).
+const inter = Inter({ subsets: ["latin"], weight: ["400", "700"], variable: "--font-inter", display: "swap", preload: false });
+const lora = Lora({ subsets: ["latin"], weight: ["400", "700"], style: ["normal", "italic"], variable: "--font-lora", display: "swap", preload: false });
+const roboto = Roboto({ subsets: ["latin"], weight: ["400", "700"], style: ["normal", "italic"], variable: "--font-roboto", display: "swap", preload: false });
 const plexMono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-plex-mono", display: "swap" });
 
 export const metadata: Metadata = {
@@ -15,7 +19,7 @@ export const viewport: Viewport = { themeColor: "#6236E8", width: "device-width"
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr" className={`${jakarta.variable} ${instrument.variable} ${plexMono.variable}`}>
+    <html lang="fr" className={`${jakarta.variable} ${instrument.variable} ${plexMono.variable} ${inter.variable} ${lora.variable} ${roboto.variable}`}>
       <body className="font-sans">{children}</body>
     </html>
   );

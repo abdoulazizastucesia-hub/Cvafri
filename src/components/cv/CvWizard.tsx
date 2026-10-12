@@ -15,6 +15,9 @@ import { ColorPicker } from "./ColorPicker";
 import { ScaledA4 } from "./ScaledA4";
 import { Sheet } from "@/components/ui/Sheet";
 import { CvPreview } from "./CvPreview";
+import { DesignPanel, InteretsField, ProfilField, TemplatePicker } from "./CvDesign";
+import { defaultTemplateFor, isFreeTemplate } from "@/lib/cv-templates";
+import { usePlan } from "@/components/pricing/PlanContext";
 import { ExperiencesEditor, FieldError, FormationsEditor, LanguesEditor, ReqMark } from "./CvEntryEditors";
 import { firstInvalidStep, validateStep, type CvErrors } from "./validate";
 import { OFFER_KEY } from "@/lib/templates/sample-offer";
@@ -51,13 +54,13 @@ const steps: { title: string; sub: string; icon: LucideIcon; heading: string; in
     fields: [{ key: "competences", label: "Compétences (séparées par des virgules)", placeholder: "Ex. : Excel, Sage, Fiscalité, Gestion de projet", icon: Star, textarea: true, required: true }],
   },
   {
-    title: "Langues", sub: "Langues parlées et écrites", icon: Languages, kind: "langues",
-    heading: "Langues", intro: "Langues internationales et nationales — un vrai atout", section: "Langues",
+    title: "Langues", sub: "Langues et centres d'intérêt", icon: Languages, kind: "langues",
+    heading: "Langues & intérêts", intro: "Langues internationales et nationales, puis ce qui vous passionne", section: "Langues",
     fields: [],
   },
   {
-    title: "Poste visé", sub: "Le poste que vous visez", icon: Target, kind: "fields",
-    heading: "Poste visé", intro: "Pour orienter votre CV vers la bonne offre", section: "Objectif et informations",
+    title: "Profil", sub: "Poste visé et présentation", icon: Target, kind: "fields",
+    heading: "Profil", intro: "Le poste visé et une courte présentation : les premières lignes lues par le recruteur", section: "Poste visé et présentation",
     fields: [
       { key: "posteVise", label: "Intitulé du poste visé", placeholder: "Ex. : Analyste financier", icon: Target, required: true },
       { key: "ville", label: "Ville, Pays", placeholder: "Ex. : Abidjan, Côte d'Ivoire", icon: MapPin },
@@ -73,6 +76,7 @@ const MAX_PHOTO = 2 * 1024 * 1024;
 export function CvWizard({ initial = null }: { initial?: WizardInitial }) {
   const router = useRouter();
   const [step, setStep] = useState(0);
+  const { paid } = usePlan();
   const [mode, setMode] = useState<CvMode>(initial?.mode ?? "local");
   const [data, setData] = useState<CvData>(() => ({ ...emptyCv, ...normalizeCvData(initial?.data ?? {}), photo: initial?.data?.photo ?? "" }));
   const [errors, setErrors] = useState<CvErrors>({});
@@ -217,6 +221,13 @@ export function CvWizard({ initial = null }: { initial?: WizardInitial }) {
       return n;
     });
     if (k === "photo" && errors.photo) setErrors((e) => ({ ...e, photo: "" }));
+  };
+
+  /** Changement de mode : si le modèle est encore celui par défaut de l'ancien mode, on prend celui du nouveau (International → Minimal ATS). */
+  const changeMode = (m: CvMode) => {
+    if (m === mode) return;
+    if (data.template === defaultTemplateFor(mode) && (paid || isFreeTemplate(defaultTemplateFor(m)))) update("template", defaultTemplateFor(m));
+    setMode(m);
   };
 
   // Revalidation en direct de l'étape affichée dès que ses erreurs ont été montrées une fois.
@@ -376,7 +387,7 @@ export function CvWizard({ initial = null }: { initial?: WizardInitial }) {
         </aside>
 
         {/* Formulaire */}
-        <main id="wizard-form" className="px-4 pb-32 pt-4 sm:px-6 sm:py-5 sm:pb-32 lg:pb-5">
+        <main id="wizard-form" className="min-w-0 px-4 pb-32 pt-4 sm:px-6 sm:py-5 sm:pb-32 lg:pb-5">
           {done ? (
             <CompletionPanel
               name={[data.prenom, data.nom].filter(Boolean).join(" ")}
@@ -396,9 +407,11 @@ export function CvWizard({ initial = null }: { initial?: WizardInitial }) {
                   <p className="shrink-0 text-[12.5px] text-ink-secondary" data-testid="required-legend"><span aria-hidden="true" className="font-bold text-danger">*</span> Champs obligatoires</p>
                 </div>
                 <div className="mt-3 space-y-3">
+                  {step === 0 && <div className="-mx-1 mb-2 rounded-xl border border-[#ECE9F2] bg-surface/60 p-2.5 sm:mx-0"><TemplatePicker value={data.template} onChange={(t) => update("template", t)} mode={mode} couleur={data.couleur} /></div>}
                   {current.kind === "experiences" && <ExperiencesEditor value={data.experiences} onChange={(v) => update("experiences", v)} errors={errors} sansExperience={data.sansExperience} onSansExperience={(v) => update("sansExperience", v)} />}
                   {current.kind === "formations" && <FormationsEditor value={data.formations} onChange={(v) => update("formations", v)} errors={errors} />}
                   {current.kind === "langues" && <LanguesEditor value={data.langues} onChange={(v) => update("langues", v)} errors={errors} />}
+                  {current.kind === "langues" && <div className="border-t border-[#ECE9F2] pt-4"><InteretsField value={data.interets} onChange={(v) => update("interets", v)} /></div>}
                   {current.fields.filter((f) => !(f.localOnly && mode === "intl")).map((f) => (
                     <div key={f.key} className="flex gap-4">
                       <f.icon size={24} strokeWidth={1.4} className="mt-[22px] hidden shrink-0 text-primary-deep sm:block" />
@@ -430,6 +443,7 @@ export function CvWizard({ initial = null }: { initial?: WizardInitial }) {
                       </div>
                     </div>
                   ))}
+                  {step === 5 && <ProfilField value={data.profil} onChange={(v) => update("profil", v)} />}
                   {step === 0 && mode === "local" && (
                     <div className="flex gap-4">
                       <Camera size={24} strokeWidth={1.4} className="mt-[22px] hidden shrink-0 text-primary-deep sm:block" />
@@ -466,7 +480,7 @@ export function CvWizard({ initial = null }: { initial?: WizardInitial }) {
                   key={m.id}
                   role="radio"
                   aria-checked={mode === m.id}
-                  onClick={() => setMode(m.id)}
+                  onClick={() => changeMode(m.id)}
                   className={cn("focus-ring flex h-12 items-center justify-center gap-2 px-2 text-[14px] font-medium leading-tight transition-colors sm:h-10 sm:gap-2.5", mode === m.id ? "bg-primary text-white" : "bg-white text-ink hover:bg-surface")}
                 >
                   <m.icon size={18} className={mode === m.id && m.id === "local" ? "fill-white text-primary" : ""} /> {m.label}
@@ -520,17 +534,26 @@ export function CvWizard({ initial = null }: { initial?: WizardInitial }) {
             <RefreshCw size={17} className="text-primary-deep" />
             <span className="rounded-md border border-[#E8E5EF] px-2 py-1 text-[11px] font-medium">{mode === "local" ? "Mode Local Afrique" : "International ATS"}</span>
           </div>
-          <div className="mx-auto mt-3 max-w-[430px]">
+          <div className="mx-auto mt-3 max-w-[460px]">
             <div className="mb-3"><ColorPicker value={data.couleur} onChange={setColor} /></div>
-            <CvPreview data={data} mode={mode} />
+            <details className="group mb-3 rounded-xl border border-[#ECE9F2] bg-white" data-testid="design-desktop">
+              <summary className="focus-ring flex min-h-[44px] cursor-pointer list-none items-center justify-between rounded-xl px-3 text-[14px] font-semibold">Personnaliser la mise en page <span className="text-primary-deep transition group-open:rotate-180">▾</span></summary>
+              <div className="px-3 pb-3"><DesignPanel data={data} update={update} mode={mode} /></div>
+            </details>
+            <div className="overflow-hidden rounded-xl shadow-[0_10px_40px_-12px_rgba(76,47,175,0.35)]"><ScaledA4 base={595}><CvPreview data={data} mode={mode} /></ScaledA4></div>
           </div>
         </section>
       </div>
       <Sheet open={sheet} onClose={() => setSheet(false)} full title="Aperçu de ton CV" testid="preview-sheet"
         footer={<div className="flex gap-2"><button onClick={exportDocx} disabled={exportingDocx} className="focus-ring inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-xl border border-primary/50 text-[15px] font-semibold text-primary-deep">{exportingDocx ? <Loader2 size={18} className="animate-spin" /> : <FileText size={18} />} Word</button><button onClick={exportPdf} disabled={exporting} className="focus-ring inline-flex h-12 flex-[2] items-center justify-center gap-2 rounded-xl bg-primary text-[15px] font-semibold text-white shadow-glow">{exporting ? <Loader2 size={18} className="animate-spin" /> : <Download size={18} />} Télécharger PDF</button></div>}>
         <p className="mb-3 inline-flex rounded-md border border-[#E8E5EF] px-2 py-1 text-[12.5px] font-medium">{mode === "local" ? "Mode Local Afrique" : "International ATS"}</p>
+        <div className="mb-3"><TemplatePicker value={data.template} onChange={(t) => update("template", t)} mode={mode} couleur={data.couleur} /></div>
         <div className="mb-4"><ColorPicker value={data.couleur} onChange={setColor} idPrefix="sheet-color" /></div>
-        <ScaledA4><CvPreview data={data} mode={mode} /></ScaledA4>
+        <details className="group mb-4 rounded-xl border border-[#ECE9F2] bg-white" data-testid="design-sheet">
+          <summary className="focus-ring flex min-h-[48px] cursor-pointer list-none items-center justify-between rounded-xl px-3 text-[15px] font-semibold">Police, photo et sections <span className="text-primary-deep transition group-open:rotate-180">▾</span></summary>
+          <div className="px-3 pb-3"><DesignPanel data={data} update={update} mode={mode} /></div>
+        </details>
+        <ScaledA4 base={595}><CvPreview data={data} mode={mode} /></ScaledA4>
       </Sheet>
       <AnimatePresence>
         {toast && (

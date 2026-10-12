@@ -3,8 +3,10 @@ import {
   AlignmentType, BorderStyle, Document, ExternalHyperlink, HeadingLevel, ImageRun, Packer, Paragraph, ShadingType, TabStopType, TextRun,
   type IParagraphOptions, type ParagraphChild,
 } from "docx";
-import { bare, cvPalette } from "@/lib/cv-colors";
-import { formatPeriod, formationTitle, langueDots, langueLabel, missionsList, skillsList, sortFormations, type CvData, type CvMode } from "@/components/cv/types";
+import { bare } from "@/lib/cv-colors";
+import type { CvData, CvMode } from "@/components/cv/types";
+import { buildCvView } from "@/lib/cv-view";
+import { FONTS, type TemplateId } from "@/lib/cv-templates";
 import { LETTER_TYPES, generateLetter, type LetterDoc, type LetterType } from "@/lib/templates/letters";
 import { EMAIL_TYPES, generateEmail, type EmailDoc, type EmailType } from "@/lib/templates/emails";
 import type { Fields, Tone } from "@/lib/templates/common";
@@ -67,77 +69,112 @@ function photoRun(dataUrl: string): ImageRun | null {
   }
 }
 
-/** CV Word : mêmes sections et même ordre que le PDF ; photo uniquement en mode Local. */
+/** Styles Word d'un modèle de CV (police, titres). */
+function cvStyles(tpl: TemplateId, font: string, accent: string, heading: string) {
+  const center = tpl === "classique";
+  const inkHeads = tpl === "minimal" || tpl === "executif";
+  const headColor = inkHeads ? (tpl === "executif" ? heading : INK) : heading;
+  const rule = tpl === "minimal" || tpl === "executif" ? { style: BorderStyle.SINGLE, size: 4, color: "DCDCE6", space: 2 } : { style: BorderStyle.SINGLE, size: 8, color: accent, space: 2 };
+  const titleSize = tpl === "executif" ? 60 : tpl === "minimal" ? 40 : 44;
+  return {
+    default: { document: { run: { font, size: 20, color: INK }, paragraph: { spacing: { after: 40, line: 276 } } } },
+    paragraphStyles: [
+      { id: "Title", name: "Title", basedOn: "Normal", next: "Normal", quickFormat: true, run: { font, size: titleSize, bold: true, color: tpl === "elegant" ? heading : INK }, paragraph: { spacing: { after: 40 } } },
+      { id: "Subtitle", name: "Subtitle", basedOn: "Normal", next: "Normal", quickFormat: true, run: { font, size: 22, color: heading, allCaps: tpl !== "minimal" && tpl !== "creatif" }, paragraph: { spacing: { after: 80 } } },
+      {
+        id: "Heading1", name: "Heading 1", basedOn: "Normal", next: "Normal", quickFormat: true,
+        run: { font, size: tpl === "executif" ? 19 : 22, bold: true, color: headColor, allCaps: tpl !== "creatif" },
+        paragraph: { spacing: { before: 260, after: 100 }, keepNext: true, ...(center ? { alignment: AlignmentType.CENTER } : {}), ...(tpl === "creatif" ? {} : { border: { bottom: rule } }) },
+      },
+      { id: "Heading2", name: "Heading 2", basedOn: "Normal", next: "Normal", quickFormat: true, run: { font, size: 21, bold: true, color: INK }, paragraph: { spacing: { before: 120, after: 20 }, keepNext: true } },
+    ],
+  };
+}
+
+/**
+ * CV Word : le modèle choisi est reproduit sur une seule colonne (en-tête et titres propres à chaque modèle),
+ * dans l'ordre de lecture ATS : en-tête, présentation, puis les sections dans l'ordre choisi (barre latérale à la fin).
+ * Photo uniquement en mode Local.
+ */
 export async function renderCvDocx(input: CvData, mode: CvMode): Promise<Buffer> {
   const local = mode === "local";
   const data = local ? input : { ...input, photo: "", nationalite: "" };
-  const fullName = [data.prenom, data.nom].map((x) => x.trim()).filter(Boolean).join(" ") || "Prénom Nom";
+  const v = buildCvView(data, mode);
+  const tpl = v.template;
+  const fullName = v.name || "Prénom Nom";
   const out: Paragraph[] = [];
-  const pal = cvPalette(data.couleur);
-  const ACC = bare(pal.accent), HEAD = bare(pal.heading), OFF = bare(pal.dotOff), TXT = bare(pal.headerText);
-  // Bandeau d'en-tête : paragraphes ombrés (pas de tableau, texte sélectionnable), texte blanc ou foncé selon la luminance.
-  const band = { shading: { type: ShadingType.CLEAR, color: "auto", fill: ACC }, indent: { left: 0, right: 0 } };
-
+  const ACC = bare(v.pal.accent), HEAD = bare(v.pal.heading), OFF = bare(v.pal.dotOff), TXT = bare(v.pal.headerText);
   const photo = local ? photoRun(data.photo) : null;
-  if (photo) out.push(p([photo], { ...band, alignment: AlignmentType.CENTER, spacing: { before: 0, after: 0 }, border: { top: { style: BorderStyle.SINGLE, size: 48, color: ACC, space: 0 } } }));
-  out.push(new Paragraph({ heading: HeadingLevel.TITLE, ...band, alignment: AlignmentType.CENTER, spacing: { before: 0, after: 0 }, ...(photo ? {} : { border: { top: { style: BorderStyle.SINGLE, size: 48, color: ACC, space: 0 } } }), children: [new TextRun({ text: fullName, color: TXT })] }));
-  out.push(new Paragraph({ style: "Subtitle", ...band, alignment: AlignmentType.CENTER, spacing: { before: 0, after: 200 }, border: { bottom: { style: BorderStyle.SINGLE, size: 48, color: ACC, space: 0 } }, children: [new TextRun({ text: data.posteVise.trim() || " ", color: TXT })] }));
-  const contact = [data.ville, data.email, data.telephone].map((x) => x.trim()).filter(Boolean);
-  if (contact.length) out.push(p([t(contact.join("  |  "), { color: MUTED, size: 20 })], { spacing: { after: 120 } }));
+  const contact = v.infos.filter((i) => i.kind !== "nationalite").map((i) => i.value);
+  const centered = tpl === "moderne" || tpl === "classique";
+  const align = centered ? { alignment: AlignmentType.CENTER } : {};
 
-  const formations = sortFormations(data.formations);
-  if (formations.length) {
-    out.push(h1("Formation"));
-    for (const f of formations) {
-      out.push(titleWithPeriod(formationTitle(f), formatPeriod(f), HEAD));
-      const place = [f.etablissement, f.ville].map((x) => x.trim()).filter(Boolean).join(", ");
-      if (place) out.push(p([t(place, { color: MUTED })]));
-      const extra = [f.specialite.trim(), f.mention.trim() && `Mention ${f.mention.trim()}`].filter(Boolean).join(" — ");
-      if (extra) out.push(p([t(extra, { color: MUTED })]));
+  if (tpl === "moderne") {
+    // Bandeau : paragraphes ombrés (pas de tableau, texte sélectionnable), texte blanc ou foncé selon la luminance.
+    const band = { shading: { type: ShadingType.CLEAR, color: "auto", fill: ACC }, indent: { left: 0, right: 0 } };
+    const top = { border: { top: { style: BorderStyle.SINGLE, size: 48, color: ACC, space: 0 } } };
+    if (photo) out.push(p([photo], { ...band, ...align, spacing: { before: 0, after: 0 }, ...top }));
+    out.push(new Paragraph({ heading: HeadingLevel.TITLE, ...band, ...align, spacing: { before: 0, after: 0 }, ...(photo ? {} : top), children: [new TextRun({ text: fullName, color: TXT })] }));
+    out.push(new Paragraph({ style: "Subtitle", ...band, ...align, spacing: { before: 0, after: v.profil ? 0 : 200 }, ...(v.profil ? {} : { border: { bottom: { style: BorderStyle.SINGLE, size: 48, color: ACC, space: 0 } } }), children: [new TextRun({ text: v.role || " ", color: TXT })] }));
+    if (v.profil) out.push(p([t(v.profil, { color: TXT, size: 19 })], { ...band, ...align, spacing: { before: 60, after: 200 }, border: { bottom: { style: BorderStyle.SINGLE, size: 48, color: ACC, space: 0 } } }));
+  } else {
+    if (tpl === "classique") out.push(p([], { border: { top: { style: BorderStyle.SINGLE, size: 24, color: HEAD, space: 1 } }, spacing: { after: 120 } }));
+    if (photo) out.push(p([photo], { ...align, spacing: { after: 80 } }));
+    out.push(new Paragraph({ heading: HeadingLevel.TITLE, ...align, children: [new TextRun(tpl === "classique" ? fullName.toUpperCase() : fullName)] }));
+    if (v.role) out.push(new Paragraph({ style: "Subtitle", ...align, children: [new TextRun(v.role)] }));
+    if (tpl === "creatif") out.push(p([], { border: { bottom: { style: BorderStyle.SINGLE, size: 18, color: ACC, space: 1 } }, spacing: { after: 60 } }));
+    if (tpl === "executif") out.push(p([], { border: { bottom: { style: BorderStyle.SINGLE, size: 12, color: INK, space: 1 } }, spacing: { after: 60 } }));
+    if (contact.length) out.push(p([t(contact.join(tpl === "classique" ? "  ·  " : "  |  "), { color: MUTED, size: 18 })], { ...align, spacing: { after: 100 } }));
+    if (v.profil) out.push(p([t(v.profil, { color: tpl === "executif" ? INK : MUTED, italics: tpl === "classique" })], { ...align, spacing: { after: 120 } }));
+  }
+  if (tpl === "moderne" && contact.length) out.push(p([t(contact.join("  |  "), { color: MUTED, size: 18 })], { spacing: { after: 120 } }));
+
+  const order = [...v.main, ...v.side];
+  for (const id of order) {
+    out.push(h1(v.titles[id]));
+    switch (id) {
+      case "formations":
+        for (const f of v.formations) {
+          out.push(titleWithPeriod(f.title, f.period, HEAD));
+          if (f.place) out.push(p([t(f.place, { color: MUTED })]));
+          if (f.extra) out.push(p([t(f.extra, { color: MUTED })]));
+        }
+        break;
+      case "experiences":
+        for (const e of v.experiences) {
+          out.push(titleWithPeriod(e.title || "Poste", e.period, HEAD));
+          if (e.org) out.push(p([t(e.org, { color: MUTED, italics: true })]));
+          for (const m of e.missions) out.push(new Paragraph({ bullet: { level: 0 }, children: [new TextRun(m)] }));
+        }
+        break;
+      case "competences":
+        if (tpl === "minimal" || tpl === "classique" || tpl === "executif") out.push(p(v.skills.join("  ·  ")));
+        else for (const k of v.skills) out.push(new Paragraph({ bullet: { level: 0 }, children: [new TextRun(k)] }));
+        break;
+      case "langues":
+        for (const l of v.langues) {
+          out.push(new Paragraph({
+            tabStops: [{ type: TabStopType.LEFT, position: 2600 }],
+            children: tpl === "minimal"
+              ? [t(l.nom, { bold: true }), t(` — ${l.label}`, { color: MUTED })]
+              : [t(l.nom, { bold: true }), t("\t"), t("●".repeat(l.dots), { color: ACC }), t("●".repeat(5 - l.dots), { color: OFF }), t(`  ${l.label}`, { color: MUTED })],
+          }));
+        }
+        break;
+      case "interets":
+        out.push(p(v.interets.join("  ·  ")));
+        break;
+      case "infos":
+        for (const i of v.infos) {
+          if (i.kind === "email") out.push(p([t(`${i.label} : `, { bold: true }), new ExternalHyperlink({ link: `mailto:${i.value}`, children: [t(i.value, { color: HEAD })] })]));
+          else out.push(p([t(`${i.label} : `, { bold: true }), t(i.value)]));
+        }
+        break;
     }
   }
 
-  if (data.experiences.length) {
-    out.push(h1("Expériences professionnelles"));
-    for (const e of data.experiences) {
-      out.push(titleWithPeriod(e.poste.trim() || "Poste", formatPeriod(e), HEAD));
-      const where = [e.entreprise, e.lieu].map((x) => x.trim()).filter(Boolean).join(" — ");
-      if (where) out.push(p([t(where, { color: MUTED, italics: true })]));
-      for (const m of missionsList(e.missions)) out.push(new Paragraph({ bullet: { level: 0 }, children: [new TextRun(m)] }));
-    }
-  }
-
-  const skills = skillsList(data.competences);
-  if (skills.length) {
-    out.push(h1("Compétences clés"));
-    for (const k of skills) out.push(new Paragraph({ bullet: { level: 0 }, children: [new TextRun(k)] }));
-  }
-
-  const langues = data.langues.filter((l) => l.nom.trim());
-  if (langues.length) {
-    out.push(h1("Langues"));
-    for (const l of langues) {
-      const n = langueDots(l);
-      out.push(new Paragraph({
-        tabStops: [{ type: TabStopType.LEFT, position: 2600 }],
-        children: [
-          t(l.nom.trim(), { bold: true }),
-          t("\t"),
-          t("●".repeat(n), { color: ACC }),
-          t("●".repeat(5 - n), { color: OFF }),
-          t(`  ${langueLabel(l)}`, { color: MUTED }),
-        ],
-      }));
-    }
-  }
-
-  out.push(h1("Infos personnelles"));
-  if (local && data.nationalite.trim()) out.push(p([t("Nationalité : ", { bold: true }), t(data.nationalite.trim())]));
-  if (data.ville.trim()) out.push(p([t("Ville : ", { bold: true }), t(data.ville.trim())]));
-  if (data.email.trim()) out.push(p([t("E-mail : ", { bold: true }), new ExternalHyperlink({ link: `mailto:${data.email.trim()}`, children: [t(data.email.trim(), { color: HEAD })] })]));
-  if (data.telephone.trim()) out.push(p([t("Téléphone : ", { bold: true }), t(data.telephone.trim())]));
-
-  const doc = new Document({ ...meta(`CV ${fullName}`, makeStyles(ACC, HEAD)), sections: [section(out)] });
+  const font = FONTS[data.police]?.docx ?? "Calibri";
+  const doc = new Document({ ...meta(`CV ${fullName}`), styles: cvStyles(tpl, font, ACC, HEAD), sections: [section(out)] });
   return Packer.toBuffer(doc);
 }
 

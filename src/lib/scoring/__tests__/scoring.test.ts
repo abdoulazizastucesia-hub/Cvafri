@@ -10,6 +10,8 @@ const awa: CvData = {
   ...emptyCv,
   nom: "Ouédraogo", prenom: "Awa", email: "awa.ouedraogo@exemple.bf", telephone: "+226 70 12 34 56",
   posteVise: "Analyste financière", ville: "Ouagadougou, Burkina Faso", nationalite: "Burkinabè", photo: "data:image/png;base64,AAAA",
+  profil: "Analyste financière avec 4 ans d'expérience en banque et en cabinet au Burkina Faso. Maîtrise du SYSCOHADA, de la modélisation financière sous Excel et du reporting de gestion. J'ai automatisé le reporting mensuel et réduit de 30 % les délais de clôture. Rigoureuse et curieuse, je souhaite rejoindre une banque en croissance.",
+  interets: ["Lecture", "Bénévolat", "Football"],
   competences: "Excel, Sage, Fiscalité, Contrôle de gestion, Reporting, SYSCOHADA, Power BI",
   experiences: [
     { id: "e1", poste: "Assistante comptable", entreprise: "Coris Bank International", lieu: "Ouagadougou", debut: "2022-09", fin: "", enCours: true,
@@ -149,5 +151,31 @@ describe("agrégation duale", () => {
     expect(a.match).not.toBeNull();
     expect(a.global).toBe(aggregate(a.ats.score, a.match!.score));
     expect(analyze(awa, "local", "trop court", "", NOW).match).toBeNull();
+  });
+});
+
+describe("présentation, centres d'intérêt et modèles (ATS)", () => {
+  const st = (cv: CvData, id: string) => computeAts(cv, "local", NOW).checks.find((c) => c.id === id)?.status;
+  it("récompense une présentation de 300 à 600 caractères", () => {
+    expect(st(awa, "profil")).toBe("pass");
+    expect(st({ ...awa, profil: "Analyste financière motivée." }, "profil")).toBe("warn");
+    expect(st({ ...awa, profil: "x".repeat(700) }, "profil")).toBe("warn");
+    expect(st({ ...awa, profil: "" }, "profil")).toBe("fail");
+    expect(computeAts(awa, "local", NOW).score).toBeGreaterThan(computeAts({ ...awa, profil: "" }, "local", NOW).score);
+  });
+  it("les centres d'intérêt sont un bonus, jamais une pénalité", () => {
+    expect(st(awa, "interets")).toBe("pass");
+    expect(st({ ...awa, interets: [] }, "interets")).toBeUndefined();
+    expect(st({ ...awa, interets: ["a", "b", "c", "d", "e", "f", "g"] }, "interets")).toBe("warn");
+  });
+  it("la présentation compte dans le matching et la longueur", () => {
+    const sans = computeAts({ ...awa, profil: "" }, "local", NOW).wordCount;
+    expect(computeAts(awa, "local", NOW).wordCount).toBeGreaterThan(sans + 40);
+  });
+  it("format : une colonne = sûr, colonnes = avertissement", () => {
+    expect(st({ ...awa, template: "minimal" }, "format")).toBe("pass");
+    expect(st({ ...awa, template: "moderne" }, "format")).toBe("pass");
+    expect(st({ ...awa, template: "elegant" }, "format")).toBe("warn");
+    expect(st({ ...awa, template: "creatif" }, "format")).toBe("warn");
   });
 });

@@ -2,6 +2,7 @@ import { z } from "zod";
 import { CECR, NIVEAUX_FORMATION, NIVEAUX_LANGUE, normalizeCvData, type CvData } from "@/components/cv/types";
 import { STEP_NAMES, validateCv } from "@/components/cv/validate";
 import { DEFAULT_CV_COLOR } from "@/lib/cv-colors";
+import { FONT_IDS, MAX_INTERETS, PROFIL_MAX, SECTION_IDS, TEMPLATE_IDS } from "@/lib/cv-templates";
 
 export const loginSchema = z.object({
   email: z.string().trim().toLowerCase().email("Adresse e-mail invalide."),
@@ -89,6 +90,13 @@ export const cvDataSchema = z.preprocess(
     ville: short(),
     sansExperience: z.boolean().default(false),
     couleur: z.string().regex(/^#[0-9A-Fa-f]{6}$/, "Couleur invalide (#RRGGBB).").default(DEFAULT_CV_COLOR),
+    profil: z.string().max(PROFIL_MAX + 200, `Présentation : ${PROFIL_MAX} caractères conseillés au maximum.`).default(""),
+    interets: z.array(z.string().max(40)).max(MAX_INTERETS, `${MAX_INTERETS} centres d'intérêt maximum.`).default([]),
+    template: z.enum(TEMPLATE_IDS).default("moderne"),
+    police: z.enum(FONT_IDS).default("jakarta"),
+    ordre: z.array(z.enum(SECTION_IDS)).default([]),
+    masquees: z.array(z.enum(["profil", ...SECTION_IDS])).default([]),
+    photoForme: z.enum(["rond", "carre"]).default("rond"),
   })
 );
 
