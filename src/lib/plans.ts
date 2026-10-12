@@ -67,7 +67,8 @@ export type Feature =
   | "template"
   | "tracker"
   | "checklist"
-  | "adapter";
+  | "adapter"
+  | "scanner"; // Premium uniquement
 
 export const FEATURE_COPY: Record<Feature, { title: string; text: string }> = {
   cv: { title: "Ton CV gratuit est déjà créé", text: "L'offre Gratuite inclut 1 CV. Passe à Pro ou prends le Pass Candidature pour créer des CV illimités." },
@@ -80,6 +81,7 @@ export const FEATURE_COPY: Record<Feature, { title: string; text: string }> = {
   tracker: { title: "Le tracker est inclus dans Pro", text: "Suis toutes tes candidatures avec Pro ou le Pass Candidature." },
   checklist: { title: "La checklist est incluse dans Pro", text: "Prépare tes dossiers avec la checklist, incluse dans Pro et le Pass Candidature." },
   adapter: { title: "Adapter ton CV est inclus dans Pro", text: "Adapte ton CV à chaque offre avec Pro ou le Pass Candidature." },
+  scanner: { title: "Le Scanner d'offre est inclus dans Premium", text: "Photographie ou importe une offre : CVafri en extrait les infos clés et la compare à ton CV. Disponible avec Premium." },
 };
 
 /** Fiches tarifaires affichées (landing, /tarifs). */
@@ -106,6 +108,6 @@ export const PRICING_CARDS = [
     plan: "PREMIUM" as const,
     name: "Premium",
     desc: "Pour aller plus loin, en priorité.",
-    features: ["Tout Pro", "Futures fonctions IA (à venir)", "Support prioritaire"],
+    features: ["Tout Pro", "Scanner d'offre (photo, PDF, texte)", "Futures fonctions IA (à venir)", "Support prioritaire"],
   },
 ];

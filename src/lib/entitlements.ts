@@ -43,6 +43,7 @@ export function upsellResponse(feature: Feature) {
 /** Vérifie un droit ; renvoie une réponse 402 si refusé, sinon null. */
 export async function requireFeature(userId: string, feature: Feature): Promise<Response | null> {
   const { plan } = await planOf(userId);
+  if (feature === "scanner") return plan === "PREMIUM" ? null : upsellResponse(feature);
   if (plan !== "FREE") return null;
   const needsUsage = feature === "cv" || feature === "letter" || feature === "score";
   const usage = needsUsage ? await usageOf(userId) : undefined;

@@ -17,6 +17,7 @@ import {
   Mail,
   Send,
   Target,
+  ScanLine,
   type LucideIcon,
 } from "lucide-react";
 
@@ -31,6 +32,7 @@ export const navItems: NavItem[] = [
   { href: "/dashboard/emails", label: "Mails", icon: CircleUserRound },
   { href: "/dashboard/suivi", label: "Tracker", icon: CircleDot },
   { href: "/dashboard/checklist", label: "Checklist", icon: BadgeCheck },
+  { href: "/dashboard/scanner", label: "Scanner d'offre", icon: ScanLine },
 ];
 
 export type Module = { slug: string; title: string; desc: string; icon: LucideIcon; tag?: string };
@@ -44,5 +46,6 @@ export const modules: Module[] = [
   { slug: "suivi", title: "Tracker candidatures", desc: "Suis tes candidatures, relances et prochains rendez-vous.", icon: Briefcase },
   { slug: "emails", title: "E-mails pro", desc: "Rédige tes e-mails de candidature, relance et remerciement.", icon: Mail },
   { slug: "checklist", title: "Checklist dossier", desc: "Vérifie que ton dossier de candidature est complet avant l'envoi.", icon: ClipboardCheck },
+  { slug: "scanner", title: "Scanner d'offre", desc: "Photographie une offre : infos clés extraites, comparaison avec ton CV et suggestions.", icon: ScanLine, tag: "Premium" },
 ];
 

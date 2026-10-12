@@ -2,6 +2,11 @@
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // pdf.js (Scanner d'offre, côté navigateur) référence le module natif « canvas » de Node : inutile ici.
+  webpack: (config) => {
+    config.resolve.alias = { ...(config.resolve.alias || {}), canvas: false };
+    return config;
+  },
   // L'ancien « Hub » s'appelle désormais « Dashboard » : redirections permanentes des anciens liens.
   async redirects() {
     return [

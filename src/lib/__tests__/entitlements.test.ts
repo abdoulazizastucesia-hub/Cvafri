@@ -79,3 +79,13 @@ describe("annuel = 12 mensualités −30 %", () => {
     expect(OFFERS["pass-7j"]).toMatchObject({ amount: 2000, duration: { days: 7 } });
   });
 });
+
+describe("Scanner d'offre : Premium uniquement", () => {
+  it("refusé à Gratuit, Pass et Pro ; accordé à Premium", async () => {
+    const { can } = await import("../entitlements-core");
+    expect(can("FREE", "scanner")).toBe(false);
+    expect(can("PASS", "scanner")).toBe(false);
+    expect(can("PRO", "scanner")).toBe(false);
+    expect(can("PREMIUM", "scanner")).toBe(true);
+  });
+});

@@ -18,6 +18,7 @@ export type Usage = { cvs: number; letters: number; scoresThisMonth: number };
 
 /** Le compte peut-il utiliser / créer `feature` ? (usage = compteurs actuels) */
 export function can(plan: PlanId, feature: Feature, usage?: Partial<Usage>): boolean {
+  if (feature === "scanner") return plan === "PREMIUM";
   if (isPaid(plan)) return true;
   switch (feature) {
     case "cv":

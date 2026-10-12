@@ -21,6 +21,7 @@ const dayFr = (d: string | null) => (d ? new Date(`${d}T12:00:00`).toLocaleDateS
 
 /** Badge « donnée réelle » affiché sur chaque carte d'outil. */
 function moduleBadge(slug: string, s: HubStats): string | null {
+  if (slug === "scanner") return "Premium";
   switch (slug) {
     case "cv": return s.cvs ? plural(s.cvs, "CV", "CV") : null;
     case "scores": return s.lastReport ? `ATS ${s.lastReport.atsScore}` : null;
@@ -70,7 +71,7 @@ export function HubDashboard({ firstName, cvs, stats }: { firstName: string; cvs
           <motion.article
             key={m.slug}
             {...fade(1 + i)}
-            className="group relative flex flex-col rounded-[14px] border border-[#EEEBF3] bg-white p-4 shadow-[0_2px_10px_rgba(15,18,56,0.04)] transition-shadow hover:shadow-card sm:p-5"
+            className={`${m.slug === "scanner" ? "col-span-2 xl:col-span-4 " : ""}group relative flex flex-col rounded-[14px] border border-[#EEEBF3] bg-white p-4 shadow-[0_2px_10px_rgba(15,18,56,0.04)] transition-shadow hover:shadow-card sm:p-5`}
           >
             <div className="flex items-start justify-between gap-2">
               <span className="grid h-12 w-12 place-items-center rounded-xl bg-primary-tile sm:h-16 sm:w-16 text-primary-deep transition-colors group-hover:bg-primary group-hover:text-white">

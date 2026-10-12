@@ -23,6 +23,7 @@ const ROWS: { label: string; v: [string | boolean, string | boolean, string | bo
   { label: "Adapter son CV à une offre", v: [false, true, true, true] },
   { label: "Tracker de candidatures", v: [false, true, true, true] },
   { label: "Checklist dossier", v: [false, true, true, true] },
+  { label: "Scanner d'offre (photo, PDF, texte)", v: [false, false, false, true] },
   { label: "Futures fonctions IA", v: [false, false, false, "À venir"] },
   { label: "Support prioritaire", v: [false, false, false, true] },
   { label: "Durée", v: ["Pour toujours", "7 jours", "1 mois ou 1 an", "1 mois ou 1 an"] },
