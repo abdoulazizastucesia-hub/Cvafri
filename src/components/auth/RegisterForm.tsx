@@ -27,7 +27,7 @@ export function RegisterForm() {
     if (Object.keys(er).length) return;
     setLoading(true);
     try {
-      const res = await fetch("/api/auth/register", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: form.name, email: form.email, password: form.password }) });
+      const res = await fetch("/api/auth/register", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: form.name, email: form.email, password: form.password, ref: new URLSearchParams(window.location.search).get("ref") ?? undefined }) });
       if (!res.ok) {
         const j = await res.json().catch(() => ({}));
         setFormError(j.error ?? "Inscription impossible.");

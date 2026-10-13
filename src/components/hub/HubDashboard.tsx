@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { InstallApp } from "@/components/pwa/InstallApp";
 import { motion } from "framer-motion";
 import { ArrowRight, Bell, Briefcase, CalendarClock, Crown, Gauge, Plus, Sparkles, Target } from "lucide-react";
 import { usePlan } from "@/components/pricing/PlanContext";
@@ -65,6 +66,7 @@ export function HubDashboard({ firstName, cvs, stats }: { firstName: string; cvs
     <main className="px-4 pb-10 pt-6 sm:px-8 lg:pl-8 lg:pr-9 lg:pt-7">
       <HubTopBar title="Dashboard — choisis ton outil" subtitle="Accède à tous tes outils CVafri en un seul endroit." />
       <UpgradeBanner />
+      <InstallApp className="mt-4" />
 
       <section aria-label="Outils CVafri" className="mt-6 grid grid-cols-2 gap-3 sm:mt-7 sm:gap-[18px] xl:grid-cols-4">
         {modules.map((m, i) => (

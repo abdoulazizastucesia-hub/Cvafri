@@ -7,7 +7,7 @@ import { PricingPlans } from "@/components/pricing/PricingPlans";
 import { getCurrentUser } from "@/lib/auth";
 import { planOf } from "@/lib/entitlements";
 import { paymentsEnabledFor } from "@/lib/payments/config";
-import { PLAN_LABEL } from "@/lib/plans";
+import { PLAN_LABEL, isOfferId } from "@/lib/plans";
 
 export const metadata: Metadata = { title: "Tarifs — CVafri", description: "Gratuit, Pass Candidature 7 jours, Pro et Premium : des offres en FCFA pensées pour les candidats d'Afrique francophone." };
 export const dynamic = "force-dynamic";
@@ -36,7 +36,9 @@ const FAQ = [
   { q: "Pro ou Premium se renouvellent-ils automatiquement ?", a: "Non : chaque paiement couvre une période (1 mois, ou 1 an en annuel avec −30 % pour Pro et Premium). Tu prolonges quand tu veux ; le temps restant est conservé." },
 ];
 
-export default async function TarifsPage() {
+export default async function TarifsPage({ searchParams }: { searchParams: Promise<{ offre?: string }> }) {
+  const { offre } = await searchParams;
+  const initialOffer = offre && isOfferId(offre) ? offre : null;
   const user = await getCurrentUser();
   const plan = user ? await planOf(user.id) : null;
   const account = user && plan ? { loggedIn: true, plan: plan.plan, isAdmin: user.role === "ADMIN" } : null;
@@ -57,8 +59,8 @@ export default async function TarifsPage() {
               </p>
             )}
           </div>
-          <div className="mt-10">
-            <PricingPlans variant="tarifs" account={account} paymentsEnabled={paymentsEnabledFor(user)} />
+          <div id="offres" className="mt-10 scroll-mt-24">
+            <PricingPlans variant="tarifs" account={account} paymentsEnabled={paymentsEnabledFor(user)} initialOffer={initialOffer} />
           </div>
 
           <section aria-labelledby="compare" className="mx-auto mt-14 max-w-5xl sm:mt-20">

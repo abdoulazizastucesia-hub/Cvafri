@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Bell, BellOff, CalendarClock, CheckCheck, FilePenLine, FileText, Gauge, Lightbulb, Loader2, Sparkles, Target, X } from "lucide-react";
+import { CreditCard, Bell, BellOff, CalendarClock, CheckCheck, FilePenLine, FileText, Gauge, Lightbulb, Loader2, Sparkles, Target, X } from "lucide-react";
 import type { Notif, NotifKind } from "@/lib/notifications-core";
 import { helpFor } from "@/lib/help-tips";
 import { cn } from "@/lib/cn";
@@ -40,7 +40,7 @@ function useSmall() {
 }
 const anim = { initial: { opacity: 0, y: -6, scale: 0.98 }, animate: { opacity: 1, y: 0, scale: 1 }, exit: { opacity: 0, y: -6, scale: 0.98 }, transition: { duration: 0.16 } };
 
-const ICONS: Record<NotifKind, typeof Bell> = { relance: CalendarClock, cv: FilePenLine, lettre: FileText, ats: Gauge };
+const ICONS: Record<NotifKind, typeof Bell> = { relance: CalendarClock, cv: FilePenLine, lettre: FileText, ats: Gauge, abonnement: CreditCard };
 const when = (d: string) => {
   const day = d.slice(0, 10);
   return new Date(`${day}T12:00:00`).toLocaleDateString("fr-FR", { day: "2-digit", month: "short" });

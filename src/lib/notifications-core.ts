@@ -1,6 +1,6 @@
 // Construction pure des notifications (testable, sans base de données).
 
-export type NotifKind = "relance" | "cv" | "lettre" | "ats";
+export type NotifKind = "relance" | "cv" | "lettre" | "ats" | "abonnement";
 export type Notif = { key: string; kind: NotifKind; title: string; body: string; href: string; date: string; urgent: boolean; read: boolean };
 
 export type NotifSource = {
@@ -10,6 +10,8 @@ export type NotifSource = {
   letters: { id: string; title: string; createdAt: string }[];
   reports: { id: string; cvId: string | null; cvTitle: string; atsScore: number; tip: string | null; createdAt: string }[];
   read: string[];
+  /** Rappel de renouvellement (J-3, J-1, expiré), calculé côté serveur. */
+  renewal?: { key: string; title: string; body: string; href: string; date: string; urgent: boolean } | null;
 };
 
 export const LOW_ATS = 70;
@@ -22,6 +24,7 @@ export function buildNotifications(s: NotifSource): Notif[] {
   const read = new Set(s.read);
   const today = dayNum(s.today);
   const out: Notif[] = [];
+  if (s.renewal) out.push({ ...s.renewal, kind: "abonnement", read: false });
 
   for (const a of s.applications) {
     if (!a.followUpAt || !ACTIVE.has(a.status)) continue;
@@ -52,10 +55,10 @@ export function buildNotifications(s: NotifSource): Notif[] {
     });
   }
 
-  const rank = (n: Notif) => (n.kind === "relance" ? (n.urgent ? 0 : 1) : 2);
+  const rank = (n: Notif) => (n.kind === "abonnement" ? -1 : n.kind === "relance" ? (n.urgent ? 0 : 1) : 2);
   return out
     .map((n) => ({ ...n, read: read.has(n.key) }))
-    .sort((a, b) => rank(a) - rank(b) || (rank(a) < 2 ? a.date.localeCompare(b.date) : b.date.localeCompare(a.date)))
+    .sort((a, b) => rank(a) - rank(b) || (rank(a) < 2 && rank(a) >= 0 ? a.date.localeCompare(b.date) : b.date.localeCompare(a.date)))
     .slice(0, 20);
 }
 

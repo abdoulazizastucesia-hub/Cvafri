@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo } from "@/components/ui/Logo";
+import { InstallApp } from "@/components/pwa/InstallApp";
 
 const cols = [
   { t: "Produit", l: ["Assistant CV", "Scores ATS", "Lettres & e-mails", "Tracker"] },
@@ -28,6 +29,7 @@ export function Footer() {
             <Link href="/inscription" className="focus-ring mt-6 inline-flex rounded-2xl bg-white px-5 py-3 text-sm font-semibold text-primary hover:bg-primary-muted">
               Commencer gratuitement
             </Link>
+            <InstallApp variant="dark" className="mt-3" />
           </div>
           {cols.map((c) => (
             <div key={c.t}>

@@ -13,13 +13,16 @@ type Props = {
   variant: "landing" | "tarifs";
   account?: PricingAccount;
   paymentsEnabled?: boolean;
+  /** Offre à mettre en avant (ex. lien « Renouveler ») : bascule mensuel/annuel et centre la carte. */
+  initialOffer?: OfferId | null;
 };
 
 const offerFor = (plan: PlanId, annual: boolean): OfferId | null =>
   plan === "PASS" ? "pass-7j" : plan === "PRO" ? (annual ? "pro-annuel" : "pro-mensuel") : plan === "PREMIUM" ? (annual ? "premium-annuel" : "premium-mensuel") : null;
 
-export function PricingPlans({ variant, account = null, paymentsEnabled = false }: Props) {
-  const [annual, setAnnual] = useState(false);
+export function PricingPlans({ variant, account = null, paymentsEnabled = false, initialOffer = null }: Props) {
+  const [annual, setAnnual] = useState(!!initialOffer && initialOffer.endsWith("-annuel"));
+  const focusPlan: PlanId = initialOffer ? OFFERS[initialOffer].plan : "PRO";
   const [busy, setBusy] = useState<OfferId | null>(null);
   const [err, setErr] = useState("");
   const [cgv, setCgv] = useState(false);
@@ -37,7 +40,7 @@ export function PricingPlans({ variant, account = null, paymentsEnabled = false 
   useEffect(() => {
     const t = track.current;
     if (!t || t.scrollWidth <= t.clientWidth) return;
-    goTo(PRICING_CARDS.findIndex((c) => c.plan === "PRO"), false);
+    goTo(cards.findIndex((c) => c.plan === focusPlan), false);
     const onScroll = () => {
       const tr = t.getBoundingClientRect();
       const mid = tr.left + tr.width / 2;
@@ -52,7 +55,7 @@ export function PricingPlans({ variant, account = null, paymentsEnabled = false 
   }, []);
   // Changement mensuel/annuel : le nombre de cartes change, on recentre sur Pro.
   useEffect(() => {
-    const i = cards.findIndex((c) => c.plan === "PRO");
+    const i = Math.max(0, cards.findIndex((c) => c.plan === focusPlan));
     setActive(i);
     requestAnimationFrame(() => goTo(i, false));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -186,7 +189,7 @@ export function PricingPlans({ variant, account = null, paymentsEnabled = false 
       {paymentsEnabled && (
         <label htmlFor="cgv-accept" data-testid="cgv-label" className="relative mx-auto mt-6 flex min-h-[44px] max-w-2xl cursor-pointer items-start gap-3 rounded-2xl border border-line bg-white px-4 py-3 text-[14px] text-ink-secondary sm:text-[13px]">
           <input id="cgv-accept" data-testid="cgv-accept" type="checkbox" checked={cgv} onChange={(e) => { setCgv(e.target.checked); if (e.target.checked) setErr(""); }} className="peer sr-only" />
-          <span aria-hidden="true" className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2 border-line bg-white text-white transition-colors peer-checked:border-primary peer-checked:bg-primary peer-focus-visible:ring-2 peer-focus-visible:ring-primary/40">
+          <span aria-hidden="true" data-testid="cgv-box" className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2 border-line bg-white text-white transition-colors peer-checked:border-primary peer-checked:bg-primary peer-focus-visible:ring-2 peer-focus-visible:ring-primary/40">
             {cgv && <Check className="h-4 w-4" strokeWidth={3} />}
           </span>
           <span>

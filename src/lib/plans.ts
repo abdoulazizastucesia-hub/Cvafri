@@ -21,7 +21,7 @@ export const OFFERS: Record<OfferId, Offer> = {
   "premium-annuel": { id: "premium-annuel", plan: "PREMIUM", amount: 63000, label: "CVafri Premium (1 an)", duration: { days: 365 }, recurringLabel: "/ an" },
 };
 
-export const isOfferId = (v: unknown): v is OfferId => typeof v === "string" && v in OFFERS;
+export const isOfferId = (v: unknown): v is OfferId => typeof v === "string" && Object.prototype.hasOwnProperty.call(OFFERS, v);
 
 export const PLAN_LABEL: Record<PlanId, string> = { FREE: "Gratuit", PASS: "Pass Candidature", PRO: "Pro", PREMIUM: "Premium" };
 export const PLAN_RANK: Record<PlanId, number> = { FREE: 0, PASS: 1, PRO: 2, PREMIUM: 3 };

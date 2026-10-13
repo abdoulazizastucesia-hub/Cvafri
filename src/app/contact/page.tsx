@@ -1,11 +1,18 @@
 import type { Metadata } from "next";
 import { LEGAL, LegalPage, LegalSection, ToConfirm } from "@/components/legal/LegalPage";
+import { WhatsAppInline, supportWhatsappHref } from "@/components/support/WhatsAppButton";
 
 export const metadata: Metadata = { title: "Contact — CVafri", description: "Contacter l'éditeur de CVafri : questions, paiement, remboursement, données personnelles." };
 
 export default function Contact() {
   return (
     <LegalPage title="Contact" intro={<p>Une question, un problème de paiement, une demande de remboursement ou concernant vos données personnelles ? Écrivez-nous, nous répondons en général sous 72 heures ouvrées.</p>}>
+      {supportWhatsappHref() && (
+        <LegalSection title="Sur WhatsApp">
+          <p>Le moyen le plus rapide pour une question ou un problème de paiement :</p>
+          <p><WhatsAppInline /></p>
+        </LegalSection>
+      )}
       <LegalSection title="Par e-mail">
         <p>
           <a data-testid="contact-email" className="text-[17px]" href={`mailto:${LEGAL.contactEmail}?subject=${encodeURIComponent("Contact CVafri")}`}>{LEGAL.contactEmail}</a>{" "}

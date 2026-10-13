@@ -16,6 +16,7 @@ const nextConfig = {
       "object-src 'none'",
       "frame-ancestors 'none'",
       "form-action 'self'",
+      "manifest-src 'self'",
       // Next.js injecte des scripts inline ; tesseract (Scanner) charge son moteur WebAssembly depuis jsDelivr.
       "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net",
       "worker-src 'self' blob:",
@@ -26,6 +27,8 @@ const nextConfig = {
       "upgrade-insecure-requests",
     ].join("; ");
     return [
+      // Service worker : jamais mis en cache par le navigateur (mises à jour immédiates).
+      { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }, { key: "Service-Worker-Allowed", value: "/" }] },
       {
         source: "/:path*",
         headers: [
@@ -38,6 +41,8 @@ const nextConfig = {
           { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
         ],
       },
+      // (placé après la règle générale pour la remplacer) CV partagés : non indexés, sans référent (le jeton ne fuit pas vers d'autres sites), jamais en cache.
+      { source: "/p/:token*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }, { key: "Referrer-Policy", value: "no-referrer" }, { key: "Cache-Control", value: "private, no-store" }] },
     ];
   },
   async redirects() {

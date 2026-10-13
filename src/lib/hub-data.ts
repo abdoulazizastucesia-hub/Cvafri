@@ -1,4 +1,4 @@
-import {
+import { Gift,
   BadgeCheck,
   BookMarked,
   CircleDot,
@@ -33,6 +33,7 @@ export const navItems: NavItem[] = [
   { href: "/dashboard/suivi", label: "Tracker", icon: CircleDot },
   { href: "/dashboard/checklist", label: "Checklist", icon: BadgeCheck },
   { href: "/dashboard/scanner", label: "Scanner d'offre", icon: ScanLine },
+  { href: "/dashboard/parrainage", label: "Parrainage", icon: Gift },
 ];
 
 export type Module = { slug: string; title: string; desc: string; icon: LucideIcon; tag?: string };

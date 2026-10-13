@@ -28,6 +28,12 @@ export default function CguCgv() {
       <LegalSection title="3. Utilisation acceptable">
         <p>Il est interdit d&apos;utiliser le Service pour publier des contenus illicites, trompeurs (faux diplômes, fausses expériences), haineux ou portant atteinte aux droits de tiers, de tenter d&apos;accéder aux données d&apos;autres utilisateurs, de contourner les limites techniques ou d&apos;automatiser massivement l&apos;utilisation. L&apos;Éditeur peut suspendre un compte en cas de manquement grave, après information de l&apos;utilisateur sauf urgence.</p>
       </LegalSection>
+      <LegalSection title="3 bis. Partage de CV">
+        <p>Vous pouvez créer un lien public en lecture seule vers un de vos CV. Vous êtes seul responsable des personnes à qui vous le transmettez ; le lien peut être désactivé à tout moment depuis « Mon CV ».</p>
+      </LegalSection>
+      <LegalSection title="3 ter. Parrainage">
+        <p>Chaque utilisateur dispose d&apos;un lien de parrainage. Lorsqu&apos;une personne crée <strong>un nouveau compte</strong> avec ce lien puis effectue son <strong>premier paiement confirmé</strong>, le parrain reçoit <strong>7 jours d&apos;offre Pro</strong> (ou la prolongation de 7 jours de son offre Pro ou Premium en cours), dans la limite de <strong>10 récompenses</strong> par compte. Une simple inscription ne donne droit à rien. Le bonus n&apos;a pas de valeur monétaire, n&apos;est ni échangeable ni remboursable. Toute fraude (comptes multiples, auto-parrainage, paiement annulé) entraîne l&apos;annulation des récompenses concernées. L&apos;Éditeur peut modifier ou arrêter le programme pour l&apos;avenir. <ToConfirm>conditions du programme de parrainage (7 jours, 10 récompenses max)</ToConfirm></p>
+      </LegalSection>
       <LegalSection title="4. Offres et prix">
         <div className="overflow-x-auto">
           <table data-testid="cgv-prices" className="w-full min-w-[300px] border-collapse text-left text-[14.5px]">

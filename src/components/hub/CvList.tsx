@@ -4,8 +4,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Clock, Download, FilePlus2, FileText, LayoutTemplate, Loader2, Palette, Pencil, Trash2, X } from "lucide-react";
+import { Share2, Clock, Download, FilePlus2, FileText, LayoutTemplate, Loader2, Palette, Pencil, Trash2, X } from "lucide-react";
 import { ColorPicker } from "@/components/cv/ColorPicker";
+import { ShareCvDialog } from "@/components/share/ShareCvDialog";
 import { TemplateGallery } from "@/components/cv/CvDesign";
 import { templateInfo, type TemplateId } from "@/lib/cv-templates";
 import { colorLabel, cvPalette, normalizeColor } from "@/lib/cv-colors";
@@ -30,6 +31,7 @@ export function CvList({ cvs, limit }: { cvs: CvSummary[]; limit?: number }) {
   const [colors, setColors] = useState<Record<string, string>>({});
   const [colorFor, setColorFor] = useState<string | null>(null);
   const [tplFor, setTplFor] = useState<string | null>(null);
+  const [shareFor, setShareFor] = useState<string | null>(null);
   const [tpls, setTpls] = useState<Record<string, TemplateId>>({});
   const tplOf = (cv: CvSummary): TemplateId => tpls[cv.id] ?? cv.template ?? "moderne";
   const pickTemplate = async (cv: CvSummary, t: TemplateId) => {
@@ -79,8 +81,8 @@ export function CvList({ cvs, limit }: { cvs: CvSummary[]; limit?: number }) {
                 {cv.match != null && <span className="rounded-md bg-success-bg px-1.5 py-0.5 font-mono text-[11px] text-success-text" title="Dernier score de matching">Match {cv.match}</span>}
               </p>
             </div>
-            <div className="flex w-full items-center gap-2 sm:w-auto sm:gap-1.5">
-              <Link href={`/dashboard/cv?id=${cv.id}`} aria-label={`Modifier ${cv.title}`} className="focus-ring inline-flex h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-lg bg-primary px-2 text-[14px] font-semibold sm:h-9 sm:flex-none sm:text-xs text-white hover:bg-primary-hover">
+            <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:flex-nowrap sm:gap-1.5">
+              <Link href={`/dashboard/cv?id=${cv.id}`} aria-label={`Modifier ${cv.title}`} className="focus-ring inline-flex h-11 min-w-[110px] flex-1 items-center justify-center gap-1.5 rounded-lg bg-primary px-2 text-[14px] font-semibold sm:h-9 sm:flex-none sm:text-xs text-white hover:bg-primary-hover">
                 <Pencil size={14} className="hidden shrink-0 min-[420px]:block sm:block" /> Ouvrir
               </Link>
               <a href={`/api/cvs/${cv.id}/pdf`} aria-label={`Télécharger ${cv.title} en PDF`} className="focus-ring grid h-11 w-11 shrink-0 place-items-center rounded-lg border border-line sm:h-9 sm:w-9 text-primary-deep hover:bg-primary-muted">
@@ -92,6 +94,9 @@ export function CvList({ cvs, limit }: { cvs: CvSummary[]; limit?: number }) {
               </button>
               <button onClick={() => setTplFor(cv.id)} aria-label={`Changer le modèle de ${cv.title}`} title="Modèle du CV" data-testid="cv-template-btn" className="focus-ring grid h-11 w-11 shrink-0 place-items-center rounded-lg border border-line sm:h-9 sm:w-9 text-primary-deep hover:bg-primary-muted">
                 <LayoutTemplate size={15} />
+              </button>
+              <button onClick={() => setShareFor(cv.id)} aria-label={`Partager ${cv.title}`} title="Partager (lien, WhatsApp)" data-testid="cv-share-btn" className="focus-ring grid h-11 w-11 shrink-0 place-items-center rounded-lg border border-line sm:h-9 sm:w-9 text-primary-deep hover:bg-primary-muted">
+                <Share2 size={15} />
               </button>
               <button onClick={() => setConfirmId(cv.id)} aria-label={`Supprimer ${cv.title}`} className="focus-ring grid h-11 w-11 shrink-0 place-items-center rounded-lg border border-line sm:h-9 sm:w-9 text-ink-secondary hover:border-danger/40 hover:bg-danger/5 hover:text-danger">
                 <Trash2 size={15} />
@@ -110,6 +115,9 @@ export function CvList({ cvs, limit }: { cvs: CvSummary[]; limit?: number }) {
             onClose={() => setColorFor(null)}
           />
         )}
+      </AnimatePresence>
+      <AnimatePresence>
+        {shareFor && <ShareCvDialog key={shareFor} cvId={shareFor} title={items.find((c) => c.id === shareFor)?.title ?? ""} onClose={() => setShareFor(null)} />}
       </AnimatePresence>
       {tplFor && (() => { const cv = items.find((c) => c.id === tplFor)!; return (
         <TemplateGallery open onClose={() => setTplFor(null)} value={tplOf(cv)} onChange={(t) => void pickTemplate(cv, t)} mode={cv.mode} couleur={colorOf(cv)} />

@@ -34,29 +34,67 @@ enum PaymentStatus {
 }
 
 model User {
-  id           String        @id @default(cuid())
-  name         String        @db.VarChar(80)
-  email        String        @unique @db.VarChar(160)
-  passwordHash String
+  id              String             @id @default(cuid())
+  name            String             @db.VarChar(80)
+  email           String             @unique @db.VarChar(160)
+  passwordHash    String
   /// Version de session : incrémentée à la déconnexion / changement de mot de passe → révoque tous les jetons émis.
-  sessionVersion Int        @default(0)
-  role         Role          @default(USER)
-  createdAt    DateTime      @default(now())
+  sessionVersion  Int                @default(0)
+  role            Role               @default(USER)
+  createdAt       DateTime           @default(now())
   /// Adresse e-mail vérifiée (code à 6 chiffres) ; null = non vérifiée.
   emailVerifiedAt DateTime?
   verification    EmailVerification?
   /// Offre payante (FREE par défaut) ; planExpiresAt null = sans expiration (FREE ou admin).
-  plan            Plan      @default(FREE)
+  plan            Plan               @default(FREE)
   planExpiresAt   DateTime?
   payments        Payment[]
   /// Clés des notifications déjà lues (cloche du header).
-  notifRead    Json          @default("[]")
-  cvs          Cv[]
-  letters      Letter[]
-  emails       EmailDraft[]
-  applications Application[]
-  checklists   Checklist[]
-  scoreReports ScoreReport[]
+  notifRead       Json               @default("[]")
+  cvs             Cv[]
+  letters         Letter[]
+  emails          EmailDraft[]
+  applications    Application[]
+  checklists      Checklist[]
+  scoreReports    ScoreReport[]
+  /// Parrainage : code public (généré à la demande) et parrain éventuel (fixé à l'inscription uniquement).
+  referralCode    String?            @unique @db.VarChar(16)
+  referredById    String?
+  referredBy      User?              @relation("Referral", fields: [referredById], references: [id], onDelete: SetNull)
+  referees        User[]             @relation("Referral")
+  referralRewards ReferralReward[]   @relation("RewardReferrer")
+  shares          CvShare[]
+}
+
+/// Récompense de parrainage : une seule par filleul (refereeId unique), liée au 1er paiement confirmé.
+model ReferralReward {
+  id         String   @id @default(cuid())
+  referrerId String
+  referrer   User     @relation("RewardReferrer", fields: [referrerId], references: [id], onDelete: Cascade)
+  refereeId  String   @unique
+  paymentId  String   @unique
+  days       Int
+  granted    Boolean  @default(true) // false : plafond atteint ou compte admin (trace sans bonus)
+  createdAt  DateTime @default(now())
+
+  @@index([referrerId, createdAt])
+}
+
+/// Lien de partage public (lecture seule) d'un CV : jeton aléatoire non devinable, révocable, expiration optionnelle.
+model CvShare {
+  id        String    @id @default(cuid())
+  token     String    @unique @db.VarChar(64)
+  cvId      String
+  cv        Cv        @relation(fields: [cvId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime?
+  revokedAt DateTime?
+  views     Int       @default(0)
+  createdAt DateTime  @default(now())
+
+  @@index([userId, createdAt])
+  @@index([cvId])
 }
 
 model Cv {
@@ -75,6 +113,7 @@ model Cv {
   letters      Letter[]
   applications Application[]
   scoreReports ScoreReport[]
+  shares       CvShare[]
 
   @@index([userId, updatedAt])
 }

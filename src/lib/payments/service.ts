@@ -1,4 +1,5 @@
 import "server-only";
+import { rewardReferrerInTx } from "../referral";
 import type { Payment, Prisma } from "@prisma/client";
 import { prisma } from "../db";
 import { canBuy, effectivePlan, nextPeriod } from "../entitlements-core";
@@ -88,6 +89,8 @@ export async function activatePayment(paymentId: string, txnId: string | null, n
     const expires = keepHigher && cur.expiresAt && cur.expiresAt > end ? cur.expiresAt : end;
     if (u.role !== "ADMIN") await tx.user.update({ where: { id: p.userId }, data: { plan, planExpiresAt: expires } });
     await tx.payment.update({ where: { id: paymentId }, data: { periodStart: start, periodEnd: end } });
+    // Parrainage : bonus au parrain sur le 1er paiement confirmé du filleul (une seule fois, même transaction).
+    await rewardReferrerInTx(tx, p.userId, paymentId, p.offer, now);
     return "activated";
   });
 }

@@ -9,13 +9,16 @@ import { SECURITY as S } from "@/lib/security-config";
 import { jsonError, readJson, safe } from "@/lib/api";
 import { verificationEnabled } from "@/lib/email/config";
 import { issueCode } from "@/lib/verification";
+import { cookies } from "next/headers";
+import { REF_COOKIE, referrerIdForCode } from "@/lib/referral";
 
 export async function POST(req: Request) {
   return safe(async () => {
     const rl = await takeQuota(`register:ip:${clientIp(req.headers)}`, S.REGISTER_MAX_PER_IP_HOUR, 3_600_000);
     if (!rl.ok) return jsonError(`Trop d'inscriptions depuis cette connexion. Réessaie dans ${retryText(rl.retryAfterSec)}.`, 429);
 
-    const parsed = registerSchema.safeParse(await readJson(req));
+    const raw = await readJson(req);
+    const parsed = registerSchema.safeParse(raw);
     if (!parsed.success) return jsonError(firstError(parsed.error));
     const { name, email, password } = parsed.data;
 
@@ -23,7 +26,10 @@ export async function POST(req: Request) {
     if (exists) return jsonError("Un compte existe déjà avec cette adresse e-mail.", 409);
 
     // Le rôle n'est jamais accepté depuis le client : toujours USER.
-    const user = await prisma.user.create({ data: { name, email, passwordHash: await bcrypt.hash(password, 12), role: "USER" } });
+    // Parrainage : code transmis dans le formulaire ou mémorisé par le lien /r/CODE (uniquement à la création du compte).
+    const refCode = (raw as { ref?: unknown } | null)?.ref ?? (await cookies()).get(REF_COOKIE)?.value;
+    const referredById = await referrerIdForCode(refCode);
+    const user = await prisma.user.create({ data: { name, email, passwordHash: await bcrypt.hash(password, 12), role: "USER", referredById } });
     // Vérification d'e-mail : uniquement si activée ET qu'un envoi est possible (sinon inscription classique).
     const verify = verificationEnabled();
     let sent = false;
@@ -34,6 +40,7 @@ export async function POST(req: Request) {
     const token = await signSession({ sub: user.id, role: "USER", verified: !verify, sv: user.sessionVersion });
     const res = NextResponse.json({ ok: true, verify, sent }, { status: 201 });
     res.cookies.set(SESSION_COOKIE, token, cookieOptions);
+    res.cookies.set(REF_COOKIE, "", { ...cookieOptions, maxAge: 0 });
     return res;
   });
 }

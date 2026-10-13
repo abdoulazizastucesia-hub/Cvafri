@@ -18,11 +18,18 @@ export default function Confidentialite() {
           <li><strong>Contenus que vous créez :</strong> CV (identité, coordonnées, photo éventuelle, parcours, compétences…), lettres et e-mails de candidature, suivi de candidatures, checklists, rapports de score ATS.</li>
           <li><strong>Abonnement et paiements :</strong> offre choisie, montant, devise, statut, dates de début et de fin, identifiants de transaction transmis par SasPay. CVafri ne voit ni ne stocke vos numéros de carte ni vos codes Mobile Money.</li>
           <li><strong>Sécurité :</strong> adresse IP et compteurs techniques temporaires, utilisés pour limiter les abus (tentatives de connexion, inscriptions, exports).</li>
-          <li><strong>Cookie :</strong> un seul cookie technique de session (« cvafri_session »), sécurisé, nécessaire pour rester connecté. Aucun cookie publicitaire ni traceur tiers.</li>
+          <li><strong>Liens de partage de CV :</strong> lien créé, date d&apos;expiration choisie, date de désactivation et nombre de consultations (aucune donnée sur les visiteurs n&apos;est enregistrée).</li>
+          <li><strong>Parrainage :</strong> code de parrainage, compte parrain éventuel, et récompenses accordées (date, nombre de jours).</li>
+          <li><strong>Cookie :</strong> un cookie technique de session (« cvafri_session »), sécurisé, nécessaire pour rester connecté, et, si vous arrivez par un lien de parrainage, un cookie « cvafri_ref » (30 jours) qui mémorise le code jusqu&apos;à l&apos;inscription. Aucun cookie publicitaire ni traceur tiers.</li>
         </ul>
       </LegalSection>
       <LegalSection title="3. Scanner d'offre : vos fichiers restent sur votre appareil">
         <p>Les photos et PDF d&apos;offres d&apos;emploi que vous analysez avec le Scanner (offre Premium) sont lus <strong>directement dans votre navigateur</strong> : le fichier n&apos;est jamais envoyé ni stocké sur nos serveurs. Seul le texte extrait est transmis pour être comparé à votre CV ; il n&apos;est pas conservé après l&apos;analyse. La lecture des images télécharge le moteur de reconnaissance de texte depuis un réseau de diffusion public (jsDelivr) ; aucune donnée vous concernant ne lui est transmise.</p>
+      </LegalSection>
+      <LegalSection title="3 bis. Partage de CV et parrainage">
+        <p><strong>Liens de partage :</strong> lorsque vous créez un lien de partage, <strong>toute personne qui dispose du lien peut consulter ce CV</strong> (lecture seule), y compris les coordonnées qu&apos;il contient. Le lien est long et aléatoire, non référencé par les moteurs de recherche, et vous pouvez le désactiver à tout moment ou lui fixer une date d&apos;expiration. Aucune autre donnée de votre compte n&apos;est visible. Si vous partagez le lien par WhatsApp, la transmission est régie par les conditions de WhatsApp (Meta).</p>
+        <p><strong>Parrainage :</strong> votre parrain voit uniquement le nombre de filleuls inscrits et de récompenses obtenues, jamais votre nom, votre adresse e-mail ni vos paiements.</p>
+        <p><strong>Support WhatsApp :</strong> si vous nous contactez via WhatsApp, vos messages et votre numéro sont traités par WhatsApp (Meta) et par l&apos;éditeur uniquement pour vous répondre.</p>
       </LegalSection>
       <LegalSection title="4. Finalités et bases">
         <ul>

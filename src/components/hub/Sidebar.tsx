@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, ChevronDown, Crown, CreditCard, LayoutGrid, Loader2, LogOut, UserX, X } from "lucide-react";
+import { ShieldCheck, ArrowRight, ChevronDown, Crown, CreditCard, LayoutGrid, Loader2, LogOut, UserX, X } from "lucide-react";
 import type { ClientPlan } from "@/components/pricing/PlanContext";
 import { Logo } from "@/components/ui/Logo";
 import { navItems } from "@/lib/hub-data";
@@ -47,7 +47,7 @@ function NavList({ onNavigate, compact = false }: { onNavigate?: () => void; com
   );
 }
 
-export type ShellUser = { name: string; initials: string; roleLabel: string; plan?: ClientPlan };
+export type ShellUser = { name: string; initials: string; roleLabel: string; plan?: ClientPlan; isAdmin?: boolean };
 
 const dateFr = (iso: string) => new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" });
 
@@ -93,6 +93,11 @@ export function Account({ user, up = true }: { user: ShellUser; up?: boolean }) 
             <Link role="menuitem" href="/dashboard/abonnement" onClick={() => setOpen(false)} data-testid="menu-abonnement" className="focus-ring flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium text-ink hover:bg-surface hover:text-primary">
               <CreditCard size={16} /> Mon abonnement
             </Link>
+            {user.isAdmin && (
+              <Link role="menuitem" href="/admin" onClick={() => setOpen(false)} data-testid="menu-admin" className="focus-ring flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium text-ink hover:bg-surface hover:text-primary">
+                <ShieldCheck size={16} /> Administration
+              </Link>
+            )}
             <button role="menuitem" type="button" onClick={() => { setOpen(false); setDel(true); }} className="focus-ring flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium text-ink-secondary hover:bg-surface hover:text-danger">
               <UserX size={16} /> Supprimer mon compte
             </button>
