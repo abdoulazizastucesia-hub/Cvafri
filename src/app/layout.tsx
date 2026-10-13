@@ -3,6 +3,7 @@ import { Plus_Jakarta_Sans, Instrument_Serif, IBM_Plex_Mono, Inter, Lora, Roboto
 import "./globals.css";
 import { RegisterSW } from "@/components/pwa/RegisterSW";
 import { WhatsAppFloat } from "@/components/support/WhatsAppButton";
+import { InstallBanner } from "@/components/pwa/InstallBanner";
 
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
 const instrument = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--font-instrument", display: "swap" });
@@ -33,6 +34,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {children}
         <WhatsAppFloat />
         <RegisterSW />
+        <InstallBanner />
       </body>
     </html>
   );

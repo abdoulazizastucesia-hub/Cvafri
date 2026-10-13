@@ -10,7 +10,7 @@ type W = Window & { __cvafriBip?: BIPEvent | null };
 
 // L'événement est capturé au plus tôt par un script en ligne (layout) dans window.__cvafriBip ;
 // on l'écoute aussi ici au cas où il arrive plus tard.
-const listeners = new Set<() => void>();
+export const listeners = new Set<() => void>();
 if (typeof window !== "undefined") {
   window.addEventListener("beforeinstallprompt", (e) => {
     e.preventDefault();
@@ -19,11 +19,12 @@ if (typeof window !== "undefined") {
   });
   window.addEventListener("appinstalled", () => {
     (window as W).__cvafriBip = null;
+    try { localStorage.setItem("cvafri_installed", "1"); } catch {}
     listeners.forEach((l) => l());
   });
 }
 
-function currentMode(): InstallMode {
+export function currentMode(): InstallMode {
   const nav = navigator as Navigator & { standalone?: boolean };
   return installMode({
     ua: navigator.userAgent,
@@ -39,6 +40,22 @@ function currentMode(): InstallMode {
  * Invite native si le navigateur la propose ; sinon, instructions adaptées (Android Chrome/Samsung, iPhone,
  * navigateurs intégrés WhatsApp/Facebook → « Ouvrir dans Chrome / Safari »).
  */
+/** Invite native si dispo ; sinon renvoie le mode d'aide à afficher. */
+export async function runInstall(): Promise<{ installed: boolean; help: InstallMode | null }> {
+  const m = currentMode();
+  const ev = (window as W).__cvafriBip;
+  if (m === "prompt" && ev) {
+    try {
+      await ev.prompt();
+      const r = await ev.userChoice.catch(() => null);
+      (window as W).__cvafriBip = null;
+      if (r?.outcome === "accepted") { try { localStorage.setItem("cvafri_installed", "1"); } catch {} return { installed: true, help: null }; }
+      return { installed: false, help: null };
+    } catch { (window as W).__cvafriBip = null; }
+  }
+  return { installed: false, help: m === "prompt" ? "android-chrome" : m };
+}
+
 export function InstallApp({ className, variant = "card" }: { className?: string; variant?: "card" | "button" | "dark" | "menu" }) {
   const [mode, setMode] = useState<InstallMode | null>(null);
   const [help, setHelp] = useState<InstallMode | null>(null);
@@ -98,7 +115,7 @@ export function InstallApp({ className, variant = "card" }: { className?: string
   );
 }
 
-function InstallHelp({ mode, onClose }: { mode: InstallMode; onClose: () => void }) {
+export function InstallHelp({ mode, onClose }: { mode: InstallMode; onClose: () => void }) {
   const { title, steps } = installSteps(mode);
   const href = typeof window !== "undefined" ? window.location.href : "";
   return (
