@@ -42,7 +42,7 @@ export async function POST(req: Request) {
 
     await resetKeys([kEmail, kIp]);
     const verified = !!user.emailVerifiedAt || !verificationEnabled();
-    const token = await signSession({ sub: user.id, role: user.role === "ADMIN" ? "ADMIN" : "USER", verified });
+    const token = await signSession({ sub: user.id, role: user.role === "ADMIN" ? "ADMIN" : "USER", verified, sv: user.sessionVersion });
     const res = NextResponse.json({ ok: true, verify: !verified });
     res.cookies.set(SESSION_COOKIE, token, cookieOptions);
     return res;

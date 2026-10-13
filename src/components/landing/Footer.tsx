@@ -4,8 +4,18 @@ import { Logo } from "@/components/ui/Logo";
 const cols = [
   { t: "Produit", l: ["Assistant CV", "Scores ATS", "Lettres & e-mails", "Tracker"] },
   { t: "Ressources", l: ["Conseils CV Afrique", "Guide ATS", "Modèles de lettres", "FAQ"] },
-  { t: "CVafri", l: ["Connexion", "À propos", "Contact", "Confidentialité"] },
+  { t: "CVafri", l: ["Connexion", "Tarifs", "Contact", "Mentions légales", "Confidentialité", "CGU / CGV"] },
 ];
+
+const HREF: Record<string, string> = {
+  Connexion: "/connexion",
+  Tarifs: "/tarifs",
+  Contact: "/contact",
+  "Mentions légales": "/mentions-legales",
+  Confidentialité: "/confidentialite",
+  "CGU / CGV": "/cgu-cgv",
+  FAQ: "/tarifs#faq",
+};
 
 export function Footer() {
   return (
@@ -24,7 +34,7 @@ export function Footer() {
               <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#C9B2FA]">{c.t}</p>
               <ul className="mt-3 space-y-0 text-[15px] text-white/70 sm:mt-4 sm:space-y-3 sm:text-sm">
                 {c.l.map((x) => (
-                  <li key={x}><a href={x === "Connexion" ? "/connexion" : "#"} className="focus-ring inline-flex min-h-[44px] items-center rounded hover:text-white sm:min-h-0">{x}</a></li>
+                  <li key={x}><a href={HREF[x] ?? "#"} className="focus-ring inline-flex min-h-[44px] items-center rounded hover:text-white sm:min-h-0">{x}</a></li>
                 ))}
               </ul>
             </div>

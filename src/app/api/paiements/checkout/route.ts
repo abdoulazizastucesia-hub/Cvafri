@@ -9,7 +9,11 @@ import { startCheckout } from "@/lib/payments/service";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const schema = z.object({ offer: z.string().refine(isOfferId, "Offre inconnue.") });
+const schema = z.object({
+  offer: z.string().refine(isOfferId, "Offre inconnue."),
+  // Acceptation explicite des CGU/CGV, exigée côté serveur avant tout paiement.
+  acceptCgv: z.literal(true, { errorMap: () => ({ message: "Accepte les conditions générales (CGU/CGV) pour continuer." }) }),
+});
 
 /** Crée une session de paiement pour une offre et renvoie l'URL de la page de paiement hébergée. */
 export const POST = authed(async (user, req) => {

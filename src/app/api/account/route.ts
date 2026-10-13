@@ -4,7 +4,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/db";
 import { getSessionUser } from "@/lib/auth";
 import { SESSION_COOKIE, cookieOptions } from "@/lib/session";
-import { rateLimit } from "@/lib/rate-limit";
+import { takeQuota } from "@/lib/throttle";
 import { jsonError, readJson, safe } from "@/lib/api";
 
 const schema = z.object({ password: z.string().min(1, "Mot de passe requis.").max(200) });
@@ -15,7 +15,7 @@ export async function DELETE(req: Request) {
     const user = await getSessionUser();
     if (!user) return jsonError("Non authentifié.", 401);
     if (user.role === "ADMIN") return jsonError("Le compte administrateur ne peut pas être supprimé ici.", 403);
-    if (!rateLimit(`del:${user.id}`, 5, 15 * 60_000).ok) return jsonError("Trop de tentatives. Réessaie dans 15 min.", 429);
+    if (!(await takeQuota(`del:${user.id}`, 5, 15 * 60_000)).ok) return jsonError("Trop de tentatives. Réessaie dans 15 min.", 429);
     const parsed = schema.safeParse(await readJson(req));
     if (!parsed.success) return jsonError(parsed.error.issues[0]?.message ?? "Données invalides.");
     const row = await prisma.user.findUnique({ where: { id: user.id }, select: { passwordHash: true } });

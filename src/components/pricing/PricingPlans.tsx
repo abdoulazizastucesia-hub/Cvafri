@@ -22,6 +22,7 @@ export function PricingPlans({ variant, account = null, paymentsEnabled = false 
   const [annual, setAnnual] = useState(false);
   const [busy, setBusy] = useState<OfferId | null>(null);
   const [err, setErr] = useState("");
+  const [cgv, setCgv] = useState(false);
   const track = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(2);
   // En annuel, le Pass (7 jours) n'a pas de sens : on ne montre que Gratuit, Pro et Premium.
@@ -58,10 +59,15 @@ export function PricingPlans({ variant, account = null, paymentsEnabled = false 
   }, [annual]);
 
   const pay = async (offer: OfferId) => {
+    if (!cgv) {
+      setErr("Coche la case pour accepter les CGU/CGV avant de payer.");
+      document.getElementById("cgv-accept")?.focus();
+      return;
+    }
     setBusy(offer);
     setErr("");
     try {
-      const res = await fetch("/api/paiements/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ offer }) });
+      const res = await fetch("/api/paiements/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ offer, acceptCgv: true }) });
       const j = await res.json().catch(() => ({}));
       if (res.ok && j.checkoutUrl) return window.location.assign(j.checkoutUrl);
       setErr(j.error ?? "Paiement impossible pour le moment.");
@@ -177,6 +183,20 @@ export function PricingPlans({ variant, account = null, paymentsEnabled = false 
           );
         })}
       </div>
+      {paymentsEnabled && (
+        <label htmlFor="cgv-accept" data-testid="cgv-label" className="relative mx-auto mt-6 flex min-h-[44px] max-w-2xl cursor-pointer items-start gap-3 rounded-2xl border border-line bg-white px-4 py-3 text-[14px] text-ink-secondary sm:text-[13px]">
+          <input id="cgv-accept" data-testid="cgv-accept" type="checkbox" checked={cgv} onChange={(e) => { setCgv(e.target.checked); if (e.target.checked) setErr(""); }} className="peer sr-only" />
+          <span aria-hidden="true" className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2 border-line bg-white text-white transition-colors peer-checked:border-primary peer-checked:bg-primary peer-focus-visible:ring-2 peer-focus-visible:ring-primary/40">
+            {cgv && <Check className="h-4 w-4" strokeWidth={3} />}
+          </span>
+          <span>
+            J&apos;ai lu et j&apos;accepte les{" "}
+            <a href="/cgu-cgv" target="_blank" rel="noopener" className="font-semibold text-primary underline">conditions générales d&apos;utilisation et de vente (CGU/CGV)</a>{" "}
+            et la{" "}
+            <a href="/confidentialite" target="_blank" rel="noopener" className="font-semibold text-primary underline">politique de confidentialité</a>. Je comprends que l&apos;accès payant commence dès la confirmation du paiement.
+          </span>
+        </label>
+      )}
       {err && <p role="alert" data-testid="pricing-error" className="mt-5 text-center text-sm font-medium text-danger">{err}</p>}
       <p data-testid="fee-note" className="mx-auto mt-6 max-w-2xl text-center text-[14px] text-ink-secondary sm:text-[12.5px]">Prix en FCFA (XOF), TTC. Paiement Mobile Money et carte via SasPay. <b className="font-semibold text-ink">Frais de paiement Mobile Money à la charge du client</b> (ajoutés au montant par l&apos;opérateur lors du paiement). Le Pass et les mois achetés ne se renouvellent pas automatiquement.</p>
     </div>

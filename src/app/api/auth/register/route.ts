@@ -31,7 +31,7 @@ export async function POST(req: Request) {
       await takeQuota(`resend:hour:${user.id}`, S.RESEND_MAX_PER_HOUR, 3_600_000);
       sent = (await issueCode(user)).sent;
     }
-    const token = await signSession({ sub: user.id, role: "USER", verified: !verify });
+    const token = await signSession({ sub: user.id, role: "USER", verified: !verify, sv: user.sessionVersion });
     const res = NextResponse.json({ ok: true, verify, sent }, { status: 201 });
     res.cookies.set(SESSION_COOKIE, token, cookieOptions);
     return res;

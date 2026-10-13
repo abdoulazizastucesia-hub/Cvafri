@@ -20,13 +20,13 @@ export const POST = verificationRoute(async (user, req, ip) => {
 
   const r = await checkCode(user.id, parsed.data.code);
   if (r === "ok") {
-    await prisma.$transaction([
-      prisma.user.update({ where: { id: user.id }, data: { emailVerifiedAt: new Date() } }),
+    const [updated] = await prisma.$transaction([
+      prisma.user.update({ where: { id: user.id }, data: { emailVerifiedAt: new Date() }, select: { sessionVersion: true } }),
       prisma.emailVerification.deleteMany({ where: { userId: user.id } }),
     ]);
     await resetKeys([kUser, kIp]);
     const res = NextResponse.json({ ok: true });
-    res.cookies.set(SESSION_COOKIE, await signSession({ sub: user.id, role: user.role, verified: true }), cookieOptions);
+    res.cookies.set(SESSION_COOKIE, await signSession({ sub: user.id, role: user.role, verified: true, sv: updated.sessionVersion }), cookieOptions);
     return res;
   }
   if (r === "expired") return NextResponse.json({ error: "Ce code a expiré. Demande un nouveau code.", expired: true }, { status: 400 });
