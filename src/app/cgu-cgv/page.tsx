@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { LEGAL, LegalPage, LegalSection, ToConfirm } from "@/components/legal/LegalPage";
+import { LEGAL, LegalPage, LegalSection } from "@/components/legal/LegalPage";
 import { OFFERS, formatFcfa } from "@/lib/plans";
 
 export const metadata: Metadata = { title: "CGU / CGV — CVafri", description: "Conditions générales d'utilisation et de vente du service CVafri : offres, prix en FCFA, paiement, durée, remboursement, responsabilité." };
@@ -32,7 +32,7 @@ export default function CguCgv() {
         <p>Vous pouvez créer un lien public en lecture seule vers un de vos CV. Vous êtes seul responsable des personnes à qui vous le transmettez ; le lien peut être désactivé à tout moment depuis « Mon CV ».</p>
       </LegalSection>
       <LegalSection title="3 ter. Parrainage">
-        <p>Chaque utilisateur dispose d&apos;un lien de parrainage. Lorsqu&apos;une personne crée <strong>un nouveau compte</strong> avec ce lien puis effectue son <strong>premier paiement confirmé</strong>, le parrain reçoit <strong>7 jours d&apos;offre Pro</strong> (ou la prolongation de 7 jours de son offre Pro ou Premium en cours), dans la limite de <strong>10 récompenses</strong> par compte. Une simple inscription ne donne droit à rien. Le bonus n&apos;a pas de valeur monétaire, n&apos;est ni échangeable ni remboursable. Toute fraude (comptes multiples, auto-parrainage, paiement annulé) entraîne l&apos;annulation des récompenses concernées. L&apos;Éditeur peut modifier ou arrêter le programme pour l&apos;avenir. <ToConfirm>conditions du programme de parrainage (7 jours, 10 récompenses max)</ToConfirm></p>
+        <p>Chaque utilisateur dispose d&apos;un lien de parrainage. Lorsqu&apos;une personne crée <strong>un nouveau compte</strong> avec ce lien puis effectue son <strong>premier paiement confirmé</strong>, le parrain reçoit <strong>7 jours d&apos;offre Pro</strong> (ou la prolongation de 7 jours de son offre Pro ou Premium en cours), dans la limite de <strong>10 récompenses</strong> par compte. Une simple inscription ne donne droit à rien. Le bonus n&apos;a pas de valeur monétaire, n&apos;est ni échangeable ni remboursable. Toute fraude (comptes multiples, auto-parrainage, paiement annulé) entraîne l&apos;annulation des récompenses concernées. L&apos;Éditeur peut modifier ou arrêter le programme pour l&apos;avenir.</p>
       </LegalSection>
       <LegalSection title="4. Offres et prix">
         <div className="overflow-x-auto">
@@ -63,7 +63,7 @@ export default function CguCgv() {
           <li>en cas d&apos;<strong>indisponibilité du Service</strong> imputable à l&apos;Éditeur empêchant l&apos;usage des fonctions payantes pendant plus de 72 heures consécutives (remboursement au prorata) ;</li>
           <li>sur demande formulée <strong>dans les 48 heures</strong> suivant l&apos;achat, si aucune fonction payante n&apos;a été utilisée.</li>
         </ul>
-        <p>La demande se fait à <a href={`mailto:${LEGAL.contactEmail}`}>{LEGAL.contactEmail}</a> avec la référence de paiement visible dans « Mon abonnement ». Le remboursement est effectué via le moyen de paiement d&apos;origine sous 14 jours ; les frais de transaction de l&apos;opérateur peuvent ne pas être remboursables. <ToConfirm>politique de remboursement (délais de 48 h / 72 h / 14 jours) et faisabilité des remboursements via SasPay</ToConfirm></p>
+        <p>La demande se fait via la <a href="/contact">page Contact</a> (bouton « Support WhatsApp »), avec la référence de paiement visible dans « Mon abonnement ». Le remboursement est effectué via le moyen de paiement d&apos;origine sous 14 jours ; les frais de transaction de l&apos;opérateur peuvent ne pas être remboursables.</p>
       </LegalSection>
       <LegalSection title="8. Disponibilité">
         <p>L&apos;Éditeur s&apos;efforce d&apos;assurer l&apos;accès au Service 24 h/24, sans garantie d&apos;absence d&apos;interruption (maintenance, panne d&apos;un prestataire, réseau). Nous vous conseillons de conserver une copie (PDF/Word) de vos documents importants.</p>
@@ -78,7 +78,7 @@ export default function CguCgv() {
         <p>Les CGU/CGV peuvent être mises à jour ; la version applicable à un achat est celle acceptée lors de cet achat. Les changements importants vous seront signalés.</p>
       </LegalSection>
       <LegalSection title="12. Droit applicable et litiges">
-        <p>Les présentes sont soumises au droit burkinabè. En cas de difficulté, contactez d&apos;abord l&apos;Éditeur pour rechercher une solution amiable. À défaut, le litige sera porté devant les juridictions compétentes de <ToConfirm>ville, par ex. Ouagadougou</ToConfirm>.</p>
+        <p>Les présentes sont soumises au droit burkinabè. En cas de difficulté, contactez d&apos;abord l&apos;Éditeur pour rechercher une solution amiable. À défaut, le litige sera porté devant les juridictions compétentes de Ouagadougou.</p>
       </LegalSection>
     </LegalPage>
   );

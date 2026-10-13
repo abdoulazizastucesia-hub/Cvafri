@@ -13,6 +13,20 @@ import { cn } from "@/lib/cn";
 
 const SEPARATE_BEFORE = new Set(["/dashboard/suivi", "/dashboard/checklist"]);
 
+/** Lien « Administration » (rôle ADMIN uniquement), visible dans la barre latérale (bureau) et le menu « Plus » (mobile). */
+function AdminLink({ onNavigate, testid }: { onNavigate?: () => void; testid: string }) {
+  const pathname = usePathname();
+  return (
+    <>
+      <div className="mx-2 my-3 h-px bg-[#E4DFF0]" />
+      <Link href="/admin" onClick={onNavigate} data-testid={testid} aria-current={pathname === "/admin" ? "page" : undefined}
+        className="focus-ring flex h-[46px] items-center gap-4 rounded-xl px-4 text-[16px] font-semibold text-primary-deep hover:bg-white/70 hover:text-primary">
+        <ShieldCheck size={22} strokeWidth={1.6} /> Administration
+      </Link>
+    </>
+  );
+}
+
 function NavList({ onNavigate, compact = false }: { onNavigate?: () => void; compact?: boolean }) {
   const pathname = usePathname();
   return (
@@ -135,6 +149,7 @@ export function Sidebar({ user }: { user: ShellUser }) {
         <Link href="/" className={cn("focus-ring rounded-xl px-3", pathname === "/dashboard/scores" ? "mb-4" : "mb-7")}><Logo app /></Link>
         <nav aria-label="Navigation de l'espace" className="flex-1 overflow-y-auto">
           <NavList compact={pathname === "/dashboard/scores"} />
+          {user.isAdmin && <AdminLink testid="nav-admin" />}
         </nav>
         {user.plan && !user.plan.paid && (pathname === "/dashboard/scores" || pathname === "/dashboard") && <UpgradeCard />}
         <Account user={user} />
@@ -192,6 +207,7 @@ export function MobileNav({ user }: { user: ShellUser }) {
                 <button onClick={() => setOpen(false)} aria-label="Fermer" className="focus-ring grid h-11 w-11 place-items-center rounded-full bg-primary-muted text-primary"><X size={18} /></button>
               </div>
               <NavList onNavigate={() => setOpen(false)} />
+              {user.isAdmin && <AdminLink onNavigate={() => setOpen(false)} testid="mobile-nav-admin" />}
               {user.plan && !user.plan.paid && <UpgradeCard className="mt-4" />}
               <InstallApp variant="menu" className="mt-4" />
               <div className="mt-4"><Account user={user} up={false} /></div>

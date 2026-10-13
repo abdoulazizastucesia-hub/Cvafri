@@ -14,5 +14,5 @@ Pour toute modification d'interface ou de parcours :
 2. **Navigateurs intégrés** : tester aussi avec un UA Facebook/WhatsApp (`FB_IAB`, `; wv)`, `WhatsApp/`) quand le parcours dépend du navigateur (installation, paiement, partage, téléchargement).
 3. **Aucune fonction réservée au bureau** : pas de `hidden sm:block` / `lg:flex` sur une action essentielle sans équivalent mobile ; cibles tactiles ≥ 44 px ; pas de débordement horizontal (suite `e2e-k`).
 4. **Captures 390 px** de chaque écran modifié dans `/workspace/cvafri/screenshots/vNN/`.
-5. **Prod** : relancer les suites e2e mobiles (`e2e-k`, `e2e-p, e2e-q et e2e-r (WhatsApp ne recouvre rien)` installation, plus la suite de la fonctionnalité) sur https://cvafri.vercel.app après déploiement.
+5. **Prod** : relancer les suites e2e mobiles (`e2e-k`, `e2e-p, e2e-q, e2e-r (WhatsApp ne recouvre rien) et e2e-s (bureau 1280+ et mobile)` installation, plus la suite de la fonctionnalité) sur https://cvafri.vercel.app après déploiement.
 6. **PWA** : vérifier l'installabilité avec `Page.getInstallabilityErrors` (CDP) sur Pixel 7 — doit renvoyer une liste vide.

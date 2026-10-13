@@ -5,20 +5,11 @@ import { Footer } from "@/components/landing/Footer";
 
 export const LEGAL = {
   editor: "Abdoul Aziz Konan KABORE",
-  contactEmail: "admin@cvafri.app",
+  city: "Ouagadougou, Burkina Faso",
   country: "Burkina Faso",
   updated: "12 octobre 2026",
   site: "https://cvafri.vercel.app",
 };
-
-/** Mention visible d'un point à faire confirmer par l'éditeur avant publication définitive. */
-export function ToConfirm({ children }: { children: ReactNode }) {
-  return (
-    <span data-testid="to-confirm" className="rounded bg-[#FFF4D6] px-1.5 py-0.5 text-[0.95em] font-semibold text-[#7A5200] ring-1 ring-[#F2D27A]">
-      [À confirmer : {children}]
-    </span>
-  );
-}
 
 export function LegalSection({ title, children }: { title: string; children: ReactNode }) {
   return (
