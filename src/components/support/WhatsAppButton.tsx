@@ -1,5 +1,6 @@
 import { normalizeWhatsappNumber } from "@/lib/share-core";
 import { WhatsAppIcon } from "./WhatsAppIcon";
+import { WhatsAppFloatClient } from "./WhatsAppFloatClient";
 
 const MESSAGE = "Bonjour, j'ai besoin d'aide sur CVafri.";
 
@@ -13,12 +14,7 @@ export function supportWhatsappHref(): string | null {
 export function WhatsAppFloat() {
   const href = supportWhatsappHref();
   if (!href) return null;
-  return (
-    <a href={href} target="_blank" rel="noopener noreferrer" data-testid="whatsapp-support" aria-label="Support WhatsApp" title="Support WhatsApp"
-      className="focus-ring fixed right-4 z-40 inline-flex h-12 items-center gap-2 rounded-full bg-[#1FAF55] px-3.5 text-[14px] font-semibold text-white shadow-[0_10px_24px_-10px_rgba(16,120,60,0.7)] hover:bg-[#199a4a] bottom-[calc(96px+env(safe-area-inset-bottom)+var(--install-banner-h,0px))] lg:bottom-6 print:hidden">
-      <WhatsAppIcon /> <span className="hidden sm:inline">Support WhatsApp</span>
-    </a>
-  );
+  return <WhatsAppFloatClient href={href} />;
 }
 
 /** Variante en ligne (page Contact). */
