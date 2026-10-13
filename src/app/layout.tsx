@@ -25,6 +25,10 @@ export const viewport: Viewport = { themeColor: "#6236E8", width: "device-width"
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="fr" className={`${jakarta.variable} ${instrument.variable} ${plexMono.variable} ${inter.variable} ${lora.variable} ${roboto.variable}`}>
+      <head>
+        {/* Capture précoce de l'invite d'installation (avant l'hydratation de React). */}
+        <script dangerouslySetInnerHTML={{ __html: "window.__cvafriBip=null;addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__cvafriBip=e;});" }} />
+      </head>
       <body className="font-sans">
         {children}
         <WhatsAppFloat />

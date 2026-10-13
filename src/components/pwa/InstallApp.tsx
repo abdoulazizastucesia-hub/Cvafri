@@ -1,58 +1,80 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Download, Share, SquarePlus, X } from "lucide-react";
+import { Download, ExternalLink, X } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { chromeIntentUrl, installMode, installSteps, type InstallMode } from "@/lib/install-core";
 
 type BIPEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: "accepted" | "dismissed" }> };
+type W = Window & { __cvafriBip?: BIPEvent | null };
 
-let deferred: BIPEvent | null = null;
+// L'événement est capturé au plus tôt par un script en ligne (layout) dans window.__cvafriBip ;
+// on l'écoute aussi ici au cas où il arrive plus tard.
 const listeners = new Set<() => void>();
 if (typeof window !== "undefined") {
   window.addEventListener("beforeinstallprompt", (e) => {
     e.preventDefault();
-    deferred = e as BIPEvent;
+    (window as W).__cvafriBip = e as BIPEvent;
     listeners.forEach((l) => l());
   });
   window.addEventListener("appinstalled", () => {
-    deferred = null;
+    (window as W).__cvafriBip = null;
     listeners.forEach((l) => l());
   });
 }
 
-const isStandalone = () =>
-  window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
-const isIos = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+function currentMode(): InstallMode {
+  const nav = navigator as Navigator & { standalone?: boolean };
+  return installMode({
+    ua: navigator.userAgent,
+    standalone: window.matchMedia("(display-mode: standalone)").matches || nav.standalone === true,
+    hasPrompt: !!(window as W).__cvafriBip,
+    maxTouchPoints: navigator.maxTouchPoints,
+    platform: navigator.platform,
+  });
+}
 
 /**
- * « Installer l'application » : invite native (Android/Chrome/Edge) ou instructions iOS (Safari : Partager → Sur l'écran d'accueil).
- * Masqué si l'application est déjà installée ou si le navigateur ne permet pas l'installation.
+ * « Installer l'application » — visible partout (mobile compris) sauf si l'app est déjà installée.
+ * Invite native si le navigateur la propose ; sinon, instructions adaptées (Android Chrome/Samsung, iPhone,
+ * navigateurs intégrés WhatsApp/Facebook → « Ouvrir dans Chrome / Safari »).
  */
-export function InstallApp({ className, variant = "card" }: { className?: string; variant?: "card" | "button" | "dark" }) {
-  const [mode, setMode] = useState<"none" | "prompt" | "ios">("none");
-  const [iosOpen, setIosOpen] = useState(false);
+export function InstallApp({ className, variant = "card" }: { className?: string; variant?: "card" | "button" | "dark" | "menu" }) {
+  const [mode, setMode] = useState<InstallMode | null>(null);
+  const [help, setHelp] = useState<InstallMode | null>(null);
   useEffect(() => {
-    const update = () => setMode(isStandalone() ? "none" : deferred ? "prompt" : isIos() ? "ios" : "none");
+    const update = () => setMode(currentMode());
     update();
     listeners.add(update);
-    return () => void listeners.delete(update);
+    const mq = window.matchMedia("(display-mode: standalone)");
+    mq.addEventListener?.("change", update);
+    return () => { listeners.delete(update); mq.removeEventListener?.("change", update); };
   }, []);
-  if (mode === "none") return null;
+  if (!mode || mode === "installed") return null;
 
   const click = async () => {
-    if (mode === "ios") return setIosOpen(true);
-    if (!deferred) return;
-    await deferred.prompt();
-    await deferred.userChoice.catch(() => null);
-    deferred = null;
-    setMode("none");
+    const m = currentMode();
+    const ev = (window as W).__cvafriBip;
+    if (m === "prompt" && ev) {
+      try {
+        await ev.prompt();
+        const r = await ev.userChoice.catch(() => null);
+        (window as W).__cvafriBip = null;
+        setMode(r?.outcome === "accepted" ? "installed" : currentMode());
+        return;
+      } catch {
+        (window as W).__cvafriBip = null;
+      }
+    }
+    setHelp(m === "prompt" ? "android-chrome" : m);
   };
 
-  const button = (
-    <button type="button" onClick={click} data-testid="install-app"
+  const btn = (
+    <button type="button" onClick={click} data-testid="install-app" data-mode={mode}
       className={cn(
-        "focus-ring inline-flex h-11 items-center justify-center gap-2 rounded-2xl px-4 text-[15px] font-semibold",
-        variant === "dark" ? "bg-white text-primary hover:bg-primary-muted" : "bg-primary text-white hover:bg-primary/90",
+        "focus-ring inline-flex items-center justify-center gap-2 font-semibold",
+        variant === "menu" ? "h-12 w-full rounded-2xl border border-[#E6DDFB] bg-white px-4 text-[16px] text-primary" : "h-11 rounded-2xl px-4 text-[15px]",
+        variant === "dark" ? "bg-white text-primary hover:bg-primary-muted" : variant === "menu" ? "" : "bg-primary text-white hover:bg-primary/90",
       )}>
       <Download size={18} /> Installer l&apos;application
     </button>
@@ -66,27 +88,44 @@ export function InstallApp({ className, variant = "card" }: { className?: string
             <p className="text-[15px] font-semibold text-ink">CVafri sur ton écran d&apos;accueil</p>
             <p className="text-[13.5px] text-ink-secondary">Ouvre l&apos;app en un geste, comme une application, sans passer par le navigateur.</p>
           </div>
-          {button}
+          {btn}
         </div>
       ) : (
-        <div className={className}>{button}</div>
+        <div className={className}>{btn}</div>
       )}
-      {iosOpen && (
-        <div className="fixed inset-0 z-[70] sheet-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) setIosOpen(false); }}>
-          <div role="dialog" aria-modal="true" aria-labelledby="ios-install-title" data-testid="ios-install" className="sheet-panel p-6 sm:max-w-sm">
-            <div className="flex items-start justify-between gap-3">
-              <p id="ios-install-title" className="text-lg font-bold text-ink">Ajouter à l&apos;écran d&apos;accueil</p>
-              <button onClick={() => setIosOpen(false)} aria-label="Fermer" className="focus-ring grid h-11 w-11 place-items-center rounded-lg text-ink-secondary hover:bg-surface"><X size={18} /></button>
-            </div>
-            <ol className="mt-4 space-y-4 text-[15px] text-ink-body">
-              <li className="flex items-start gap-3"><span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-primary-muted text-primary"><Share size={17} /></span><span>Dans <b>Safari</b>, touche le bouton <b>Partager</b> (le carré avec une flèche vers le haut).</span></li>
-              <li className="flex items-start gap-3"><span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-primary-muted text-primary"><SquarePlus size={17} /></span><span>Fais défiler puis choisis <b>« Sur l&apos;écran d&apos;accueil »</b>.</span></li>
-              <li className="flex items-start gap-3"><span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-primary-muted text-primary font-bold">3</span><span>Touche <b>Ajouter</b> : l&apos;icône CVafri apparaît sur ton écran d&apos;accueil.</span></li>
-            </ol>
-            <button onClick={() => setIosOpen(false)} className="btn-primary mt-6 h-11 w-full justify-center">J&apos;ai compris</button>
-          </div>
-        </div>
-      )}
+      {help && <InstallHelp mode={help} onClose={() => setHelp(null)} />}
     </>
+  );
+}
+
+function InstallHelp({ mode, onClose }: { mode: InstallMode; onClose: () => void }) {
+  const { title, steps } = installSteps(mode);
+  const href = typeof window !== "undefined" ? window.location.href : "";
+  return (
+    <div className="fixed inset-0 z-[80] sheet-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div role="dialog" aria-modal="true" aria-labelledby="install-help-title" data-testid="install-help" data-mode={mode} className="sheet-panel p-6 sm:max-w-sm">
+        <div className="flex items-start justify-between gap-3">
+          <p id="install-help-title" className="text-lg font-bold text-ink">{title}</p>
+          <button onClick={onClose} aria-label="Fermer" className="focus-ring -mr-2 -mt-2 grid h-11 w-11 place-items-center rounded-lg text-ink-secondary hover:bg-surface"><X size={18} /></button>
+        </div>
+        <ol className="mt-4 space-y-3.5 text-[15px] leading-relaxed text-ink-body">
+          {steps.map((s, i) => (
+            <li key={i} className="flex items-start gap-3">
+              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-primary-muted text-[13px] font-bold text-primary">{i + 1}</span>
+              <span>{s}</span>
+            </li>
+          ))}
+        </ol>
+        {mode === "inapp-android" && (
+          <a href={chromeIntentUrl(href)} data-testid="open-in-chrome" className="btn-primary mt-6 inline-flex h-12 w-full items-center justify-center gap-2 text-[16px]">
+            <ExternalLink size={18} /> Ouvrir dans Chrome
+          </a>
+        )}
+        {mode === "inapp-ios" && (
+          <button type="button" onClick={() => void navigator.clipboard?.writeText(href).catch(() => {})} className="btn-ghost mt-6 h-12 w-full justify-center text-[15px]">Copier le lien pour Safari</button>
+        )}
+        <button onClick={onClose} className={cn("mt-3 h-12 w-full justify-center text-[15px]", mode.startsWith("inapp") ? "btn-ghost" : "btn-primary mt-6")}>J&apos;ai compris</button>
+      </div>
+    </div>
   );
 }

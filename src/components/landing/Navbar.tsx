@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { InstallApp } from "@/components/pwa/InstallApp";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Menu, X, ChevronRight } from "lucide-react";
@@ -98,6 +99,7 @@ export function Navbar({ loggedIn = false }: { loggedIn?: boolean }) {
                 ))}
               </ul>
               <div className="mt-2 grid gap-2">
+                <InstallApp variant="menu" />
                 {!loggedIn && <Link href="/connexion" onClick={() => setOpen(false)} className="btn-ghost h-12 w-full justify-center text-[16px]">Connexion</Link>}
                 <Link href={loggedIn ? "/dashboard" : "/inscription"} onClick={() => setOpen(false)} className="btn-primary h-12 w-full justify-center text-[16px]">{loggedIn ? "Mon espace" : "Commencer gratuitement"}</Link>
               </div>

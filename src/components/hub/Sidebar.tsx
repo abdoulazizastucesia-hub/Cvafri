@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { InstallApp } from "@/components/pwa/InstallApp";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -192,6 +193,7 @@ export function MobileNav({ user }: { user: ShellUser }) {
               </div>
               <NavList onNavigate={() => setOpen(false)} />
               {user.plan && !user.plan.paid && <UpgradeCard className="mt-4" />}
+              <InstallApp variant="menu" className="mt-4" />
               <div className="mt-4"><Account user={user} up={false} /></div>
             </motion.div>
           </>
