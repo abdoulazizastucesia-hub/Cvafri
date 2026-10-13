@@ -9,7 +9,8 @@ export const metadata: Metadata = { title: "Paiement — CVafri", robots: { inde
 export const dynamic = "force-dynamic";
 
 /** Page de retour : n'active RIEN elle-même ; elle interroge le serveur qui vérifie auprès du prestataire. */
-export default async function PaymentReturnPage({ searchParams }: { searchParams: { p?: string } }) {
+export default async function PaymentReturnPage(props: { searchParams: Promise<{ p?: string }> }) {
+  const searchParams = await props.searchParams;
   const user = await requirePageUser();
   const id = searchParams.p ?? "";
   const p = id ? await prisma.payment.findFirst({ where: { id, userId: user.id }, select: { id: true } }) : null;

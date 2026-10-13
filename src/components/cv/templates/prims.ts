@@ -1,3 +1,4 @@
+import type React from "react";
 // Primitives de rendu communes : la même mise en page produit l'aperçu HTML et le PDF (react-pdf).
 import type { ReactNode } from "react";
 
@@ -8,11 +9,11 @@ export type ImgProps = { src: string; style?: Style };
 export type CurveProps = { color: string; height: number };
 
 export type Prims = {
-  V: (p: VProps) => JSX.Element;
-  T: (p: TProps) => JSX.Element;
-  Img: (p: ImgProps) => JSX.Element;
+  V: (p: VProps) => React.JSX.Element;
+  T: (p: TProps) => React.JSX.Element;
+  Img: (p: ImgProps) => React.JSX.Element;
   /** Bord inférieur courbe du bandeau « Moderne ». */
-  Curve: (p: CurveProps) => JSX.Element;
+  Curve: (p: CurveProps) => React.JSX.Element;
 };
 
 export const flat = (s?: Style | Style[]): Style => (Array.isArray(s) ? Object.assign({}, ...s.filter(Boolean)) : s ?? {});

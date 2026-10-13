@@ -11,7 +11,7 @@ export const runtime = "nodejs";
  * Redirection relative : fonctionne derrière un proxy / tunnel.
  */
 export async function POST() {
-  const s = await verifySession(cookies().get(SESSION_COOKIE)?.value);
+  const s = await verifySession((await cookies()).get(SESSION_COOKIE)?.value);
   if (s) {
     try {
       await prisma.user.updateMany({ where: { id: s.sub, sessionVersion: s.sv ?? 0 }, data: { sessionVersion: { increment: 1 } } });

@@ -2,7 +2,8 @@ import Link from "next/link";
 import { ArrowLeft, Hammer } from "lucide-react";
 import { modules, navItems } from "@/lib/hub-data";
 
-export default function ModulePlaceholder({ params }: { params: { module: string } }) {
+export default async function ModulePlaceholder(props: { params: Promise<{ module: string }> }) {
+  const params = await props.params;
   const nav = navItems.find((n) => n.href === `/dashboard/${params.module}`);
   const mod = modules.find((m) => m.slug === params.module);
   const title = nav?.label ?? mod?.title ?? "Module";

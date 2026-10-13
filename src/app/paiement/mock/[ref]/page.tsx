@@ -8,7 +8,8 @@ import { OFFERS, isOfferId } from "@/lib/plans";
 export const dynamic = "force-dynamic";
 
 /** Page de paiement FACTICE (local uniquement) — imite la page hébergée SasPay pour les tests. */
-export default async function MockCheckoutPage({ params }: { params: { ref: string } }) {
+export default async function MockCheckoutPage(props: { params: Promise<{ ref: string }> }) {
+  const params = await props.params;
   if (activeProviderId() !== "mock") notFound();
   const user = await requirePageUser();
   const p = await prisma.payment.findFirst({ where: { providerRef: params.ref, userId: user.id, provider: "mock" } });

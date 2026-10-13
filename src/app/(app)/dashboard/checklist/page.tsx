@@ -9,7 +9,8 @@ import { Checklists } from "@/components/modules/Checklists";
 export const metadata: Metadata = { title: "Checklist dossier — CVafri" };
 export const dynamic = "force-dynamic";
 
-export default async function ChecklistPage({ searchParams }: { searchParams: { id?: string } }) {
+export default async function ChecklistPage(props: { searchParams: Promise<{ id?: string }> }) {
+  const searchParams = await props.searchParams;
   const user = await getCurrentUser();
   if (!user) redirect("/connexion");
   const [lists, apps] = await Promise.all([

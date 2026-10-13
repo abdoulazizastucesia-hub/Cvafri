@@ -12,7 +12,8 @@ import { QuotaReached } from "@/components/pricing/QuotaReached";
 export const metadata: Metadata = { title: "Éditer une lettre — CVafri" };
 export const dynamic = "force-dynamic";
 
-export default async function EditLetterPage({ searchParams }: { searchParams: { id?: string; type?: string } }) {
+export default async function EditLetterPage(props: { searchParams: Promise<{ id?: string; type?: string }> }) {
+  const searchParams = await props.searchParams;
   const user = await getCurrentUser();
   if (!user) redirect("/connexion");
   const cvs = await prisma.cv.findMany({ where: { userId: user.id }, orderBy: { updatedAt: "desc" }, select: { id: true, title: true } });

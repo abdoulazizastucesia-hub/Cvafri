@@ -53,8 +53,8 @@ export async function pdfToText(file: File, onProgress: Progress): Promise<strin
   if (file.type !== "application/pdf" && !/\.pdf$/i.test(file.name)) throw new Error("Choisis un fichier PDF.");
   if (file.size > MAX_PDF_MB * 1024 * 1024) throw new Error(`PDF trop lourd (${MAX_PDF_MB} Mo max).`);
   onProgress("Ouverture du PDF…", 5);
-  const pdfjs = await import("pdfjs-dist");
-  pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.js";
+  const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+  pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs"; // copie de pdfjs-dist/legacy/build (même version que le paquet)
   const doc = await pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false }).promise;
   try {
     const pages = Math.min(doc.numPages, MAX_PDF_PAGES);

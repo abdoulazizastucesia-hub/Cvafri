@@ -10,7 +10,8 @@ import type { Analysis } from "@/lib/scoring";
 export const metadata: Metadata = { title: "Tes scores — CVafri" };
 export const dynamic = "force-dynamic";
 
-export default async function ScoresPage({ searchParams }: { searchParams: { id?: string; nouvelle?: string } }) {
+export default async function ScoresPage(props: { searchParams: Promise<{ id?: string; nouvelle?: string }> }) {
+  const searchParams = await props.searchParams;
   const user = await getCurrentUser();
   if (!user) redirect("/connexion");
   const [cvs, reports] = await Promise.all([listCvs(user.id), listReports(user.id)]);

@@ -10,7 +10,7 @@ export type SessionUser = CurrentUser & { verified: boolean };
 
 /** Utilisateur de la session, vérifié en base, même si son e-mail n'est pas encore confirmé. */
 export async function getSessionUser(): Promise<SessionUser | null> {
-  const session = await verifySession(cookies().get(SESSION_COOKIE)?.value);
+  const session = await verifySession((await cookies()).get(SESSION_COOKIE)?.value);
   if (!session) return null;
   const user = await prisma.user.findUnique({ where: { id: session.sub }, select: { id: true, name: true, email: true, role: true, emailVerifiedAt: true, sessionVersion: true } });
   // Jeton révoqué (déconnexion, changement de mot de passe) : version différente de celle en base.

@@ -8,7 +8,8 @@ import { Adapter } from "@/components/modules/Adapter";
 export const metadata: Metadata = { title: "Adapter à une offre — CVafri" };
 export const dynamic = "force-dynamic";
 
-export default async function AdapterPage({ searchParams }: { searchParams: { cv?: string } }) {
+export default async function AdapterPage(props: { searchParams: Promise<{ cv?: string }> }) {
+  const searchParams = await props.searchParams;
   const user = await getCurrentUser();
   if (!user) redirect("/connexion");
   const cvs = await listCvs(user.id);

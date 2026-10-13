@@ -6,9 +6,10 @@ import { fromDbMode, getOwnedCv, toCvData, toDbFields } from "@/lib/cvs";
 import { jsonError, readJson, safe } from "@/lib/api";
 import { colorAllowed, templateAllowed, upsellResponse } from "@/lib/entitlements";
 
-type Ctx = { params: { id: string } };
+type Ctx = { params: Promise<{ id: string }> };
 
-export async function GET(_req: Request, { params }: Ctx) {
+export async function GET(_req: Request, props: Ctx) {
+  const params = await props.params;
   return safe(async () => {
     const user = await getCurrentUser();
     if (!user) return jsonError("Non authentifié.", 401);
@@ -18,7 +19,8 @@ export async function GET(_req: Request, { params }: Ctx) {
   });
 }
 
-export async function PUT(req: Request, { params }: Ctx) {
+export async function PUT(req: Request, props: Ctx) {
+  const params = await props.params;
   return safe(async () => {
     const user = await getCurrentUser();
     if (!user) return jsonError("Non authentifié.", 401);
@@ -38,7 +40,8 @@ export async function PUT(req: Request, { params }: Ctx) {
   });
 }
 
-export async function DELETE(_req: Request, { params }: Ctx) {
+export async function DELETE(_req: Request, props: Ctx) {
+  const params = await props.params;
   return safe(async () => {
     const user = await getCurrentUser();
     if (!user) return jsonError("Non authentifié.", 401);

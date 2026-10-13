@@ -6,7 +6,8 @@ import { exportableCv } from "@/lib/entitlements";
 
 export const runtime = "nodejs";
 
-export async function GET(_req: Request, { params }: { params: { id: string } }) {
+export async function GET(_req: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   return safe(async () => {
     const user = await getCurrentUser();
     if (!user) return jsonError("Non authentifié.", 401);

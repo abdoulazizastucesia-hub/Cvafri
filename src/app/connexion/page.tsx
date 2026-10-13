@@ -7,7 +7,8 @@ import { getSessionUser } from "@/lib/auth";
 export const metadata: Metadata = { title: "Connexion — CVafri" };
 export const dynamic = "force-dynamic";
 
-export default async function ConnexionPage({ searchParams }: { searchParams: { next?: string } }) {
+export default async function ConnexionPage(props: { searchParams: Promise<{ next?: string }> }) {
+  const searchParams = await props.searchParams;
   const u = await getSessionUser();
   if (u) redirect(u.verified ? "/dashboard" : "/verification");
   return (

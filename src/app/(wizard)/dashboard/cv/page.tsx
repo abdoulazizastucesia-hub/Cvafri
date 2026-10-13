@@ -11,7 +11,8 @@ import { QuotaReached } from "@/components/pricing/QuotaReached";
 export const metadata: Metadata = { title: "Créer mon CV — CVafri" };
 export const dynamic = "force-dynamic";
 
-export default async function CvPage({ searchParams }: { searchParams: { id?: string } }) {
+export default async function CvPage(props: { searchParams: Promise<{ id?: string }> }) {
+  const searchParams = await props.searchParams;
   const user = await getCurrentUser();
   if (!user) redirect("/connexion?next=/dashboard/cv");
   const plan = await clientPlan(user.id);

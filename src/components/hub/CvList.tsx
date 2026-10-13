@@ -138,7 +138,7 @@ export function CvList({ cvs, limit }: { cvs: CvSummary[]; limit?: number }) {
 function ColorDialog({ cv, value, onSaved, onClose }: { cv: CvSummary; value: string; onSaved: (hex: string) => void; onClose: () => void }) {
   const [hex, setHex] = useState(value);
   const [state, setState] = useState<"idle" | "saving" | "saved" | "error">("idle");
-  const timer = useRef<number>();
+  const timer = useRef<number | undefined>(undefined);
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
