@@ -10,6 +10,17 @@ import { SESSION_COOKIE, cookieOptions, signSession } from "@/lib/session";
 
 const schema = z.object({ code: z.string().regex(new RegExp(`^\\d{${S.OTP_LENGTH}}$`), `Le code contient ${S.OTP_LENGTH} chiffres.`) });
 
+/** Échec de code : verrou progressif puis message « Code incorrect » (identique pour une inscription fantôme). */
+async function wrongCode(kUser: string, kIp: string) {
+  const [u, i] = await Promise.all([
+    recordFailure(kUser, S.OTP_MAX_FAILURES, S.OTP_FAILURE_WINDOW_MS, S.OTP_LOCK_MS),
+    recordFailure(kIp, S.OTP_MAX_FAILURES_PER_IP, S.OTP_FAILURE_WINDOW_MS, S.OTP_LOCK_MS),
+  ]);
+  if (u.lock.locked || i.lock.locked) return lockedResponse(Math.max(u.lock.retryAfterSec, i.lock.retryAfterSec), "la saisie du code est bloquée");
+  const left = Math.min(S.OTP_MAX_FAILURES - u.count, S.OTP_MAX_FAILURES_PER_IP - i.count);
+  return NextResponse.json({ error: `Code incorrect. Encore ${left} essai${left > 1 ? "s" : ""}.`, attemptsLeft: left }, { status: 400 });
+}
+
 export const POST = verificationRoute(async (user, req, ip) => {
   const parsed = schema.safeParse(await readJson(req));
   if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Code invalide." }, { status: 400 });
@@ -31,12 +42,13 @@ export const POST = verificationRoute(async (user, req, ip) => {
   }
   if (r === "expired") return NextResponse.json({ error: "Ce code a expiré. Demande un nouveau code.", expired: true }, { status: 400 });
   if (r === "missing") return NextResponse.json({ error: "Aucun code en cours. Demande un nouveau code.", expired: true }, { status: 400 });
-
-  const [u, i] = await Promise.all([
-    recordFailure(kUser, S.OTP_MAX_FAILURES, S.OTP_FAILURE_WINDOW_MS, S.OTP_LOCK_MS),
-    recordFailure(kIp, S.OTP_MAX_FAILURES_PER_IP, S.OTP_FAILURE_WINDOW_MS, S.OTP_LOCK_MS),
-  ]);
-  if (u.lock.locked || i.lock.locked) return lockedResponse(Math.max(u.lock.retryAfterSec, i.lock.retryAfterSec), "la saisie du code est bloquée");
-  const left = Math.min(S.OTP_MAX_FAILURES - u.count, S.OTP_MAX_FAILURES_PER_IP - i.count);
-  return NextResponse.json({ error: `Code incorrect. Encore ${left} essai${left > 1 ? "s" : ""}.`, attemptsLeft: left }, { status: 400 });
+  return wrongCode(kUser, kIp);
+}, async (p, req, ip) => {
+  const parsed = schema.safeParse(await readJson(req));
+  if (!parsed.success) return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Code invalide." }, { status: 400 });
+  const kUser = `otp:pending:${p.email}`;
+  const kIp = `otp:ip:${ip}`;
+  const lock = await activeLock([kUser, kIp]);
+  if (lock.locked) return lockedResponse(lock.retryAfterSec, "la saisie du code est bloquée");
+  return wrongCode(kUser, kIp);
 });

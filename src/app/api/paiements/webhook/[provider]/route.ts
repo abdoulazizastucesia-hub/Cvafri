@@ -8,7 +8,8 @@ export const dynamic = "force-dynamic";
 
 /**
  * Webhook prestataire (public, authentifié par signature HMAC).
- * URL à déclarer chez SasPay : https://cvafri.vercel.app/api/paiements/webhook/saspay
+ * URL à déclarer chez SasPay : https://cvafri.tech/api/paiements/webhook/saspay
+ * (l'ancienne https://cvafri.vercel.app/api/paiements/webhook/saspay reste servie sans redirection).
  */
 export async function POST(req: Request, props: { params: Promise<{ provider: string }> }) {
   const params = await props.params;

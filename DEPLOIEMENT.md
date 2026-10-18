@@ -17,7 +17,7 @@ PDF : `@react-pdf/renderer` (polices standard embarquées), compatible fonctions
 
 ## Production actuelle (Supabase)
 
-- URL : https://cvafri.vercel.app — base Supabase (eu-west-1).
+- URL : https://cvafri.tech (domaine principal ; www.cvafri.tech → 308 ; https://cvafri.vercel.app reste servi) — base Supabase (eu-west-1).
 - Le build applique `prisma migrate deploy` via `DIRECT_URL`, puis le seed admin.
 - Nettoyage ponctuel des comptes de test E2E (`@test.cvafri.app`) :
   `vercel deploy --prod --build-env CLEANUP_TEST_USERS=1`

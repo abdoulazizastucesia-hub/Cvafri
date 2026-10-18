@@ -1,5 +1,6 @@
 import "server-only";
 import type { ProviderId } from "./types";
+import { knownOrigin } from "../site";
 
 /** Clé secrète SasPay (nom demandé : SASPAY_SECRET_KEY ; SASPAY_API_KEY accepté, nom utilisé par la doc). */
 export const saspayKey = () => (process.env.SASPAY_SECRET_KEY || process.env.SASPAY_API_KEY || "").trim();
@@ -21,6 +22,9 @@ export const paymentsEnabled = () => activeProviderId() !== null;
 export const isTestMode = () => activeProviderId() === "mock" || saspayKey().startsWith("sk_test_");
 
 export function appUrl(req?: Request) {
+  // Retour de paiement sur le domaine d'où vient l'utilisateur (cookie de session lié au domaine).
+  const sameSite = req ? knownOrigin(req.headers.get("x-forwarded-host") ?? req.headers.get("host")) : null;
+  if (sameSite) return sameSite;
   const fromEnv = (process.env.APP_URL || "").replace(/\/+$/, "");
   if (fromEnv) return fromEnv;
   return req ? new URL(req.url).origin : "http://localhost:3000";

@@ -4,6 +4,7 @@ import "./globals.css";
 import { RegisterSW } from "@/components/pwa/RegisterSW";
 import { WhatsAppFloat } from "@/components/support/WhatsAppButton";
 import { InstallBanner } from "@/components/pwa/InstallBanner";
+import { SITE_URL } from "@/lib/site";
 
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
 const instrument = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--font-instrument", display: "swap" });
@@ -14,6 +15,7 @@ const roboto = Roboto({ subsets: ["latin"], weight: ["400", "700"], style: ["nor
 const plexMono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-plex-mono", display: "swap" });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: "CVafri — Ton dossier de candidature, en un seul endroit",
   description: "CV guidé, scores ATS duals, lettres, e-mails et suivi des candidatures. Pensé pour l'Afrique francophone.",
   applicationName: "CVafri",

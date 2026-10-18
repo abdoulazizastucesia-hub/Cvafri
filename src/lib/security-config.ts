@@ -25,6 +25,15 @@ export const SECURITY = {
   RESEND_MIN_INTERVAL_MS: 1 * MIN,
   RESEND_MAX_PER_HOUR: 5,
 
+  /** Mot de passe oublié : validité du lien, demandes par e-mail et par IP (par heure). */
+  RESET_TTL_MS: 30 * MIN,
+  RESET_MAX_PER_EMAIL_HOUR: 3,
+  RESET_MAX_PER_IP_HOUR: 10,
+  /** Validation d'un nouveau mot de passe : essais par IP (par heure). */
+  RESET_SUBMIT_MAX_PER_IP_HOUR: 20,
+  /** Avis « un compte existe déjà » envoyé au titulaire : au plus 1 par heure et par adresse. */
+  EXISTING_NOTICE_PER_HOUR: 1,
+
   /** Inscriptions par IP et par heure. */
   REGISTER_MAX_PER_IP_HOUR: 10,
 } as const;

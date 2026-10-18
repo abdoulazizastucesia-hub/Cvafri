@@ -53,7 +53,7 @@ export function installSteps(mode: InstallMode): { title: string; steps: string[
     case "ios-safari":
       return { title: "Ajouter à l'écran d'accueil", steps: ["Touche le bouton Partager (carré avec une flèche vers le haut) en bas de Safari.", "Fais défiler puis choisis « Sur l'écran d'accueil ».", "Touche « Ajouter » : l'icône CVafri apparaît sur ton écran d'accueil."] };
     case "ios-other":
-      return { title: "Ajouter à l'écran d'accueil", steps: ["Touche le bouton Partager (dans la barre d'adresse ou le menu).", "Choisis « Sur l'écran d'accueil ».", "Si l'option n'apparaît pas, ouvre cvafri.vercel.app dans Safari."] };
+      return { title: "Ajouter à l'écran d'accueil", steps: ["Touche le bouton Partager (dans la barre d'adresse ou le menu).", "Choisis « Sur l'écran d'accueil ».", "Si l'option n'apparaît pas, ouvre cvafri.tech dans Safari."] };
     case "inapp-android":
       return { title: "Ouvre CVafri dans Chrome", steps: ["Tu es dans le navigateur d'une application (WhatsApp, Facebook…) : l'installation n'y est pas possible.", "Touche « Ouvrir dans Chrome » ci-dessous (ou le menu ⋮ → « Ouvrir dans Chrome »).", "Puis touche à nouveau « Installer l'application »."] };
     case "inapp-ios":

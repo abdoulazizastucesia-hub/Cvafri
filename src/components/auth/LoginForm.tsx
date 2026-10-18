@@ -6,7 +6,7 @@ import { ArrowRight, Eye, EyeOff, Loader2, Lock, Mail, ShieldAlert } from "lucid
 import { cn } from "@/lib/cn";
 
 /** Formulaire de connexion (POST /api/auth/login → cookie httpOnly). */
-export function LoginForm({ next }: { next?: string }) {
+export function LoginForm({ next, resetEnabled = false, notice }: { next?: string; resetEnabled?: boolean; notice?: string }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [show, setShow] = useState(false);
@@ -67,6 +67,7 @@ export function LoginForm({ next }: { next?: string }) {
           </div>
         </div>
       )}
+      {notice && !formError && !locked && <p role="status" className="rounded-lg border border-success/30 bg-success-bg px-3 py-2.5 text-[13px] font-medium text-success-text">{notice}</p>}
       {formError && !locked && <p role="alert" className="rounded-lg border border-danger/20 bg-danger/5 px-3 py-2.5 text-[13px] font-medium text-danger">{formError}</p>}
       <div>
         <label htmlFor="email" className="text-[13px] font-semibold text-ink">Adresse e-mail</label>
@@ -79,7 +80,11 @@ export function LoginForm({ next }: { next?: string }) {
       <div>
         <div className="flex items-center justify-between">
           <label htmlFor="password" className="text-[13px] font-semibold text-ink">Mot de passe</label>
-          <span className="text-[14px] text-ink-secondary sm:text-[12.5px]">Mot de passe oublié ? Contacte le support.</span>
+          {resetEnabled ? (
+            <Link href="/mot-de-passe-oublie" data-testid="forgot-link" className="focus-ring -my-2 inline-flex min-h-[44px] items-center rounded px-1 text-[14px] font-semibold text-primary hover:underline sm:min-h-0 sm:text-[12.5px]">Mot de passe oublié ?</Link>
+          ) : (
+            <span className="text-[14px] text-ink-secondary sm:text-[12.5px]">Mot de passe oublié ? Contacte le support.</span>
+          )}
         </div>
         <div className="relative mt-1.5">
           <Lock size={18} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-primary-deep" />

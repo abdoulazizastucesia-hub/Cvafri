@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { prisma } from "@/lib/db";
 import { SESSION_COOKIE, cookieOptions, verifySession } from "@/lib/session";
+import { PENDING_COOKIE } from "@/lib/pending";
 
 export const runtime = "nodejs";
 
@@ -21,5 +22,6 @@ export async function POST() {
   }
   const res = new NextResponse(null, { status: 303, headers: { Location: "/connexion" } });
   res.cookies.set(SESSION_COOKIE, "", { ...cookieOptions, maxAge: 0 });
+  res.cookies.set(PENDING_COOKIE, "", { ...cookieOptions, maxAge: 0 });
   return res;
 }

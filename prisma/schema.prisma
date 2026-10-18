@@ -45,6 +45,7 @@ model User {
   /// Adresse e-mail vérifiée (code à 6 chiffres) ; null = non vérifiée.
   emailVerifiedAt DateTime?
   verification    EmailVerification?
+  passwordResets  PasswordReset[]
   /// Offre payante (FREE par défaut) ; planExpiresAt null = sans expiration (FREE ou admin).
   plan            Plan               @default(FREE)
   planExpiresAt   DateTime?
@@ -256,6 +257,19 @@ model EmailVerification {
   expiresAt  DateTime
   lastSentAt DateTime @default(now())
   createdAt  DateTime @default(now())
+}
+
+/// Lien « Mot de passe oublié » : jeton aléatoire (seul son SHA-256 est stocké), usage unique, expirant.
+model PasswordReset {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique @db.VarChar(64)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
 }
 
 /// Paiement d'une offre (Pass 7 jours, Pro, Premium) — une ligne par tentative de checkout.

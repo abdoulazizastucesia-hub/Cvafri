@@ -8,7 +8,7 @@ export const LEGAL = {
   city: "Ouagadougou, Burkina Faso",
   country: "Burkina Faso",
   updated: "12 octobre 2026",
-  site: "https://cvafri.vercel.app",
+  site: "https://cvafri.tech",
 };
 
 export function LegalSection({ title, children }: { title: string; children: ReactNode }) {

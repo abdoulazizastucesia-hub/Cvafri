@@ -13,3 +13,8 @@ export function mailerAvailable(env: Record<string, string | undefined> = proces
 export function verificationEnabled(env: Record<string, string | undefined> = process.env) {
   return env.EMAIL_VERIFICATION_ENABLED === "true" && mailerAvailable(env);
 }
+
+/** « Mot de passe oublié » : actif seulement si le drapeau est allumé ET qu'un envoi est possible. */
+export function passwordResetEnabled(env: Record<string, string | undefined> = process.env) {
+  return env.PASSWORD_RESET_ENABLED === "true" && mailerAvailable(env);
+}

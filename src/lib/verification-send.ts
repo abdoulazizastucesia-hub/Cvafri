@@ -21,3 +21,12 @@ export async function sendWithQuota(user: { id: string; name: string; email: str
   }
   return NextResponse.json({ ok: true, nextIn: Math.round(S.RESEND_MIN_INTERVAL_MS / 1000), ...extra });
 }
+
+/** Renvoi « fantôme » : mêmes délais et mêmes réponses qu'un vrai renvoi, sans envoyer de code. */
+export async function pendingResend(email: string, extra: Record<string, unknown> = {}) {
+  const m = await takeQuota(`resend:pending-min:${email}`, 1, S.RESEND_MIN_INTERVAL_MS);
+  if (!m.ok) return NextResponse.json({ error: `Patiente encore ${retryText(m.retryAfterSec)} avant de demander un nouveau code.`, retryAfter: m.retryAfterSec }, { status: 429, headers: { "Retry-After": String(m.retryAfterSec) } });
+  const q = await takeQuota(`resend:pending:${email}`, S.RESEND_MAX_PER_HOUR, 3_600_000);
+  if (!q.ok) return NextResponse.json({ error: `Trop de codes demandés. Réessaie dans ${retryText(q.retryAfterSec)}.`, retryAfter: q.retryAfterSec, hourly: true }, { status: 429, headers: { "Retry-After": String(q.retryAfterSec) } });
+  return NextResponse.json({ ok: true, nextIn: Math.round(S.RESEND_MIN_INTERVAL_MS / 1000), ...extra });
+}

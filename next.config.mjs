@@ -42,6 +42,7 @@ const nextConfig = {
         ],
       },
       // (placé après la règle générale pour la remplacer) CV partagés : non indexés, sans référent (le jeton ne fuit pas vers d'autres sites), jamais en cache.
+      { source: "/mot-de-passe/:path*", headers: [{ key: "Referrer-Policy", value: "no-referrer" }, { key: "Cache-Control", value: "private, no-store" }, { key: "X-Robots-Tag", value: "noindex, nofollow" }] },
       { source: "/p/:token*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }, { key: "Referrer-Policy", value: "no-referrer" }, { key: "Cache-Control", value: "private, no-store" }] },
     ];
   },
