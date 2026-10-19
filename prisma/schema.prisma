@@ -46,6 +46,12 @@ model User {
   emailVerifiedAt DateTime?
   verification    EmailVerification?
   passwordResets  PasswordReset[]
+  /// Comptes Google / GitHub liés (connexion OAuth).
+  oauthAccounts   OAuthAccount[]
+  /// Acceptation explicite des CGU/CGV (inscription via Google/GitHub ; null pour les comptes plus anciens).
+  termsAcceptedAt DateTime?
+  /// false : compte créé via Google/GitHub sans mot de passe connu (« Mot de passe oublié » permet d'en définir un).
+  hasPassword     Boolean            @default(true)
   /// Offre payante (FREE par défaut) ; planExpiresAt null = sans expiration (FREE ou admin).
   plan            Plan               @default(FREE)
   planExpiresAt   DateTime?
@@ -257,6 +263,22 @@ model EmailVerification {
   expiresAt  DateTime
   lastSentAt DateTime @default(now())
   createdAt  DateTime @default(now())
+}
+
+/// Compte d'un fournisseur OAuth (Google, GitHub) lié à un utilisateur CVafri.
+model OAuthAccount {
+  id                String   @id @default(cuid())
+  userId            String
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  provider          String   @db.VarChar(20)
+  providerAccountId String   @db.VarChar(64)
+  /// Adresse vérifiée communiquée par le fournisseur au moment de la liaison.
+  email             String   @db.VarChar(160)
+  createdAt         DateTime @default(now())
+  lastLoginAt       DateTime @default(now())
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
 }
 
 /// Lien « Mot de passe oublié » : jeton aléatoire (seul son SHA-256 est stocké), usage unique, expirant.

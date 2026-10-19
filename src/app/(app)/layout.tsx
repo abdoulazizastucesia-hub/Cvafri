@@ -5,13 +5,14 @@ import { PlanProvider } from "@/components/pricing/PlanContext";
 import { clientPlan } from "@/lib/entitlements";
 import { renewalFor, bannerKey } from "@/lib/renewal";
 import { RenewalBanner } from "@/components/billing/RenewalBanner";
+import { prisma } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await requirePageUser();
-  const [plan, renewal] = await Promise.all([clientPlan(user.id), renewalFor(user.id)]);
-  const shellUser = { name: user.name, initials: initials(user.name), roleLabel: roleLabel(user.role), plan, isAdmin: user.role === "ADMIN" };
+  const [plan, renewal, pw] = await Promise.all([clientPlan(user.id), renewalFor(user.id), prisma.user.findUnique({ where: { id: user.id }, select: { hasPassword: true } })]);
+  const shellUser = { name: user.name, initials: initials(user.name), roleLabel: roleLabel(user.role), plan, isAdmin: user.role === "ADMIN", noPassword: pw?.hasPassword === false };
   return (
     <PlanProvider value={plan}>
       <div className="flex min-h-[100dvh] bg-white">

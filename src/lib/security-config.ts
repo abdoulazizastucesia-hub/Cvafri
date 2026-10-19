@@ -34,6 +34,9 @@ export const SECURITY = {
   /** Avis « un compte existe déjà » envoyé au titulaire : au plus 1 par heure et par adresse. */
   EXISTING_NOTICE_PER_HOUR: 1,
 
+  /** OAuth (Google/GitHub) : démarrages et retours par IP et par heure (IP partagées des opérateurs mobiles). */
+  OAUTH_MAX_PER_IP_HOUR: 40,
+
   /** Inscriptions par IP et par heure. */
   REGISTER_MAX_PER_IP_HOUR: 10,
 } as const;

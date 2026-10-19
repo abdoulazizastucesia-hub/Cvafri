@@ -31,7 +31,7 @@ export async function POST(req: Request) {
       if (claim.count !== 1) return null;
       const u = await tx.user.update({
         where: { id: row.userId },
-        data: { passwordHash, sessionVersion: { increment: 1 } },
+        data: { passwordHash, hasPassword: true, sessionVersion: { increment: 1 } },
         select: { email: true, emailVerifiedAt: true },
       });
       // Le lien reçu prouve la possession de l'adresse : l'e-mail devient vérifié.

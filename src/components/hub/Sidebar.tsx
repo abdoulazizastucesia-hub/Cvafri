@@ -62,7 +62,7 @@ function NavList({ onNavigate, compact = false }: { onNavigate?: () => void; com
   );
 }
 
-export type ShellUser = { name: string; initials: string; roleLabel: string; plan?: ClientPlan; isAdmin?: boolean };
+export type ShellUser = { name: string; initials: string; roleLabel: string; plan?: ClientPlan; isAdmin?: boolean; noPassword?: boolean };
 
 const dateFr = (iso: string) => new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" });
 
@@ -81,7 +81,7 @@ export function Account({ user, up = true }: { user: ShellUser; up?: boolean }) 
   const [del, setDel] = useState(false);
   return (
     <div className="relative">
-      <AnimatePresence>{del && <DeleteAccountDialog onClose={() => setDel(false)} />}</AnimatePresence>
+      <AnimatePresence>{del && <DeleteAccountDialog noPassword={!!user.noPassword} onClose={() => setDel(false)} />}</AnimatePresence>
       <button
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
@@ -219,7 +219,7 @@ export function MobileNav({ user }: { user: ShellUser }) {
   );
 }
 
-function DeleteAccountDialog({ onClose }: { onClose: () => void }) {
+function DeleteAccountDialog({ onClose, noPassword }: { onClose: () => void; noPassword: boolean }) {
   const [pw, setPw] = useState("");
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
@@ -227,7 +227,7 @@ function DeleteAccountDialog({ onClose }: { onClose: () => void }) {
     e.preventDefault();
     setBusy(true);
     setErr("");
-    const res = await fetch("/api/account", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ password: pw }) });
+    const res = await fetch("/api/account", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify(noPassword ? { confirmEmail: pw } : { password: pw }) });
     setBusy(false);
     if (res.ok) return window.location.assign("/");
     setErr((await res.json().catch(() => ({}))).error ?? "Suppression impossible.");
@@ -237,8 +237,8 @@ function DeleteAccountDialog({ onClose }: { onClose: () => void }) {
       <motion.form onSubmit={submit} role="alertdialog" aria-modal="true" aria-labelledby="del-acc" initial={{ y: 30, opacity: 0.6 }} animate={{ y: 0, opacity: 1 }} className="sheet-panel p-6 sm:max-w-sm">
         <p id="del-acc" className="text-lg font-bold text-ink">Supprimer mon compte ?</p>
         <p className="mt-1 text-sm text-ink-body/80">Tous tes CV, lettres, e-mails, candidatures et rapports seront effacés définitivement.</p>
-        <label htmlFor="del-pw" className="mt-4 block text-[13px] font-semibold">Confirme avec ton mot de passe</label>
-        <input id="del-pw" type="password" autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} className="input mt-1" />
+        <label htmlFor="del-pw" className="mt-4 block text-[13px] font-semibold">{noPassword ? "Pour confirmer, tape ton adresse e-mail" : "Confirme avec ton mot de passe"}</label>
+        <input id="del-pw" type={noPassword ? "email" : "password"} autoComplete={noPassword ? "email" : "current-password"} value={pw} onChange={(e) => setPw(e.target.value)} className="input mt-1" />
         {err && <p role="alert" className="mt-2 text-[13px] font-medium text-danger">{err}</p>}
         <div className="mt-6 flex justify-end gap-2">
           <button type="button" onClick={onClose} className="focus-ring h-10 rounded-lg border border-line px-4 text-sm font-medium hover:bg-surface">Annuler</button>
