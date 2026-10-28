@@ -2,7 +2,13 @@ import type { Metadata } from "next";
 import { LEGAL, LegalPage, LegalSection } from "@/components/legal/LegalPage";
 import { OFFERS, formatFcfa } from "@/lib/plans";
 
-export const metadata: Metadata = { title: "CGU / CGV — CVafri", description: "Conditions générales d'utilisation et de vente du service CVafri : offres, prix en FCFA, paiement, durée, remboursement, responsabilité." };
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = pageMetadata({
+  title: "CGU / CGV — CVafri",
+  description: "Conditions générales d'utilisation et de vente du service CVafri : offres, prix en FCFA, paiement, durée, remboursement, responsabilité.",
+  path: "/cgu-cgv",
+});
 
 const ROWS = [
   { name: "Gratuit", price: "0 FCFA", duration: "Sans limite de durée" },

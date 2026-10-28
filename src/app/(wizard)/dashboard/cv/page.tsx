@@ -8,7 +8,7 @@ import { can } from "@/lib/entitlements-core";
 import { PlanProvider } from "@/components/pricing/PlanContext";
 import { QuotaReached } from "@/components/pricing/QuotaReached";
 
-export const metadata: Metadata = { title: "Créer mon CV — CVafri" };
+export const metadata: Metadata = { title: "Créer mon CV — CVafri", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
 export default async function CvPage(props: { searchParams: Promise<{ id?: string }> }) {

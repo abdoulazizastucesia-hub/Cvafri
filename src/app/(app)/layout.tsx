@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Sidebar, MobileNav } from "@/components/hub/Sidebar";
 import { requirePageUser, initials, roleLabel } from "@/lib/auth";
 import { ToastProvider } from "@/components/modules/ui";
@@ -7,6 +8,7 @@ import { renewalFor, bannerKey } from "@/lib/renewal";
 import { RenewalBanner } from "@/components/billing/RenewalBanner";
 import { prisma } from "@/lib/db";
 
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {

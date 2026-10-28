@@ -1,7 +1,13 @@
 import type { Metadata } from "next";
 import { LEGAL, LegalPage, LegalSection } from "@/components/legal/LegalPage";
 
-export const metadata: Metadata = { title: "Mentions légales — CVafri", description: "Éditeur, hébergement et informations légales du service CVafri." };
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = pageMetadata({
+  title: "Mentions légales — CVafri",
+  description: "Éditeur, hébergement et informations légales du service CVafri.",
+  path: "/mentions-legales",
+});
 
 export default function MentionsLegales() {
   return (

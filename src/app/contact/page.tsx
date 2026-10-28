@@ -2,7 +2,13 @@ import type { Metadata } from "next";
 import { LEGAL, LegalPage, LegalSection } from "@/components/legal/LegalPage";
 import { WhatsAppInline, supportWhatsappHref } from "@/components/support/WhatsAppButton";
 
-export const metadata: Metadata = { title: "Contact — CVafri", description: "Contacter l'éditeur de CVafri : questions, paiement, remboursement, données personnelles." };
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = pageMetadata({
+  title: "Contact — CVafri",
+  description: "Contacter l'éditeur de CVafri : questions, paiement, remboursement, données personnelles.",
+  path: "/contact",
+});
 
 export default function Contact() {
   return (
