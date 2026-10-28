@@ -1,13 +1,11 @@
-import { normalizeWhatsappNumber } from "@/lib/share-core";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 import { WhatsAppFloatClient } from "./WhatsAppFloatClient";
 
-const MESSAGE = "Bonjour, j'ai besoin d'aide sur CVafri.";
+const SUPPORT_LINK = "https://wa.me/message/MHAVOOKBPMZQF1";
 
-/** Lien de support WhatsApp : le numéro n'apparaît que dans l'URL wa.me, jamais à l'écran. null si non configuré. */
+/** Lien court WhatsApp Business : aucun numéro dans le code ni à l'écran. */
 export function supportWhatsappHref(): string | null {
-  const n = normalizeWhatsappNumber(process.env.WHATSAPP_SUPPORT_NUMBER);
-  return n ? `https://wa.me/${n}?text=${encodeURIComponent(MESSAGE)}` : null;
+  return SUPPORT_LINK;
 }
 
 /** Bouton flottant « Support WhatsApp » (composant serveur : lit la variable d'environnement). */
