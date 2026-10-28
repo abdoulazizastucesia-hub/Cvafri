@@ -1,7 +1,13 @@
 import type { Metadata } from "next";
 import { LEGAL, LegalPage, LegalSection } from "@/components/legal/LegalPage";
 
-export const metadata: Metadata = { title: "Politique de confidentialité — CVafri", description: "Données collectées par CVafri, finalités, durées de conservation, sous-traitants et droits des utilisateurs." };
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = pageMetadata({
+  title: "Politique de confidentialité — CVafri",
+  description: "Données collectées par CVafri, finalités, durées de conservation, sous-traitants et droits des utilisateurs.",
+  path: "/confidentialite",
+});
 
 export default function Confidentialite() {
   return (

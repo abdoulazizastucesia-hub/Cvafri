@@ -9,7 +9,13 @@ import { planOf } from "@/lib/entitlements";
 import { paymentsEnabledFor } from "@/lib/payments/config";
 import { PLAN_LABEL, isOfferId } from "@/lib/plans";
 
-export const metadata: Metadata = { title: "Tarifs — CVafri", description: "Gratuit, Pass Candidature 7 jours, Pro et Premium : des offres en FCFA pensées pour les candidats d'Afrique francophone." };
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = pageMetadata({
+  title: "Tarifs — CVafri",
+  description: "Gratuit, Pass Candidature 7 jours, Pro et Premium : des offres en FCFA pensées pour les candidats d'Afrique francophone.",
+  path: "/tarifs",
+});
 export const dynamic = "force-dynamic";
 
 const ROWS: { label: string; v: [string | boolean, string | boolean, string | boolean, string | boolean] }[] = [

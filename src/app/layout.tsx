@@ -4,7 +4,9 @@ import "./globals.css";
 import { RegisterSW } from "@/components/pwa/RegisterSW";
 import { WhatsAppFloat } from "@/components/support/WhatsAppButton";
 import { InstallBanner } from "@/components/pwa/InstallBanner";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { SITE_URL } from "@/lib/site";
+import { googleSiteVerification, rootSeo } from "@/lib/seo";
 
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
 const instrument = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--font-instrument", display: "swap" });
@@ -16,11 +18,27 @@ const plexMono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500", "600
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "CVafri — Ton dossier de candidature, en un seul endroit",
-  description: "CV guidé, scores ATS duals, lettres, e-mails et suivi des candidatures. Pensé pour l'Afrique francophone.",
-  applicationName: "CVafri",
-  appleWebApp: { capable: true, title: "CVafri", statusBarStyle: "default" },
+  title: rootSeo.defaultTitle,
+  description: rootSeo.defaultDescription,
+  applicationName: rootSeo.siteName,
+  appleWebApp: { capable: true, title: rootSeo.siteName, statusBarStyle: "default" },
   icons: { icon: [{ url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }], apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }] },
+  alternates: { canonical: SITE_URL },
+  openGraph: {
+    type: "website",
+    locale: rootSeo.locale,
+    url: SITE_URL,
+    siteName: rootSeo.siteName,
+    title: rootSeo.defaultTitle,
+    description: rootSeo.defaultDescription,
+  },
+  twitter: {
+    card: "summary",
+    title: rootSeo.defaultTitle,
+    description: rootSeo.defaultDescription,
+  },
+  robots: { index: true, follow: true },
+  verification: googleSiteVerification(),
 };
 
 export const viewport: Viewport = { themeColor: "#6236E8", width: "device-width", initialScale: 1, viewportFit: "cover" };
@@ -31,6 +49,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         {/* Capture précoce de l'invite d'installation (avant l'hydratation de React). */}
         <script dangerouslySetInnerHTML={{ __html: "window.__cvafriBip=null;addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__cvafriBip=e;});" }} />
+        <JsonLd />
       </head>
       <body className="font-sans">
         {children}

@@ -7,7 +7,7 @@ import { verificationEnabled } from "@/lib/email/config";
 import { resendWait } from "@/lib/verification";
 import { readPending } from "@/lib/pending";
 
-export const metadata: Metadata = { title: "Vérifie ton e-mail — CVafri" };
+export const metadata: Metadata = { title: "Vérifie ton e-mail — CVafri", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
 export default async function VerificationPage() {
