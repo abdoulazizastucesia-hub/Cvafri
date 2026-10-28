@@ -3,19 +3,25 @@ import { Logo } from "@/components/ui/Logo";
 import { InstallApp } from "@/components/pwa/InstallApp";
 
 const cols = [
-  { t: "Produit", l: ["Assistant CV", "Scores ATS", "Lettres & e-mails", "Tracker"] },
-  { t: "Ressources", l: ["Conseils CV Afrique", "Guide ATS", "Modèles de lettres", "FAQ"] },
-  { t: "CVafri", l: ["Connexion", "Tarifs", "Contact", "Mentions légales", "Confidentialité", "CGU / CGV"] },
+  { t: "Produit", l: ["Fonctionnalités", "Comment ça marche", "Tarifs", "Tracker"] },
+  { t: "Ressources", l: ["Blog", "Guide ATS", "Lettre de motivation", "Modèle de CV"] },
+  { t: "CVafri", l: ["Connexion", "Contact", "Mentions légales", "Confidentialité", "CGU / CGV"] },
 ];
 
 const HREF: Record<string, string> = {
-  Connexion: "/connexion",
+  Fonctionnalités: "/#fonctionnalites",
+  "Comment ça marche": "/#protocole",
   Tarifs: "/tarifs",
+  Tracker: "/#protocole",
+  Blog: "/blog",
+  "Guide ATS": "/blog/creer-un-cv-ats-afrique-francophone",
+  "Lettre de motivation": "/blog/lettre-de-motivation-abidjan-ouagadougou-dakar-douala",
+  "Modèle de CV": "/blog/modele-cv-gratuit-burkina-cote-ivoire-senegal-cameroun",
+  Connexion: "/connexion",
   Contact: "/contact",
   "Mentions légales": "/mentions-legales",
   Confidentialité: "/confidentialite",
   "CGU / CGV": "/cgu-cgv",
-  FAQ: "/tarifs#faq",
 };
 
 export function Footer() {
@@ -36,7 +42,7 @@ export function Footer() {
               <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#C9B2FA]">{c.t}</p>
               <ul className="mt-3 space-y-0 text-[15px] text-white/70 sm:mt-4 sm:space-y-3 sm:text-sm">
                 {c.l.map((x) => (
-                  <li key={x}><a href={HREF[x] ?? "#"} className="focus-ring inline-flex min-h-[44px] items-center rounded hover:text-white sm:min-h-0">{x}</a></li>
+                  <li key={x}><Link href={HREF[x] ?? "/"} className="focus-ring inline-flex min-h-[44px] items-center rounded hover:text-white sm:min-h-0">{x}</Link></li>
                 ))}
               </ul>
             </div>

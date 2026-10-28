@@ -12,6 +12,7 @@ import { cn } from "@/lib/cn";
 const links = [
   { href: "/#fonctionnalites", label: "Fonctionnalités" },
   { href: "/#protocole", label: "Comment ça marche" },
+  { href: "/blog", label: "Blog" },
   { href: "/tarifs", label: "Tarifs" },
 ];
 
