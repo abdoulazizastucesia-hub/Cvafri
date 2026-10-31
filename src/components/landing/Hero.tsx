@@ -52,7 +52,7 @@ export function Hero() {
             </Link>
           </Magnetic>
           <Magnetic className="flex w-full sm:inline-flex sm:w-auto">
-            <a href="#fonctionnalites" className="btn-ghost h-[52px] w-full justify-center gap-3 bg-white/80 px-[22px] text-[16px] font-medium sm:h-[47px] sm:w-auto">
+            <a href="#demo" className="btn-ghost h-[52px] w-full justify-center gap-3 bg-white/80 px-[22px] text-[16px] font-medium sm:h-[47px] sm:w-auto">
               Voir la démo
               <span className="grid h-6 w-6 place-items-center rounded-full border-[1.5px] border-primary">
                 <Play size={10} className="ml-0.5 fill-primary text-primary" />

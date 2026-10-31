@@ -22,11 +22,14 @@ const nextConfig = {
       "worker-src 'self' blob:",
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: blob:",
+      "media-src 'self' blob:",
       "font-src 'self' data:",
       "connect-src 'self' blob: data: https://cdn.jsdelivr.net https://tessdata.projectnaptha.com",
       "upgrade-insecure-requests",
     ].join("; ");
     return [
+      // Film démo landing : cache long, immutable (noms versionnés par contenu).
+      { source: "/demo/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }, { key: "Accept-Ranges", value: "bytes" }] },
       // Service worker : jamais mis en cache par le navigateur (mises à jour immédiates).
       { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }, { key: "Service-Worker-Allowed", value: "/" }] },
       {
