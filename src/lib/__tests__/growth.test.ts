@@ -85,7 +85,7 @@ describe("partage de CV et WhatsApp", () => {
     expect(shareState({ revokedAt: null, expiresAt: inDays(-1) }, NOW)).toBe("expired");
   });
   it("numéro WhatsApp normalisé, invalide → null", () => {
-    expect(normalizeWhatsappNumber("+226 72 77 29 47")).toBe("22672772947");
+    expect(normalizeWhatsappNumber("+226 70 00 00 00")).toBe("22670000000");
     expect(normalizeWhatsappNumber("")).toBeNull();
     expect(normalizeWhatsappNumber("abc")).toBeNull();
     expect(normalizeWhatsappNumber(undefined)).toBeNull();
